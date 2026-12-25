@@ -9,22 +9,22 @@
 #include <gpk_noise.h>
 
 static	::gpk::error_t	applyDamage
-	( const ::gpk::s2_t	weaponDamage
-	, ::gpk::s2_t		& healthPart
-	, ::gpk::s2_t		& healthParent
+	( const int32_t	weaponDamage
+	, int32_t		& healthPart
+	, int32_t		& healthParent
 	) {
-	const ::gpk::u2_t				finalDamage			= ::gpk::min(weaponDamage, healthPart);
+	const uint32_t				finalDamage			= ::gpk::min(weaponDamage, healthPart);
 	healthPart				-= finalDamage;
 	healthParent			-= finalDamage;
 	return 0 >= healthPart;
 }
 
 static	::gpk::error_t	collisionDetect		(::gpk::SShots & shots, const ::gpk::n3f2_t & modelPosition, ::gpk::apod<::gpk::n3f2_t> & collisionPoints)	{
-	::gpk::b8_t						detected			= false;
+	bool						detected			= false;
 	collisionPoints.clear();
-	for(::gpk::u2_t iShot = 0; iShot < shots.Particles.Position.size(); ++iShot) {
+	for(uint32_t iShot = 0; iShot < shots.Particles.Position.size(); ++iShot) {
 		const ::gpk::line3f32		shotSegment			= {shots.PositionPrev[iShot], shots.Particles.Position[iShot]};
-		::gpk::f2_t						t					= 0;
+		float						t					= 0;
 		::gpk::n3f2_t				collisionPoint		= {};
 		if( ::gpk::intersectRaySphere(shotSegment.A, (shotSegment.B - shotSegment.A).Normalize(), {1.2, modelPosition}, t, collisionPoint)
 			&& t < 1
@@ -38,7 +38,7 @@ static	::gpk::error_t	collisionDetect		(::gpk::SShots & shots, const ::gpk::n3f2
 	return 0;
 }
 
-static	::gpk::error_t	handleCollisionPoint		(::ghg::SGalaxyHell & solarSystem, ::gpk::s2_t weaponDamage, ::gpk::SSpaceshipScore & attackerScore, ::gpk::SSpaceshipScore & damagedScore, ::gpk::SSpaceshipOrbiter & damagedPart, ::gpk::s2_t iAttackedPart, ::gpk::SSpaceshipCore & damagedShip, ::gpk::s2_t iAttackedShip, const ::gpk::n3f2_t & sphereCenter, const ::gpk::n3f2_t & collisionPoint)	{
+static	::gpk::error_t	handleCollisionPoint		(::ghg::SGalaxyHell & solarSystem, int32_t weaponDamage, ::gpk::SSpaceshipScore & attackerScore, ::gpk::SSpaceshipScore & damagedScore, ::gpk::SSpaceshipOrbiter & damagedPart, int32_t iAttackedPart, ::gpk::SSpaceshipCore & damagedShip, int32_t iAttackedShip, const ::gpk::n3f2_t & sphereCenter, const ::gpk::n3f2_t & collisionPoint)	{
 	solarSystem.ShipState.SpaceshipManager.ShipOrbiterActionQueue[iAttackedShip]->push_back(::gpk::SHIP_ACTION_Hit);
 	const ::gpk::n3f2_t			bounceVector				= (collisionPoint - sphereCenter).Normalize();
 	solarSystem.DecoState.Debris.SpawnDirected(1 + weaponDamage / 10, 0.3, bounceVector, collisionPoint, 50, 1);
@@ -53,8 +53,8 @@ static	::gpk::error_t	handleCollisionPoint		(::ghg::SGalaxyHell & solarSystem, :
 		attackerScore.KilledOrbiters	+= 1;
 		damagedScore.OrbitersLost		+= 1;
 		const ::ghg::SGHEntity		& entityGeometry			= solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[iAttackedPart] + 1];
-		const ::gpk::s2_t				indexMesh					= entityGeometry.Geometry;
-		const ::gpk::u2_t				countTriangles				= solarSystem.ShipState.Scene.Geometry[indexMesh].Triangles.size();
+		const int32_t				indexMesh					= entityGeometry.Geometry;
+		const uint32_t				countTriangles				= solarSystem.ShipState.Scene.Geometry[indexMesh].Triangles.size();
 		::ghg::decoExplosionAdd(solarSystem.DecoState.Explosions, indexMesh, entityGeometry.Image, countTriangles, collisionPoint, 60);
 		solarSystem.DecoState.Debris.SpawnSpherical(20, collisionPoint, 60, 2);
 		if(0 >= damagedShip.Health) {
@@ -76,7 +76,7 @@ static	::gpk::error_t	handleCollisionPoint		(::ghg::SGalaxyHell & solarSystem, :
 	return 0;
 }
 
-static	::gpk::error_t	updateEntityTransforms		(::gpk::u2_t iEntity, const ::gpk::view<const ::ghg::SGHEntity> & entities, const ::gpk::view<const ::gpk::au2_t> & entitiesChildren, ::ghg::SShipScene & scene, ::gpk::SRigidBodyIntegrator & bodies)	{
+static	::gpk::error_t	updateEntityTransforms		(uint32_t iEntity, const ::gpk::view<const ::ghg::SGHEntity> & entities, const ::gpk::view<const ::gpk::au2_t> & entitiesChildren, ::ghg::SShipScene & scene, ::gpk::SRigidBodyIntegrator & bodies)	{
 	const ::ghg::SGHEntity		& entity					= entities[iEntity];
 	if(-1 == entity.Body) {
 		if(-1 == entity.Parent)
@@ -92,34 +92,34 @@ static	::gpk::error_t	updateEntityTransforms		(::gpk::u2_t iEntity, const ::gpk:
 	}
 
 	const ::gpk::au2_t			& entityChildren			= entitiesChildren[iEntity];
-	for(::gpk::u2_t iChild = 0; iChild < entityChildren.size(); ++iChild) {
-		const ::gpk::u2_t				iChildEntity				= entityChildren[iChild];
+	for(uint32_t iChild = 0; iChild < entityChildren.size(); ++iChild) {
+		const uint32_t				iChildEntity				= entityChildren[iChild];
 		::updateEntityTransforms(iChildEntity, entities, entitiesChildren, scene, bodies);
 	}
 	return 0;
 }
 
-static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f3_t secondsLastFrame)	{
-	for(::gpk::u2_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
+static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, double secondsLastFrame)	{
+	for(uint32_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
 		::gpk::au1_t					& shipParts				= solarSystem.ShipState.SpaceshipManager.ShipParts[iShip];
-		for(::gpk::u2_t iPart = 0; iPart < shipParts.size(); ++iPart) {
+		for(uint32_t iPart = 0; iPart < shipParts.size(); ++iPart) {
 			::std::lock_guard			lockUpdate			(solarSystem.LockUpdate);
-			solarSystem.ShipState.WeaponManager.Shots[solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]].Weapon].Update((::gpk::f2_t)secondsLastFrame);
+			solarSystem.ShipState.WeaponManager.Shots[solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]].Weapon].Update((float)secondsLastFrame);
 		}
 	}
 
 	::gpk::apod<::gpk::n3f2_t>	collisionPoints;
-	for(::gpk::u2_t iShipAttacker = 0; iShipAttacker < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShipAttacker) {
+	for(uint32_t iShipAttacker = 0; iShipAttacker < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShipAttacker) {
 		::gpk::SSpaceshipScore		& shipAttackerScore		= solarSystem.ShipState.SpaceshipManager.ShipScores	[iShipAttacker];
 		::gpk::SSpaceshipCore		& shipAttacker			= solarSystem.ShipState.SpaceshipManager.ShipCores	[iShipAttacker];
 		::gpk::au1_t					& shipAttackerParts		= solarSystem.ShipState.SpaceshipManager.ShipParts	[iShipAttacker];
 		//::gpk::apod<::gpk::n3f2_t>	& shipDistancesToTarget	= solarSystem.ShipState.SpaceshipManager.ShipCoresDistanceToTargets	[iShipAttacker];
-		for(::gpk::u2_t iPartAttacker = 0; iPartAttacker < shipAttackerParts.size(); ++iPartAttacker) {
+		for(uint32_t iPartAttacker = 0; iPartAttacker < shipAttackerParts.size(); ++iPartAttacker) {
 			::gpk::SSpaceshipOrbiter	& shipPartAttacker		= solarSystem.ShipState.SpaceshipManager.Orbiters[shipAttackerParts[iPartAttacker]];
 			const ::gpk::SWeapon		& weaponAttacker		= solarSystem.ShipState.WeaponManager.Weapons[shipPartAttacker.Weapon];
 			::gpk::SShots				& shotsAttacker			= solarSystem.ShipState.WeaponManager.Shots[shipPartAttacker.Weapon];
 
-			for(::gpk::u2_t iShipAttacked = 0; iShipAttacked < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShipAttacked) {
+			for(uint32_t iShipAttacked = 0; iShipAttacked < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShipAttacked) {
 				::gpk::SSpaceshipCore		& shipAttacked			= solarSystem.ShipState.SpaceshipManager.ShipCores	[iShipAttacked];
 				if(shipAttacked.Health <= 0 || shipAttacker.Team == shipAttacked.Team) // avoid dead ships and ships of the same team
 					continue;
@@ -127,23 +127,23 @@ static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 				::gpk::au1_t					& shipAttackedParts		= solarSystem.ShipState.SpaceshipManager.ShipParts	[iShipAttacked];
 				::gpk::SSpaceshipScore		& shipAttackedScore		= solarSystem.ShipState.SpaceshipManager.ShipScores	[iShipAttacked];
 
-				for(::gpk::u2_t iPartAttacked = 0; iPartAttacked < shipAttackedParts.size(); ++iPartAttacked) {
-					const ::gpk::s2_t				attackedPart			= shipAttackedParts[iPartAttacked];
+				for(uint32_t iPartAttacked = 0; iPartAttacked < shipAttackedParts.size(); ++iPartAttacked) {
+					const int32_t				attackedPart			= shipAttackedParts[iPartAttacked];
 					::gpk::SSpaceshipOrbiter	& shipPartAttacked		= solarSystem.ShipState.SpaceshipManager.Orbiters[attackedPart];
 					if(shipPartAttacked.Health.Value <= 0)
 						continue;
-					const ::gpk::s2_t				iAttackedPartEntity		= solarSystem.ShipState.ShipPartEntity[attackedPart];
+					const int32_t				iAttackedPartEntity		= solarSystem.ShipState.ShipPartEntity[attackedPart];
 					const ::ghg::SGHEntity		& entity				= solarSystem.ShipState.EntitySystem.Entities[iAttackedPartEntity];
 					if(-1 != entity.Geometry) {
 						const ::gpk::n3f2_t			attackedPosition		= solarSystem.ShipState.Scene.Transforms[iAttackedPartEntity].GetTranslation();
 						::std::lock_guard			lockUpdate				(solarSystem.LockUpdate);
 						::collisionDetect(shotsAttacker, attackedPosition, collisionPoints);
-						for(::gpk::u2_t iCollisionPoint = 0; iCollisionPoint < collisionPoints.size(); ++iCollisionPoint)
+						for(uint32_t iCollisionPoint = 0; iCollisionPoint < collisionPoints.size(); ++iCollisionPoint)
 							if(::handleCollisionPoint(solarSystem, weaponAttacker.Shot.Damage, shipAttackerScore, shipAttackedScore, shipPartAttacked, attackedPart, shipAttacked, iShipAttacked, attackedPosition, collisionPoints[iCollisionPoint]))	// returns true if part health reaches zero.
 								break;
 					}
 					const ::gpk::au2_t			& entityChildren		= solarSystem.ShipState.EntitySystem.EntityChildren[iAttackedPartEntity];
-					for(::gpk::u2_t iEntity = 0; iEntity < entityChildren.size(); ++iEntity) {
+					for(uint32_t iEntity = 0; iEntity < entityChildren.size(); ++iEntity) {
 						::ghg::SGHEntity			& entityChild			= solarSystem.ShipState.EntitySystem.Entities[entityChildren[iEntity]];
 						if(-1 == entityChild.Parent)
 							continue;
@@ -154,7 +154,7 @@ static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 						const ::gpk::n3f2_t			attackedPosition		= solarSystem.ShipState.Scene.Transforms[entityChildren[iEntity]].GetTranslation();
 						::std::lock_guard			lockUpdate				(solarSystem.LockUpdate);
 						::collisionDetect(shotsAttacker, attackedPosition, collisionPoints);
-						for(::gpk::u2_t iCollisionPoint = 0; iCollisionPoint < collisionPoints.size(); ++iCollisionPoint)
+						for(uint32_t iCollisionPoint = 0; iCollisionPoint < collisionPoints.size(); ++iCollisionPoint)
 							if(::handleCollisionPoint(solarSystem, weaponAttacker.Shot.Damage, shipAttackerScore, shipAttackedScore, shipPartAttacked, attackedPart, shipAttacked, iShipAttacked, attackedPosition, collisionPoints[iCollisionPoint])) {	// returns true if part health reaches zero.
 								break;
 							}
@@ -164,7 +164,7 @@ static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 
 			//::gpk::SWeapon	& weaponAttacker	= solarSystem.ShipState.WeaponManager.Weapons[shipPartAttacker.Weapon];
 			if(weaponAttacker.Shot.Type == ::gpk::WEAPON_LOAD_Rocket) {
-				for(::gpk::u2_t iShot = 0; iShot < shotsAttacker.Particles.Position.size(); ++iShot) {
+				for(uint32_t iShot = 0; iShot < shotsAttacker.Particles.Position.size(); ++iShot) {
 					const ::gpk::apod<::gpk::n3f2_t> & distances =  shotsAttacker.DistanceToTargets[iShot];
 					if(0 == distances.size())
 						continue;
@@ -172,11 +172,11 @@ static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 					if(2.5f > shotsAttacker.Lifetime[iShot])
 						continue;
 
-					for(::gpk::u2_t iTarget = 0; iTarget < distances.size(); ++iTarget) {
+					for(uint32_t iTarget = 0; iTarget < distances.size(); ++iTarget) {
 						::gpk::n3f2_t			target		= distances[iTarget];
 						target.Normalize();
-						const ::gpk::u3_t			targetSeed	= solarSystem.PlayState.Constants.Seed + iPartAttacker + iShot;
-						const ::gpk::n3f2_t		& distance	= distances[::gpk::noise1DBase32((::gpk::u2_t)targetSeed) % distances.size()];
+						const uint64_t			targetSeed	= solarSystem.PlayState.Constants.Seed + iPartAttacker + iShot;
+						const ::gpk::n3f2_t		& distance	= distances[::gpk::noise1DBase32((uint32_t)targetSeed) % distances.size()];
 						if(distance.LengthSquared() > 10000) 
 							continue;
 
@@ -188,7 +188,7 @@ static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 				}
 			}
 			else if(weaponAttacker.Shot.Type == ::gpk::WEAPON_LOAD_Missile) {
-				for(::gpk::u2_t iShot = 0; iShot < shotsAttacker.Particles.Position.size(); ++iShot) {
+				for(uint32_t iShot = 0; iShot < shotsAttacker.Particles.Position.size(); ++iShot) {
 					const ::gpk::apod<::gpk::n3f2_t>	& distances =  shotsAttacker.DistanceToTargets[iShot];
 					if(0 == distances.size())
 						continue;
@@ -196,8 +196,8 @@ static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 					if(2.5f > shotsAttacker.Lifetime[iShot])
 						continue;
 
-					const ::gpk::u3_t					targetSeed	= solarSystem.PlayState.Constants.Seed + iPartAttacker + iShot;
-					const ::gpk::n3f2_t				& distance	= distances[::gpk::noise1DBase32((::gpk::u2_t)targetSeed) % distances.size()];
+					const uint64_t					targetSeed	= solarSystem.PlayState.Constants.Seed + iPartAttacker + iShot;
+					const ::gpk::n3f2_t				& distance	= distances[::gpk::noise1DBase32((uint32_t)targetSeed) % distances.size()];
 					if(distance.LengthSquared() > 10000) 
 						continue;
 
@@ -210,11 +210,11 @@ static	::gpk::error_t	updateShots				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 	return 0;
 }
 
-static	::gpk::error_t	updateDistancesToTargets	(::ghg::SGalaxyHell & solarSystem, ::gpk::s2_t team, ::gpk::s2_t iShipPart, ::gpk::papod<::gpk::n3f2_t> & orbiterDistancesToTargets, ::gpk::SShots & shots)	{
+static	::gpk::error_t	updateDistancesToTargets	(::ghg::SGalaxyHell & solarSystem, int32_t team, int32_t iShipPart, ::gpk::papod<::gpk::n3f2_t> & orbiterDistancesToTargets, ::gpk::SShots & shots)	{
 	{
 		::std::lock_guard			lockUpdate					(solarSystem.LockUpdate);
 		orbiterDistancesToTargets.clear();
-		for(::gpk::u2_t iShot = 0; iShot < shots.Particles.Position.size(); ++iShot)
+		for(uint32_t iShot = 0; iShot < shots.Particles.Position.size(); ++iShot)
 			shots.DistanceToTargets[iShot].clear();
 	}
 
@@ -222,12 +222,12 @@ static	::gpk::error_t	updateDistancesToTargets	(::ghg::SGalaxyHell & solarSystem
 	::gpk::apod<::gpk::SSpaceshipCore>	& shipCores				= solarSystem.ShipState.SpaceshipManager.ShipCores				;
 	::gpk::aobj<::gpk::au1_t>		& shipCoresParts		= solarSystem.ShipState.SpaceshipManager.ShipParts				;
 	const ::gpk::n3f2_t				weaponPosition			= solarSystem.ShipState.Scene.Transforms[solarSystem.ShipState.ShipPartEntity[iShipPart]].GetTranslation();
-	for(::gpk::u2_t iShip = 0; iShip < shipCores.size(); ++iShip) {
+	for(uint32_t iShip = 0; iShip < shipCores.size(); ++iShip) {
 		::gpk::SSpaceshipCore				& ship					= shipCores[iShip];
 		if(ship.Team == team || ship.Health <= 0)
 			continue;
 
-		for(::gpk::u2_t iPart = 0; iPart < shipCoresParts[iShip].size(); ++iPart) {
+		for(uint32_t iPart = 0; iPart < shipCoresParts[iShip].size(); ++iPart) {
 			::gpk::SSpaceshipOrbiter					& shipPartTarget		= orbiters[shipCoresParts[iShip][iPart]];
 			if(0 >= shipPartTarget.Health.Value)
 				continue;
@@ -236,7 +236,7 @@ static	::gpk::error_t	updateDistancesToTargets	(::ghg::SGalaxyHell & solarSystem
 			{
 				::std::lock_guard				lockUpdate				(solarSystem.LockUpdate);
 				orbiterDistancesToTargets->push_back(targetPosition - weaponPosition);
-				for(::gpk::u2_t iShot = 0; iShot < shots.Particles.Position.size(); ++iShot) {
+				for(uint32_t iShot = 0; iShot < shots.Particles.Position.size(); ++iShot) {
 					shots.DistanceToTargets[iShot].push_back(targetPosition - shots.Particles.Position[iShot]);
 				}
 			}
@@ -245,11 +245,11 @@ static	::gpk::error_t	updateDistancesToTargets	(::ghg::SGalaxyHell & solarSystem
 	return 0;
 }
 
-static	::gpk::error_t	updateShipOrbiter			(::ghg::SGalaxyHell & solarSystem, ::gpk::s2_t team, ::gpk::SSpaceshipOrbiter & shipPart, ::gpk::s2_t iShip, ::gpk::s2_t iShipPart, ::gpk::papod<::gpk::n3f2_t> & shipPartDistancesToTargets, ::gpk::f3_t secondsLastFrame)	{
+static	::gpk::error_t	updateShipOrbiter			(::ghg::SGalaxyHell & solarSystem, int32_t team, ::gpk::SSpaceshipOrbiter & shipPart, int32_t iShip, int32_t iShipPart, ::gpk::papod<::gpk::n3f2_t> & shipPartDistancesToTargets, double secondsLastFrame)	{
 	::gpk::SWeapon				& weapon					= solarSystem.ShipState.WeaponManager.Weapons	[shipPart.Weapon];
 	::gpk::SShots				& shots						= solarSystem.ShipState.WeaponManager.Shots	[shipPart.Weapon];
-	for(::gpk::u2_t iParticle = 0; iParticle < shots.Particles.Position.size(); ++iParticle)
-		shots.Particles.Position[iParticle].x				-= (::gpk::f2_t)(solarSystem.PlayState.BackgroundSpeed.Current * secondsLastFrame * .2);
+	for(uint32_t iParticle = 0; iParticle < shots.Particles.Position.size(); ++iParticle)
+		shots.Particles.Position[iParticle].x				-= (float)(solarSystem.PlayState.BackgroundSpeed.Current * secondsLastFrame * .2);
 
 	;
 
@@ -264,7 +264,7 @@ static	::gpk::error_t	updateShipOrbiter			(::ghg::SGalaxyHell & solarSystem, ::g
 
 		const ::gpk::m4f32			& shipModuleMatrix			= solarSystem.ShipState.Scene.Transforms[solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[iShipPart] + 1].Transform];
 		::gpk::n3f2_t				positionGlobal				= shipModuleMatrix.GetTranslation();
-		::gpk::n3f2_t				targetDistance				= (shipPartDistancesToTargets && shipPartDistancesToTargets->size()) ? (*shipPartDistancesToTargets)[::gpk::noise1DBase32((::gpk::u2_t)solarSystem.PlayState.Constants.Seed + iShip * ::ghg::MAX_ORBITER_COUNT + iShipPart) % shipPartDistancesToTargets->size()] : ::gpk::n3f2_t{};
+		::gpk::n3f2_t				targetDistance				= (shipPartDistancesToTargets && shipPartDistancesToTargets->size()) ? (*shipPartDistancesToTargets)[::gpk::noise1DBase32((uint32_t)solarSystem.PlayState.Constants.Seed + iShip * ::ghg::MAX_ORBITER_COUNT + iShipPart) % shipPartDistancesToTargets->size()] : ::gpk::n3f2_t{};
 		::gpk::n3f2_t				targetPosition				= targetDistance + positionGlobal;
 		if(weapon.Type == ::gpk::WEAPON_TYPE_Cannon) {
 			if(1 < targetDistance.LengthSquared()) {
@@ -288,7 +288,7 @@ static	::gpk::error_t	updateShipOrbiter			(::ghg::SGalaxyHell & solarSystem, ::g
 					::gpk::n3f2_t			front						= {0, 1, 0};
 					//const ::gpk::m4f32	& shipMatrix				= solarSystem.Scene.Transforms[solarSystem.Entities[solarSystem.Entities[shipPart.Entity].Parent].Transform];
 					targetPosition		= inverseTransform.Transform(targetPosition);
-					::gpk::quat<::gpk::f2_t>		q;
+					::gpk::quat<float>		q;
 					q.LookAt(shipModuleTransform.Position, targetPosition, up, front);
 					shipModuleTransform.Orientation	= q;
 				}
@@ -316,11 +316,11 @@ static	::gpk::error_t	updateShipOrbiter			(::ghg::SGalaxyHell & solarSystem, ::g
 
 //stacxpr const double						UPDATE_STEP_TIME		= 0.012;
 
-static	::gpk::error_t	shipsUpdate				(::ghg::SGalaxyHell & solarSystem, ::gpk::f3_t secondsLastFrame)	{
+static	::gpk::error_t	shipsUpdate				(::ghg::SGalaxyHell & solarSystem, double secondsLastFrame)	{
 	::updateShots(solarSystem, secondsLastFrame);
 
-	::gpk::b8_t						playing					= 0;
-	for(::gpk::u2_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
+	bool						playing					= 0;
+	for(uint32_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
 		::gpk::SSpaceshipCore			& ship					= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
 		if(0 >= ship.Health)
 			continue;
@@ -329,27 +329,27 @@ static	::gpk::error_t	shipsUpdate				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 		if(ship.Team) { 
 			playing					= 1;
 
-			shipTransform.Position.z	= (::gpk::f2_t)(sin(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * (iShip * 5.0) * ((iShip % 2) ? -1 : 1));
-			shipTransform.Position.x	= (::gpk::f2_t)((iShip * 5.0) - solarSystem.PlayState.GlobalState.Stage + 10 - (solarSystem.PlayState.BackgroundSpeed.Current * solarSystem.PlayState.BackgroundSpeed.Current * .0005 * ((solarSystem.PlayState.BackgroundSpeed.Current >= 0) ? 1 : -1)  ));
-			::gpk::f3_t						timeWaveVertical					= .1;
+			shipTransform.Position.z	= (float)(sin(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * (iShip * 5.0) * ((iShip % 2) ? -1 : 1));
+			shipTransform.Position.x	= (float)((iShip * 5.0) - solarSystem.PlayState.GlobalState.Stage + 10 - (solarSystem.PlayState.BackgroundSpeed.Current * solarSystem.PlayState.BackgroundSpeed.Current * .0005 * ((solarSystem.PlayState.BackgroundSpeed.Current >= 0) ? 1 : -1)  ));
+			double						timeWaveVertical					= .1;
 
 			if(0 == (solarSystem.PlayState.GlobalState.Stage % 7)) {
 				if(iShip % 2)
-					shipTransform.Position.z	= ::gpk::f2_t(cos(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * ((solarSystem.ShipState.SpaceshipManager.ShipCores.size() - 1 - iShip) * 4.0) * ((iShip % 2) ? -1 : 1));
+					shipTransform.Position.z	= float(cos(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * ((solarSystem.ShipState.SpaceshipManager.ShipCores.size() - 1 - iShip) * 4.0) * ((iShip % 2) ? -1 : 1));
 				else
-					shipTransform.Position.z	= ::gpk::f2_t(sin(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * (iShip * 4.0) * ((iShip % 2) ? -1 : 1));
+					shipTransform.Position.z	= float(sin(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * (iShip * 4.0) * ((iShip % 2) ? -1 : 1));
 					 if(0 == (iShip % 2)) timeWaveVertical	= .65;
 				else if(0 == (iShip % 3)) timeWaveVertical	= .80;
 				else if(0 == (iShip % 7)) timeWaveVertical	= .80;
 			}
 			else if(0 == (solarSystem.PlayState.GlobalState.Stage % 5)) {
-					shipTransform.Position.z	= ::gpk::f2_t(cos(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * ((solarSystem.ShipState.SpaceshipManager.ShipCores.size() - 1 - iShip) * 3.0) * ((iShip % 2) ? -1 : 1));
+					shipTransform.Position.z	= float(cos(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * ((solarSystem.ShipState.SpaceshipManager.ShipCores.size() - 1 - iShip) * 3.0) * ((iShip % 2) ? -1 : 1));
 					 if(0 == (iShip % 2)) timeWaveVertical	= .50;
 				else if(0 == (iShip % 3)) timeWaveVertical	= .75;
 				else if(0 == (iShip % 7)) timeWaveVertical	= .80;
 			}
 			else if(0 == (solarSystem.PlayState.GlobalState.Stage % 3)) {
-					shipTransform.Position.z	= ::gpk::f2_t(cos(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * ((solarSystem.ShipState.SpaceshipManager.ShipCores.size() - 1 - iShip) * 2.0) * ((iShip % 2) ? -1 : 1));
+					shipTransform.Position.z	= float(cos(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * ((solarSystem.ShipState.SpaceshipManager.ShipCores.size() - 1 - iShip) * 2.0) * ((iShip % 2) ? -1 : 1));
 					 if(0 == (iShip % 2)) timeWaveVertical	= .25;
 				else if(0 == (iShip % 3)) timeWaveVertical	= .50;
 				else if(0 == (iShip % 7)) timeWaveVertical	= .75;
@@ -359,9 +359,9 @@ static	::gpk::error_t	shipsUpdate				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 				else if(0 == (iShip % 3)) timeWaveVertical	= .25;
 				else if(0 == (iShip % 7)) timeWaveVertical	= .15;
 			}
-			shipTransform.Position.x		+= ::gpk::f2_t(sin(solarSystem.PlayState.SimulatedTime.Seconds * timeWaveVertical * ::gpk::math_2pi) * ((iShip % 2) ? -1 : 1));
+			shipTransform.Position.x		+= float(sin(solarSystem.PlayState.SimulatedTime.Seconds * timeWaveVertical * ::gpk::math_2pi) * ((iShip % 2) ? -1 : 1));
 		}
-		for(::gpk::u2_t iPart = 0; iPart < shipParts.size(); ++iPart) {
+		for(uint32_t iPart = 0; iPart < shipParts.size(); ++iPart) {
 			::gpk::SSpaceshipOrbiter				& shipPart				= solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]];
 			if(0 >= shipPart.Health.Value)
 				continue;
@@ -371,7 +371,7 @@ static	::gpk::error_t	shipsUpdate				(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 	return playing;
 }
 
-static	::gpk::error_t	processInput			(::ghg::SGalaxyHell & solarSystem, ::gpk::f3_t secondsLastFrame, const ::gpk::SInput & input, ::gpk::vpobj<::gpk::SEventSystem> frameEvents) {
+static	::gpk::error_t	processInput			(::ghg::SGalaxyHell & solarSystem, double secondsLastFrame, const ::gpk::SInput & input, ::gpk::vpobj<::gpk::SEventSystem> frameEvents) {
 	(void)frameEvents;
 
 
@@ -381,41 +381,41 @@ static	::gpk::error_t	processInput			(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 	//const bool				key_rotate_front		= input.KeyboardCurrent.KeyState[VK_NUMPAD6	];
 	//const bool				key_rotate_back			= input.KeyboardCurrent.KeyState[VK_NUMPAD4	];
 	//const bool				key_rotate_reset		= input.KeyboardCurrent.KeyState[VK_NUMPAD5	];
-	const ::gpk::b8_t					key_camera_switch		= input.KeyboardCurrent.KeyState['C'		];
-	const ::gpk::b8_t					key_camera_move_front	= input.KeyboardCurrent.KeyState[VK_HOME	];
-	const ::gpk::b8_t					key_camera_move_back	= input.KeyboardCurrent.KeyState[VK_END		];
-	const ::gpk::b8_t					key_camera_move_up		= input.KeyboardCurrent.KeyState['E'		];
-	const ::gpk::b8_t					key_camera_move_down	= input.KeyboardCurrent.KeyState['Q'		];
-	const ::gpk::b8_t					key_camera_reset		= input.KeyboardCurrent.KeyState['R'		];
+	const bool					key_camera_switch		= input.KeyboardCurrent.KeyState['C'		];
+	const bool					key_camera_move_front	= input.KeyboardCurrent.KeyState[VK_HOME	];
+	const bool					key_camera_move_back	= input.KeyboardCurrent.KeyState[VK_END		];
+	const bool					key_camera_move_up		= input.KeyboardCurrent.KeyState['E'		];
+	const bool					key_camera_move_down	= input.KeyboardCurrent.KeyState['Q'		];
+	const bool					key_camera_reset		= input.KeyboardCurrent.KeyState['R'		];
 	if(key_camera_reset)
 		solarSystem.ShipState.Scene.Global.CameraReset();
 
-	constexpr ::gpk::f3_t			speed					= 40;
+	constexpr double			speed					= 40;
 	if(solarSystem.ShipState.EntitySystem.Entities.size()) {
-		for(::gpk::u2_t iPlayer = 0; iPlayer < solarSystem.PlayState.Constants.Players; ++iPlayer) {
+		for(uint32_t iPlayer = 0; iPlayer < solarSystem.PlayState.Constants.Players; ++iPlayer) {
 			const ::ghg::SShipController	& shipController		= controllers[iPlayer];
 			::gpk::SBodyCenter				& playerBody			= solarSystem.ShipState.Engine.Integrator.Centers[solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipCoreEntity[iPlayer]].Body];
 			::gpk::SSpaceshipCore			& ship					= solarSystem.ShipState.SpaceshipManager.ShipCores[iPlayer];
-			::gpk::b8_t							turbo					= shipController.Turbo;
-			::gpk::f3_t							speedMultiplier			= 1;
+			bool							turbo					= shipController.Turbo;
+			double							speedMultiplier			= 1;
 			if(ship.Nitro.Value < ship.Nitro.Limit)
-				ship.Nitro.Value			+= (::gpk::f2_t)(secondsLastFrame * .1);
+				ship.Nitro.Value			+= (float)(secondsLastFrame * .1);
 			if(ship.Nitro.Value > 0 && turbo) {
-				ship.Nitro.Value			-= (::gpk::f2_t)secondsLastFrame;
+				ship.Nitro.Value			-= (float)secondsLastFrame;
 				speedMultiplier				*= 2;
 			}
 
 			{
 				solarSystem.PlayState.BackgroundSpeed.AccelerationControl	
-					= shipController.Forward	? ::gpk::f2_t(+1)
-					: shipController.Back		? ::gpk::f2_t(-1)
+					= shipController.Forward	? float(+1)
+					: shipController.Back		? float(-1)
 					: 0
 					;
 
-				playerBody.Position.x	+= (::gpk::f2_t)(secondsLastFrame * speed * speedMultiplier * solarSystem.PlayState.BackgroundSpeed.AccelerationControl);
+				playerBody.Position.x	+= (float)(secondsLastFrame * speed * speedMultiplier * solarSystem.PlayState.BackgroundSpeed.AccelerationControl);
 
-				if(shipController.Left 	) { playerBody.Position.z += (::gpk::f2_t)(secondsLastFrame * speed * speedMultiplier); }
-				if(shipController.Right	) { playerBody.Position.z -= (::gpk::f2_t)(secondsLastFrame * speed * speedMultiplier); }
+				if(shipController.Left 	) { playerBody.Position.z += (float)(secondsLastFrame * speed * speedMultiplier); }
+				if(shipController.Right	) { playerBody.Position.z -= (float)(secondsLastFrame * speed * speedMultiplier); }
 			}
 
 			//if(shipController.PointerDeltas.x) 
@@ -444,8 +444,8 @@ static	::gpk::error_t	processInput			(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 	//------------------------------------------- Handle misc input
 	::gpk::SCameraPoints		& camera				= solarSystem.ShipState.Scene.Global.Camera[solarSystem.ShipState.Scene.Global.CameraMode];
 	if(controllers.size()) {
-		if(key_camera_move_up	) camera.Position.y	+= (::gpk::f2_t)secondsLastFrame * (controllers[0].Turbo ? 20 : 10);
-		if(key_camera_move_down	) camera.Position.y	-= (::gpk::f2_t)secondsLastFrame * (controllers[0].Turbo ? 20 : 10);
+		if(key_camera_move_up	) camera.Position.y	+= (float)secondsLastFrame * (controllers[0].Turbo ? 20 : 10);
+		if(key_camera_move_down	) camera.Position.y	-= (float)secondsLastFrame * (controllers[0].Turbo ? 20 : 10);
 	}
 
 	solarSystem.PlayState.GlobalState.CameraSwitchDelay	+= secondsLastFrame;
@@ -468,27 +468,27 @@ static	::gpk::error_t	processInput			(::ghg::SGalaxyHell & solarSystem, ::gpk::f
 	return 0;
 }
 
-stacxpr	const ::gpk::f3_t	UPDATE_STEP_TIME			= 0.012;
+stacxpr	const double	UPDATE_STEP_TIME			= 0.012;
 
-::gpk::error_t			ghg::solarSystemUpdate		(::ghg::SGalaxyHell & solarSystem, ::gpk::f3_t actualSecondsLastFrame, const ::gpk::SInput & input, ::gpk::vpobj<::gpk::SEventSystem> frameEvents)	{
+::gpk::error_t			ghg::solarSystemUpdate		(::ghg::SGalaxyHell & solarSystem, double actualSecondsLastFrame, const ::gpk::SInput & input, ::gpk::vpobj<::gpk::SEventSystem> frameEvents)	{
 	if(solarSystem.PlayState.GlobalState.Paused) 
 		return 0;
 
 	{
 		::std::lock_guard			lockUpdate					(solarSystem.LockUpdate);
-		for(::gpk::u2_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipOrbiterActionQueue.size(); ++iShip)
+		for(uint32_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipOrbiterActionQueue.size(); ++iShip)
 			solarSystem.ShipState.SpaceshipManager.ShipOrbiterActionQueue[iShip].clear();
 	}
 	::gpk::n2u1_t				targetMetrics				= {}; 
 	targetMetrics			= solarSystem.DrawCache.RenderTargetMetrics;
 
-	::gpk::f3_t						secondsToProcess			= ::gpk::min(actualSecondsLastFrame, 0.15);
-	for(::gpk::u2_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
+	double						secondsToProcess			= ::gpk::min(actualSecondsLastFrame, 0.15);
+	for(uint32_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
 		::gpk::au1_t					& shipParts					= solarSystem.ShipState.SpaceshipManager.ShipParts[iShip];
-		const ::gpk::u2_t				iBody						= solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipCoreEntity[iShip]].Body;
+		const uint32_t				iBody						= solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipCoreEntity[iShip]].Body;
 		solarSystem.ShipState.Engine.Integrator.SetActive (iBody, true);
 		solarSystem.ShipState.Engine.Integrator.Flags[iBody].UpdatedTransform	= false;
-		for(::gpk::u2_t iPart = 0; iPart < shipParts.size(); ++iPart) {
+		for(uint32_t iPart = 0; iPart < shipParts.size(); ++iPart) {
 			::gpk::SSpaceshipOrbiter	& shipPart					= solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]];
 			::std::lock_guard			lockUpdate					(solarSystem.LockUpdate);
 			memcpy(solarSystem.ShipState.WeaponManager.Shots[shipPart.Weapon].PositionDraw.begin(), solarSystem.ShipState.WeaponManager.Shots[shipPart.Weapon].Particles.Position.begin(), solarSystem.ShipState.WeaponManager.Shots[shipPart.Weapon].Particles.Position.size() * sizeof(::gpk::n3f2_t));
@@ -508,17 +508,17 @@ stacxpr	const ::gpk::f3_t	UPDATE_STEP_TIME			= 0.012;
 	solarSystem.PlayState.GlobalState.UserTime.Played	+= actualSecondsLastFrame;
 	solarSystem.PlayState.TimeRealStage					+= actualSecondsLastFrame;
 	while(secondsToProcess > 0) {
-		const ::gpk::f3_t				secondsLastFrameUnscaled	= ::gpk::min(UPDATE_STEP_TIME, secondsToProcess);
+		const double				secondsLastFrameUnscaled	= ::gpk::min(UPDATE_STEP_TIME, secondsToProcess);
 
-		const ::gpk::f3_t				secondsLastFrameSimulated	= solarSystem.PlayState.SimulatedTime.Update(secondsLastFrameUnscaled, solarSystem.PlayState.Fasting);
+		const double				secondsLastFrameSimulated	= solarSystem.PlayState.SimulatedTime.Update(secondsLastFrameUnscaled, solarSystem.PlayState.Fasting);
 		solarSystem.PlayState.TimeStage	+= secondsLastFrameSimulated;
 		solarSystem.PlayState.BackgroundSpeed.Update(secondsLastFrameSimulated);
 		solarSystem.ShipState.Engine.Integrator.Integrate(secondsLastFrameSimulated);
 
-		::gpk::b8_t						playing				= shipsUpdate(solarSystem, secondsLastFrameSimulated);
+		bool						playing				= shipsUpdate(solarSystem, secondsLastFrameSimulated);
 		if(false == playing) {
 			playing					= false;
-			for(::gpk::u2_t iExplosion = 0; iExplosion < solarSystem.DecoState.Explosions.size(); ++iExplosion) {
+			for(uint32_t iExplosion = 0; iExplosion < solarSystem.DecoState.Explosions.size(); ++iExplosion) {
 				if(solarSystem.DecoState.Explosions[iExplosion].Slices.size()) {
 					playing					= true;
 					break;
@@ -531,7 +531,7 @@ stacxpr	const ::gpk::f3_t	UPDATE_STEP_TIME			= 0.012;
 			}
 		}
 
-		for(::gpk::u2_t iEntity = 0; iEntity < solarSystem.ShipState.EntitySystem.Entities.size(); ++iEntity) {
+		for(uint32_t iEntity = 0; iEntity < solarSystem.ShipState.EntitySystem.Entities.size(); ++iEntity) {
 			const ::ghg::SGHEntity		& entity			= solarSystem.ShipState.EntitySystem.Entities[iEntity];
 			if(-1 == entity.Parent)	// process root entities
 				::updateEntityTransforms(iEntity, solarSystem.ShipState.EntitySystem.Entities, solarSystem.ShipState.EntitySystem.EntityChildren, solarSystem.ShipState.Scene, solarSystem.ShipState.Engine.Integrator);
@@ -544,7 +544,7 @@ stacxpr	const ::gpk::f3_t	UPDATE_STEP_TIME			= 0.012;
 	::gpk::m4f32				& matrixProjection		= solarSystem.ShipState.Scene.Global.MatrixProjection;
 
 	//if(targetMetrics.x >= (double)targetMetrics.y)
-		matrixProjection.FieldOfView(::gpk::math_pi * .25, targetMetrics.x / (::gpk::f3_t)targetMetrics.y, 0.1, 5000.0);
+		matrixProjection.FieldOfView(::gpk::math_pi * .25, targetMetrics.x / (double)targetMetrics.y, 0.1, 5000.0);
 	//else
 	//	matrixProjection.FieldOfView(::gpk::math_pi * .25, targetMetrics.y / (double)targetMetrics.x, 0.1, 5000.0);
 	::gpk::m4f32				matrixViewport			= {};

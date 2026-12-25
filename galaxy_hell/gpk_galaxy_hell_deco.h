@@ -14,34 +14,34 @@ namespace ghg
 		::gpk::af2_t		Speed				= {};
 		::gpk::af2_t		Brightness			= {};
 
-		::gpk::s2_t					Reset				(::gpk::n2u1_t targetSize, ::gpk::u1_t starCount = 128)	{
+		int					Reset				(::gpk::n2u1_t targetSize, uint16_t starCount = 128)	{
 			if(0 == targetSize.y || 0 == targetSize.x) 
 				return 0;
 			Speed		.resize(starCount);
 			Brightness	.resize(starCount);
 			Position	.resize(starCount);
-			for(::gpk::u2_t iStar = 0; iStar < Brightness.size(); ++iStar) {
-				Speed		[iStar]		= ::gpk::f2_t(16 + (rand() % 64));
-				Brightness	[iStar]		= ::gpk::f2_t(1.0 / RAND_MAX * rand());
-				Position	[iStar].y	= ::gpk::f2_t(rand() % targetSize.y);
-				Position	[iStar].x	= ::gpk::f2_t(rand() % targetSize.x);
+			for(uint32_t iStar = 0; iStar < Brightness.size(); ++iStar) {
+				Speed		[iStar]		= float(16 + (rand() % 64));
+				Brightness	[iStar]		= float(1.0 / RAND_MAX * rand());
+				Position	[iStar].y	= float(rand() % targetSize.y);
+				Position	[iStar].x	= float(rand() % targetSize.x);
 			}
 			return 0;
 		}
 
-		::gpk::s2_t					Update				(::gpk::n2u1_t targetSize, ::gpk::f2_t secondsLastFrame)	{
-			stacxpr	::gpk::f3_t			randUnit			= 1.0 / RAND_MAX;
-			for(::gpk::u2_t iStar = 0; iStar < Brightness.size(); ++iStar) {
+		int					Update				(::gpk::n2u1_t targetSize, float secondsLastFrame)	{
+			stacxpr	double			randUnit			= 1.0 / RAND_MAX;
+			for(uint32_t iStar = 0; iStar < Brightness.size(); ++iStar) {
 				::gpk::n2f2_t			& starPos			= Position[iStar];
-				::gpk::f2_t					& starSpeed			= Speed[iStar];
+				float					& starSpeed			= Speed[iStar];
 				starPos.y			+= starSpeed * secondsLastFrame;
-				Brightness[iStar]	= ::gpk::f2_t(randUnit * rand());
+				Brightness[iStar]	= float(randUnit * rand());
 				if(starPos.y >= targetSize.y) {
-					starSpeed			= ::gpk::f2_t(16 + (rand() % 64)) * .1f;
+					starSpeed			= float(16 + (rand() % 64)) * .1f;
 					starPos.y			= 0;
 				}
 				if(starPos.x >= targetSize.x) {
-					starSpeed			= ::gpk::f2_t(16 + (rand() % 64)) * .1f;
+					starSpeed			= float(16 + (rand() % 64)) * .1f;
 					starPos.y			= 0;
 				}
 			}
@@ -53,19 +53,19 @@ namespace ghg
 		::gpk::af2_t		Brightness			= {};
 		::gpk::SParticles3	Particles			= {};
 		
-		::gpk::s2_t					Remove				(::gpk::s2_t iParticle)	{
+		int					Remove				(int32_t iParticle)	{
 			Brightness.remove_unordered(iParticle);
 			return Particles.Remove(iParticle);
 		}
 
-		::gpk::s2_t					Create				(const ::gpk::n3f2_t & position, const ::gpk::n3f2_t & direction, ::gpk::f2_t speed, ::gpk::f2_t brightness)	{
+		int					Create				(const ::gpk::n3f2_t & position, const ::gpk::n3f2_t & direction, float speed, float brightness)	{
 			Particles.Create(position, direction, speed);
 			return Brightness.push_back(brightness);
 		}
 
-		::gpk::s2_t					SpawnSpherical		(::gpk::u2_t countDebris, const ::gpk::n3f2_t & position, ::gpk::f2_t speedDebris, ::gpk::f2_t brightness)	{
-			stacxpr	::gpk::f3_t			randUnit			= ::gpk::math_2pi / RAND_MAX;
-			for(::gpk::u2_t iDebris = 0; iDebris < countDebris; ++iDebris) {
+		int					SpawnSpherical		(uint32_t countDebris, const ::gpk::n3f2_t & position, float speedDebris, float brightness)	{
+			stacxpr	double			randUnit			= ::gpk::math_2pi / RAND_MAX;
+			for(uint32_t iDebris = 0; iDebris < countDebris; ++iDebris) {
 				::gpk::n3f2_t									direction			= {0, 1, 0};
 				direction.RotateX(rand() * randUnit);
 				direction.RotateY(rand() * randUnit);
@@ -75,9 +75,9 @@ namespace ghg
 			return 0;
 		}
 
-		::gpk::s2_t					SpawnDirected		(::gpk::u2_t countDebris, ::gpk::f3_t noiseFactor, const ::gpk::n3f2_t & direction, const ::gpk::n3f2_t & position, ::gpk::f2_t speedDebris, ::gpk::f2_t brightness)	{
-			stacxpr	::gpk::f3_t			randUnit			= ::gpk::math_2pi / RAND_MAX;
-			for(::gpk::u2_t iDebris = 0; iDebris < countDebris; ++iDebris) {
+		int					SpawnDirected		(uint32_t countDebris, double noiseFactor, const ::gpk::n3f2_t & direction, const ::gpk::n3f2_t & position, float speedDebris, float brightness)	{
+			stacxpr	double			randUnit			= ::gpk::math_2pi / RAND_MAX;
+			for(uint32_t iDebris = 0; iDebris < countDebris; ++iDebris) {
 				::gpk::n3f2_t									finalDirection		= {0, 1, 0};
 				finalDirection.RotateX(rand() * randUnit);
 				finalDirection.RotateY(rand() * randUnit);
@@ -87,11 +87,11 @@ namespace ghg
 			return 0;
 		}
 
-		::gpk::s2_t					Update				(::gpk::f2_t secondsLastFrame)	{
+		int					Update				(float secondsLastFrame)	{
 			Particles.IntegrateSpeed(secondsLastFrame);
-			for(::gpk::u2_t iShot = 0; iShot < Particles.Position.size(); ++iShot) {
-				::gpk::f2_t					& speed				= Particles.Speed		[iShot];
-				::gpk::f2_t					& brightness 		= Brightness			[iShot];
+			for(uint32_t iShot = 0; iShot < Particles.Position.size(); ++iShot) {
+				float					& speed				= Particles.Speed		[iShot];
+				float					& brightness 		= Brightness			[iShot];
 				brightness			-= secondsLastFrame;
 				if(0 > brightness)
 					Remove(iShot);
@@ -105,14 +105,14 @@ namespace ghg
 
 #pragma pack(push, 1)
 	struct STriColor {
-		::gpk::u2_t			Min;
-		::gpk::u2_t			Mid;
-		::gpk::u2_t			Max;
+		uint32_t			Min;
+		uint32_t			Mid;
+		uint32_t			Max;
 	};
 	struct SScoreParticle {
-		::gpk::s2_t				Score;
-		::gpk::f2_t				Brightness;
-		::gpk::u0_t				IndexColor;
+		int32_t				Score;
+		float				Brightness;
+		uint8_t				IndexColor;
 	};
 #pragma pack(pop)
 
@@ -121,26 +121,26 @@ namespace ghg
 		::gpk::SParticles3							Particles	= {};
 		::gpk::array_static<::ghg::STriColor, 256>	Palette		= {{0xFF00FF00, 0xFFFFEE11, 0xFFFF0000}, };
 
-		::gpk::s2_t								Remove				(::gpk::s2_t iParticle)	{
+		int								Remove				(int32_t iParticle)	{
 			Scores.remove_unordered(iParticle);
 			return Particles.Remove(iParticle);
 		}
 
-		::gpk::s2_t								Create				(const ::gpk::n3f2_t & position, const ::gpk::n3f2_t & direction, ::gpk::f2_t speed, const ::ghg::SScoreParticle & score)	{
+		int								Create				(const ::gpk::n3f2_t & position, const ::gpk::n3f2_t & direction, float speed, const ::ghg::SScoreParticle & score)	{
 			Particles.Create(position, direction + (direction * (score.Score * .0001)), speed);
 			return Scores.push_back(score);
 		}
 
-		::gpk::s2_t								Update				(::gpk::f2_t secondsLastFrame)	{
+		int								Update				(float secondsLastFrame)	{
 			Particles.IntegrateSpeed(secondsLastFrame);
-			for(::gpk::u2_t iShot = 0; iShot < Particles.Position.size(); ++iShot) {
+			for(uint32_t iShot = 0; iShot < Particles.Position.size(); ++iShot) {
 				::ghg::SScoreParticle		& particle			= Scores[iShot];
-				::gpk::f2_t						& brightness 		= particle.Brightness;
+				float						& brightness 		= particle.Brightness;
 				brightness				-= secondsLastFrame;
 				if(0 >= brightness)
 					Remove(iShot);
 				else {
-					::gpk::f2_t						& speed				= Particles.Speed[iShot];
+					float						& speed				= Particles.Speed[iShot];
 					if(speed > 0)
 						speed					-= secondsLastFrame;// * ((0 > speed) ? (rand() % 16) * 5 : (rand() % 16));
 					else
@@ -152,19 +152,19 @@ namespace ghg
 	};
 
 	struct SExplosion {
-		::gpk::s2_t							IndexMesh;
-		::gpk::s2_t							IndexImage;
+		int32_t							IndexMesh;
+		int32_t							IndexImage;
 		::gpk::arangeu16				Slices;
 		::gpk::SParticles3				Particles;
 
-		::gpk::s2_t								Remove				(::gpk::u2_t iSlice)			{
+		int								Remove				(uint32_t iSlice)			{
 			Particles.Remove(iSlice);
 			return Slices.remove_unordered(iSlice);
 		}
-		::gpk::s2_t								Update				(::gpk::f2_t secondsLastFrame)	{
+		int								Update				(float secondsLastFrame)	{
 			Particles.IntegrateSpeed(secondsLastFrame);
-			for(::gpk::u2_t iSlice = 0; iSlice < Particles.Speed.size(); ++iSlice) {
-				::gpk::f2_t								& speed				= Particles.Speed[iSlice];
+			for(uint32_t iSlice = 0; iSlice < Particles.Speed.size(); ++iSlice) {
+				float								& speed				= Particles.Speed[iSlice];
 				//speed							-= secondsLastFrame * (rand() % 16);
 				speed							-= secondsLastFrame * ((0 > speed) ? (rand() % 16) * 5 : (rand() % 16));
 				if (speed < -30)
@@ -181,13 +181,13 @@ namespace ghg
 		::ghg::SScoreParticles			ScoreParticles					= {};
 		::gpk::aobj<::ghg::SExplosion>	Explosions						= {};
 
-		::gpk::f3_t							AnimationTime					= 0;
+		double							AnimationTime					= 0;
 
 		::gpk::SRasterFontManager		FontManager						= {};
 	};
 
-	::gpk::error_t					decoExplosionAdd	(::gpk::aobj<::ghg::SExplosion> & explosions, ::gpk::s2_t indexMesh, ::gpk::s2_t indexImage, ::gpk::u2_t triangleCount, const ::gpk::n3f2_t &collisionPoint, ::gpk::f3_t debrisSpeed);
-	::gpk::error_t					decoUpdate			(::ghg::SDecoState & decoState, ::gpk::f3_t secondsLastFrame, ::gpk::f3_t relativeSpeed, const ::gpk::n2u1_t & screenMetrics);
+	::gpk::error_t					decoExplosionAdd	(::gpk::aobj<::ghg::SExplosion> & explosions, int32_t indexMesh, int32_t indexImage, uint32_t triangleCount, const ::gpk::n3f2_t &collisionPoint, double debrisSpeed);
+	::gpk::error_t					decoUpdate			(::ghg::SDecoState & decoState, double secondsLastFrame, double relativeSpeed, const ::gpk::n2u1_t & screenMetrics);
 }
 
 #endif // GPK_GALAXY_HELL_DECO_H_293874239874

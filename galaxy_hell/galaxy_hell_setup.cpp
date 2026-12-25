@@ -36,14 +36,14 @@ GPK_USING_TYPEINT();
 	return 0;
 }
 
-static	::gpk::error_t	shipCreate				(::ghg::SShipManager & shipState, ::gpk::s2_t teamId, ::gpk::s2_t iGeometry, ::gpk::s2_t iImage)	{
+static	::gpk::error_t	shipCreate				(::ghg::SShipManager & shipState, int32_t teamId, int32_t iGeometry, int32_t iImage)	{
 	::ghg::SShipScene			& scene					= shipState.Scene;
-	const ::gpk::u2_t				countParts				= 6;
+	const uint32_t				countParts				= 6;
 
 	::gpk::SSpaceshipCore		ship					= {};
 	//shipState.Engine.CreateSphere();
 
-	::gpk::s2_t						iEntityMain;
+	int32_t						iEntityMain;
 	{	// Create main ship entity
 		::ghg::SGHEntity			entity					= {-1};
 		entity					= {-1};
@@ -56,13 +56,13 @@ static	::gpk::error_t	shipCreate				(::ghg::SShipManager & shipState, ::gpk::s2_
 		//const int32_t				indexBody				= shipState.ShipPhysics.Create(); 
 		//(void)indexBody;
 	}
-	const ::gpk::s2_t				indexShip				= shipState.SpaceshipManager.ShipCores.push_back(ship);
+	const int32_t				indexShip				= shipState.SpaceshipManager.ShipCores.push_back(ship);
 	shipState.SpaceshipManager.ShipParts.push_back({});
 	shipState.SpaceshipManager.ShipScores.push_back({});
 
 	//ship.Parts.reserve(countParts);
 	::ghg::SGHEntity			entityOrbit				= {};
-	for(::gpk::u2_t iPart = 0; iPart < countParts; ++iPart) {	// Create child parts
+	for(uint32_t iPart = 0; iPart < countParts; ++iPart) {	// Create child parts
 		::ghg::SGHEntity			entityPart				= {-1};
 		entityOrbit.Parent		= iEntityMain;
 		entityOrbit.Geometry	= -1;
@@ -80,21 +80,21 @@ static	::gpk::error_t	shipCreate				(::ghg::SShipManager & shipState, ::gpk::s2_
 			, 1		//PLANET_DAY				[iPlanet]
 			, 2		//PLANET_DAY				[PLANET_EARTH]
 			);
-		shipState.Engine.Integrator.Centers[entityOrbit.Body].Orientation.MakeFromEuler(0, (::gpk::f2_t)(::gpk::math_2pi / countParts * iPart), 0);
+		shipState.Engine.Integrator.Centers[entityOrbit.Body].Orientation.MakeFromEuler(0, (float)(::gpk::math_2pi / countParts * iPart), 0);
 		shipState.Engine.Integrator.SetActive(entityOrbit.Body, true);
 		entityPart.Parent		= shipState.EntitySystem.Create(entityOrbit, {});
 		entityPart.Geometry		= iGeometry;
 		entityPart.Transform	= scene.Transforms.push_back(shipState.Engine.Integrator.MatrixIdentity4);
 		entityPart.Image		= iImage % shipState.Scene.Image.size();
 		entityPart.Body			= entityOrbit.Body + 1;
-		::gpk::s2_t						indexEntityPart			= shipState.EntitySystem.Create(entityPart, {});
+		int32_t						indexEntityPart			= shipState.EntitySystem.Create(entityPart, {});
 		shipState.EntitySystem.EntityChildren[entityPart.Parent].push_back(indexEntityPart);
 		//solarSystem.ShipPhysics.Transforms[entityOrbit.Body].Orientation.Normalize();
 		shipState.Engine.Integrator.SetActive(entityPart.Body, true);
 
 		::gpk::SSpaceshipOrbiter				shipPart				= {};
 		shipState.ShipPartEntity.push_back(entityPart.Parent);
-		shipState.SpaceshipManager.ShipParts[indexShip].push_back((::gpk::u1_t)shipState.SpaceshipManager.Orbiters.push_back(shipPart));
+		shipState.SpaceshipManager.ShipParts[indexShip].push_back((uint16_t)shipState.SpaceshipManager.Orbiters.push_back(shipPart));
 		shipState.SpaceshipManager.ShipOrbiterActionQueue.push_back({});
 
 		::gpk::au2_t					& parentEntityChildren	= shipState.EntitySystem.EntityChildren[iEntityMain];
@@ -212,19 +212,19 @@ static	::gpk::error_t	modelsSetupOld			(::ghg::SShipScene & scene)			{
 	{
 
 		::gpk::apod<::gpk::rgbaf>	baseColors;
-		for(::gpk::u2_t i = 0; i < 4096; ++i)
-			baseColors.push_back({(::gpk::f2_t)::gpk::noiseNormal1D(rand()), (::gpk::f2_t)::gpk::noiseNormal1D(rand()), (::gpk::f2_t)::gpk::noiseNormal1D(rand()), 1});
+		for(uint32_t i = 0; i < 4096; ++i)
+			baseColors.push_back({(float)::gpk::noiseNormal1D(rand()), (float)::gpk::noiseNormal1D(rand()), (float)::gpk::noiseNormal1D(rand()), 1});
 
 		scene.Image.resize(256);
-		for(::gpk::u2_t iImage = 0; iImage < scene.Image.size(); ++iImage) {
+		for(uint32_t iImage = 0; iImage < scene.Image.size(); ++iImage) {
 			::gpk::img<::gpk::bgra>		& image					= scene.Image[iImage];
 			if(image.Texels.size())
 				continue;
 			image.resize(::gpk::n2u2_t{32, 5});
-			for(::gpk::u2_t y = 0; y < image.metrics().y; ++y) {// Generate noise color for planet texture
-				::gpk::b8_t						xAffect					= (y % 2);
+			for(uint32_t y = 0; y < image.metrics().y; ++y) {// Generate noise color for planet texture
+				bool						xAffect					= (y % 2);
 				::gpk::rgbaf				lineColor				= baseColors[(iImage + (rand() % 4)) % (baseColors.size() - 4)];
-				for(::gpk::u2_t x = 0; x < image.metrics().x; ++x) {
+				for(uint32_t x = 0; x < image.metrics().x; ++x) {
 					image.Texels[y * image.metrics().x + x]				= (lineColor * (xAffect ? ::gpk::max(.25, ::gpk::sin(x * (1.0 / image.metrics().x * ::gpk::math_pi))) : 1)).Clamp();
 				}
 			}
@@ -235,25 +235,25 @@ static	::gpk::error_t	modelsSetupOld			(::ghg::SShipScene & scene)			{
 
 static	::gpk::error_t	shipNodeCreateRoot	(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) {
 	gpk::SMeshManager			& meshes			= graphics.Meshes;
-	const ::gpk::u2_t				rootNode			= (::gpk::u2_t)nodes.Create();
-	nodes[rootNode].Mesh	= (::gpk::u2_t)meshes.Create();
+	const uint32_t				rootNode			= (uint32_t)nodes.Create();
+	nodes[rootNode].Mesh	= (uint32_t)meshes.Create();
 	meshes[nodes[rootNode].Mesh]->ConstantBuffers.clear();
 	meshes[nodes[rootNode].Mesh]->Desc.Type			= ::gpk::GEOMETRY_TYPE_Triangle;
 	meshes[nodes[rootNode].Mesh]->Desc.Mode			= ::gpk::MESH_MODE_List;
 	return rootNode;
 }
 
-static	::gpk::error_t	shipNodeBuildEngine			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildWafer			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildWaferShotgun	(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildGun			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildShotgun		(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildCannon			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildCannonball		(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildRocket			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildMissile		(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildBullet			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
-static	::gpk::error_t	shipNodeBuildShred			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const ::gpk::u2_t rootNode = (::gpk::u2_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildEngine			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildWafer			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildWaferShotgun	(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildGun			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildShotgun		(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildCannon			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildCannonball		(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildRocket			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildMissile		(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildBullet			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
+static	::gpk::error_t	shipNodeBuildShred			(::gpk::SRenderNodeManager & nodes, ::gpk::SEngineGraphics & graphics) { const uint32_t rootNode = (uint32_t)shipNodeCreateRoot(nodes, graphics); return rootNode; }
 
 static	::gpk::error_t	modelsSetup			(::gpk::SEngine & engine)			{
 	gpk::pobj<gpk::SEngineScene>	scene			= engine.Scene;
@@ -295,7 +295,7 @@ static	::gpk::error_t	modelsSetup			(::gpk::SEngine & engine)			{
 
 
 ::gpk::error_t			ghg::stageSetup			(::ghg::SGalaxyHell & solarSystem)	{	// Set up enemy ships
-	stacxpr	::gpk::u2_t			partHealth				= 100;
+	stacxpr	uint32_t			partHealth				= 100;
 
 	solarSystem.PlayState.TimeStage		= 0;
 	solarSystem.PlayState.TimeRealStage	= 0;
@@ -316,17 +316,17 @@ static	::gpk::error_t	modelsSetup			(::gpk::SEngine & engine)			{
 #pragma pack(push, 1)
 	struct SShipOrbiterSetup {
 		::gpk::SHIP_PART_TYPE	Type			;
-		::gpk::u2_t				MaxHealth		;
+		uint32_t				MaxHealth		;
 		::gpk::WEAPON_TYPE		Weapon			;
-		::gpk::f3_t					MaxDelay		;
-		::gpk::f3_t					Stability		;
+		double					MaxDelay		;
+		double					Stability		;
 		::gpk::WEAPON_LOAD		Munition		;
-		::gpk::f2_t					Speed			;
-		::gpk::s2_t					Damage			;
-		::gpk::u0_t					ParticleCount	;
-		::gpk::f3_t					Cooldown		;
-		::gpk::f3_t					OverheatPerShot	;
-		::gpk::f3_t					ShotLifetime	;
+		float					Speed			;
+		int32_t					Damage			;
+		uint8_t					ParticleCount	;
+		double					Cooldown		;
+		double					OverheatPerShot	;
+		double					ShotLifetime	;
 		::gpk::DAMAGE_TYPE		DamageType		;
 
 	};
@@ -374,45 +374,45 @@ static	::gpk::error_t	modelsSetup			(::gpk::SEngine & engine)			{
 			solarSystem.PlayState.GlobalState.CameraSwitchDelay	= 0;
 			solarSystem.ShipState.Scene.Global.CameraReset();
 
-			for(::gpk::u2_t iPlayer = 0; iPlayer < solarSystem.PlayState.Constants.Players; ++iPlayer) {
-				const ::gpk::s2_t				indexShip			= ::shipCreate(solarSystem.ShipState, 0, 0, iPlayer);
+			for(uint32_t iPlayer = 0; iPlayer < solarSystem.PlayState.Constants.Players; ++iPlayer) {
+				const int32_t				indexShip			= ::shipCreate(solarSystem.ShipState, 0, 0, iPlayer);
 				::gpk::SBodyCenter			& shipPivot			= solarSystem.ShipState.GetShipPivot(indexShip);
-				shipPivot.Orientation.MakeFromEuler({0, 0, (::gpk::f2_t)(-::gpk::math_pi_2)});
+				shipPivot.Orientation.MakeFromEuler({0, 0, (float)(-::gpk::math_pi_2)});
 				shipPivot.Position		= {-30};
-				shipPivot.Position.z = ::gpk::f2_t(solarSystem.PlayState.Constants.Players * 30) / 2 - iPlayer * 30;
+				shipPivot.Position.z = float(solarSystem.PlayState.Constants.Players * 30) / 2 - iPlayer * 30;
 			}
 		}
 		// Set up enemy ships
-		while(((::gpk::s2_t)solarSystem.ShipState.SpaceshipManager.ShipCores.size() - (::gpk::s2_t)solarSystem.PlayState.Constants.Players - 1) < (::gpk::s2_t)(solarSystem.PlayState.GlobalState.Stage + solarSystem.PlayState.PlaySetup.OffsetStage)) {	// Create enemy ships depending on stage.
-			::gpk::s2_t						indexShip				= ::shipCreate(solarSystem.ShipState, 1, -1, solarSystem.PlayState.GlobalState.Stage + solarSystem.ShipState.SpaceshipManager.ShipCores.size());
+		while(((int)solarSystem.ShipState.SpaceshipManager.ShipCores.size() - (int)solarSystem.PlayState.Constants.Players - 1) < (int)(solarSystem.PlayState.GlobalState.Stage + solarSystem.PlayState.PlaySetup.OffsetStage)) {	// Create enemy ships depending on stage.
+			int32_t						indexShip				= ::shipCreate(solarSystem.ShipState, 1, -1, solarSystem.PlayState.GlobalState.Stage + solarSystem.ShipState.SpaceshipManager.ShipCores.size());
 			::gpk::SBodyCenter			& shipPivot				= solarSystem.ShipState.GetShipPivot(indexShip);
-			shipPivot.Orientation.MakeFromEuler({0, 0, (::gpk::f2_t)(::gpk::math_pi_2)});
+			shipPivot.Orientation.MakeFromEuler({0, 0, (float)(::gpk::math_pi_2)});
 			shipPivot.Position		= {5.0f + 5 * solarSystem.ShipState.SpaceshipManager.ShipCores.size()};
 
 			::gpk::au1_t					& enemyShipOrbiters		= solarSystem.ShipState.SpaceshipManager.ShipParts[indexShip];
-			for(::gpk::u2_t iPart = 0; iPart < enemyShipOrbiters.size(); ++iPart) {
-				solarSystem.ShipState.Engine.Integrator.Forces[solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[enemyShipOrbiters[iPart]]].Body].Rotation.y *= ::gpk::f2_t(1 + indexShip * .35);
+			for(uint32_t iPart = 0; iPart < enemyShipOrbiters.size(); ++iPart) {
+				solarSystem.ShipState.Engine.Integrator.Forces[solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[enemyShipOrbiters[iPart]]].Body].Rotation.y *= float(1 + indexShip * .35);
 			}
 		}
 
 
-		cnstxpr ::gpk::s2_t				DEFAULT_NITRO					= 1;
+		cnstxpr int32_t				DEFAULT_NITRO					= 1;
 		// set up weapons
-		for(::gpk::u2_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
+		for(uint32_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
 			::gpk::SSpaceshipCore		& ship							= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
 			::gpk::au1_t					& shipParts						= solarSystem.ShipState.SpaceshipManager.ShipParts[iShip];
 			ship.Health				= 0;
 			ship.Nitro				= {DEFAULT_NITRO, DEFAULT_NITRO};
 
-			for(::gpk::u2_t iPart = 0; iPart < shipParts.size(); ++iPart) {
+			for(uint32_t iPart = 0; iPart < shipParts.size(); ++iPart) {
 				::gpk::SSpaceshipOrbiter			& shipPart						= solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]];
 				//ship.Team			= iShip ? 1 : 0;
-				::gpk::s2_t					weapon							= 0;
+				int32_t					weapon							= 0;
 				if(0 == ship.Team) {
-					::gpk::u2_t				minWeapon						= solarSystem.PlayState.GlobalState.Stage / 4;
-					::gpk::u2_t				maxWeapon						= ::gpk::min(solarSystem.PlayState.GlobalState.Stage, ::gpk::size(weaponDefinitions) - 1);
+					uint32_t				minWeapon						= solarSystem.PlayState.GlobalState.Stage / 4;
+					uint32_t				maxWeapon						= ::gpk::min(solarSystem.PlayState.GlobalState.Stage, ::gpk::size(weaponDefinitions) - 1);
 
-					weapon				= (::gpk::s2_t)::gpk::clamped(minWeapon + iPart, minWeapon, maxWeapon);
+					weapon				= (int32_t)::gpk::clamped(minWeapon + iPart, minWeapon, maxWeapon);
 					solarSystem.ShipState.SpaceshipManager.ShipOrbiterActionQueue[shipParts[0]]->push_back(::gpk::SHIP_ACTION_Spawn);
 
 				}
@@ -427,21 +427,21 @@ static	::gpk::error_t	modelsSetup			(::gpk::SEngine & engine)			{
 
 				SShipOrbiterSetup				partCreationData	= weaponDefinitions[weapon];
 				::gpk::SWeapon					newWeapon			= {};
-				shipPart.Health.Value		= (::gpk::s2_t)(shipPart.Health.Limit = partCreationData.MaxHealth);
+				shipPart.Health.Value		= (int32_t)(shipPart.Health.Limit = partCreationData.MaxHealth);
 				shipPart.Type				= partCreationData.Type;
-				newWeapon.Trigger.Delay.Limit		= (::gpk::f2_t)partCreationData.MaxDelay;
+				newWeapon.Trigger.Delay.Limit		= (float)partCreationData.MaxDelay;
 				if(0 != ship.Team)
 					newWeapon.Trigger.Delay.Limit		*= 1 + (2 * iPart);
 				newWeapon.Type						= partCreationData.Weapon;
 				newWeapon.Trigger.Delay.Value		= newWeapon.Trigger.Delay.Limit / shipParts.size() * iPart;
-				newWeapon.Trigger.Overheat.Limit	= (::gpk::f2_t)partCreationData.Cooldown		;//= 1;
-				newWeapon.Trigger.OverheatPerShot	= (::gpk::f2_t)partCreationData.OverheatPerShot	;//= 0;
+				newWeapon.Trigger.Overheat.Limit	= (float)partCreationData.Cooldown		;//= 1;
+				newWeapon.Trigger.OverheatPerShot	= (float)partCreationData.OverheatPerShot	;//= 0;
 				newWeapon.Shot.Type					= partCreationData.Munition;
 				newWeapon.Shot.Damage				= partCreationData.Damage;
 				newWeapon.Shot.Speed				= partCreationData.Speed;
-				newWeapon.Shot.Stability			= (::gpk::f2_t)partCreationData.Stability;
+				newWeapon.Shot.Stability			= (float)partCreationData.Stability;
 				newWeapon.Shot.ParticleCount		= partCreationData.ParticleCount;
-				newWeapon.Shot.Lifetime				= (::gpk::f2_t)partCreationData.ShotLifetime	;//= 0;
+				newWeapon.Shot.Lifetime				= (float)partCreationData.ShotLifetime	;//= 0;
 
 				shipPart.Weapon				= solarSystem.ShipState.WeaponManager.Weapons.push_back(newWeapon);
 				solarSystem.ShipState.WeaponManager.Shots.push_back({});
@@ -453,9 +453,9 @@ static	::gpk::error_t	modelsSetup			(::gpk::SEngine & engine)			{
  				else if(shipPart.Type == ::gpk::SHIP_PART_TYPE_Cannon		) { solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[shipParts[iPart]] + 1].Geometry = ::gpk::SHIP_GEOMETRY_Cannon;		}
  				else if(shipPart.Type == ::gpk::SHIP_PART_TYPE_ShotgunWafer	) { solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[shipParts[iPart]] + 1].Geometry = ::gpk::SHIP_GEOMETRY_WaferShotgun;	}
 				ship.Health				+= shipPart.Health.Value;
-				const ::gpk::u2_t				width		= ::gpk::get_value_count<::gpk::WEAPON_LOAD>();
-				const ::gpk::u2_t				height		= ::gpk::get_value_count<::gpk::WEAPON_TYPE>();
-				const ::gpk::u2_t				depth		= ::gpk::get_value_count<::gpk::SHIP_PART_TYPE>();
+				const uint32_t				width		= ::gpk::get_value_count<::gpk::WEAPON_LOAD>();
+				const uint32_t				height		= ::gpk::get_value_count<::gpk::WEAPON_TYPE>();
+				const uint32_t				depth		= ::gpk::get_value_count<::gpk::SHIP_PART_TYPE>();
 				solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[shipParts[iPart]] + 1].Image	= iShip * width * height * depth + shipPart.Type * width * height + newWeapon.Type * width + newWeapon.Shot.Type;
 				solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[shipParts[iPart]] + 1].Image	%= solarSystem.ShipState.Scene.Image.size();
 				solarSystem.ShipState.Engine.Integrator.Centers[solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipPartEntity[shipParts[iPart]] + 1].Body].Orientation = {0, 0, 0, 1};
@@ -482,7 +482,7 @@ static	::gpk::error_t	modelsSetup			(::gpk::SEngine & engine)			{
 	gpk_necs(::ghg::stageSetup(solarSystem));
 
 	::gpk::m4f32				& matrixProjection		= solarSystem.ShipState.Scene.Global.MatrixProjection;
-	matrixProjection.FieldOfView(::gpk::math_pi * .25, windowSize.x / (::gpk::f3_t)windowSize.y, 0.01, 500.0);
+	matrixProjection.FieldOfView(::gpk::math_pi * .25, windowSize.x / (double)windowSize.y, 0.01, 500.0);
 
 	::gpk::m4f32				matrixViewport			= {};
 	matrixViewport.ViewportLH(windowSize.u1_t());

@@ -1,7 +1,7 @@
 #include "yce_ide_client.h"
 #include "yce_ide_event_args.h"
 
-::gpk::error_t		ssg::ssiegeClientUpdate		(::ssg::SSiegeClient & app, ::gpk::f3_t lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEvents) { 
+::gpk::error_t		ssg::ssiegeClientUpdate		(::ssg::SSiegeClient & app, double lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEvents) { 
 	gpk_necs(::ssg::ssiegeUpdate(app, lastTimeSeconds, inputState, systemEvents, [&app](::gpk::pobj<::ssg::EventSSiege> & _eventToProcess, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) {
 		if(!_eventToProcess)
 			return false;
@@ -25,7 +25,7 @@
 			gpk_warning_unhandled_event(eventToProcess); 
 			break;
 		}
-		return ::gpk::b8_t(result == 1);
+		return bool(result == 1);
 	})); 
 	return 0; 
 }

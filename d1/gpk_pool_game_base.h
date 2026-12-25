@@ -14,36 +14,36 @@ namespace d1p
 	GPK_USING_TYPEINT();
 
 #pragma pack(push, 1)
-	stacxpr	::gpk::f2_t		SCALE_FOOT_TO_METER	= 1.0f / 3.281f;
-	stacxpr	::gpk::f2_t		SCALE_INCH_TO_METER	= 2.54f * .01f;
+	stacxpr	float		SCALE_FOOT_TO_METER	= 1.0f / 3.281f;
+	stacxpr	float		SCALE_INCH_TO_METER	= 2.54f * .01f;
 
 	struct STeamInfo {
-		::gpk::u0_t				LastPocketTeam0		: 4;
-		::gpk::u0_t				LastPocketTeam1		: 4;
+		uint8_t				LastPocketTeam0		: 4;
+		uint8_t				LastPocketTeam1		: 4;
 	};
 
 	struct SMatchFlags {
-		::gpk::u0_t				TeamActive			: 1;
-		::gpk::u0_t				TeamStripped		: 1;
-		::gpk::u0_t				StrippedChosen		: 1;
-		::gpk::u0_t				PhysicsActive		: 1;
-		::gpk::u0_t				GameOver			: 1;
-		::gpk::u0_t				NotInHand			: 1;
-		::gpk::u0_t				InHandAnywhere		: 1;
-		::gpk::u0_t				UnusedBit			: 1;
+		uint8_t				TeamActive			: 1;
+		uint8_t				TeamStripped		: 1;
+		uint8_t				StrippedChosen		: 1;
+		uint8_t				PhysicsActive		: 1;
+		uint8_t				GameOver			: 1;
+		uint8_t				NotInHand			: 1;
+		uint8_t				InHandAnywhere		: 1;
+		uint8_t				UnusedBit			: 1;
 	};
 
 	struct SPoolTable {
 		::gpk::n2f2_t		Slate				= {  9 * ::d1p::SCALE_FOOT_TO_METER, 4.5f * ::d1p::SCALE_FOOT_TO_METER};
 		::gpk::n2f2_t		PlayingSurface		= {100 * ::d1p::SCALE_INCH_TO_METER,   50 * ::d1p::SCALE_INCH_TO_METER};
 		::gpk::n2f2_t		Cushion				= {100 * ::d1p::SCALE_INCH_TO_METER,   50 * ::d1p::SCALE_INCH_TO_METER};
-		::gpk::f2_t				Height				= 30 * ::d1p::SCALE_INCH_TO_METER;
-		::gpk::f2_t				PocketRadius		= .05715f * 2;	// Pocket Radius == Ball Diameter
+		float				Height				= 30 * ::d1p::SCALE_INCH_TO_METER;
+		float				PocketRadius		= .05715f * 2;	// Pocket Radius == Ball Diameter
 
 		inline	::gpk::n2f2_t	HalfSlate			()	const	noexcept	{ return Slate			* .5f; }
 		inline	::gpk::n2f2_t	HalfPlayingSurface	()	const	noexcept	{ return PlayingSurface	* .5f; }
 		
-		::gpk::b8_t					InPlayingSurface	(const ::gpk::n2f2_t & ballPosition)	const	noexcept	{
+		bool					InPlayingSurface	(const ::gpk::n2f2_t & ballPosition)	const	noexcept	{
 			const ::gpk::n2f2_t		halfSpace			= HalfPlayingSurface();
 			return ballPosition.x > -halfSpace.x && ballPosition.x < halfSpace.x 
 				&& ballPosition.y > -halfSpace.y && ballPosition.y < halfSpace.y
@@ -52,7 +52,7 @@ namespace d1p
 
 	};
 
-	GDEFINE_ENUM_TYPE (CUSHION_PROFILE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (CUSHION_PROFILE, uint8_t);
 	GDEFINE_ENUM_VALUE(CUSHION_PROFILE, K66, 0);
 	GDEFINE_ENUM_VALUE(CUSHION_PROFILE, K55, 1);
 	GDEFINE_ENUM_VALUE(CUSHION_PROFILE, U23, 2);
@@ -64,7 +64,7 @@ namespace d1p
 		, {(0 + 3.0f / 4) * ::d1p::SCALE_INCH_TO_METER, (1 + 1.0f / 4.0f) * ::d1p::SCALE_INCH_TO_METER}
 		};
 
-	GDEFINE_ENUM_TYPE(TABLE_SIZE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE(TABLE_SIZE, uint8_t);
 	GDEFINE_ENUM_VALUED(TABLE_SIZE, CUSTOM		, 0, "Custom");
 	GDEFINE_ENUM_VALUED(TABLE_SIZE, 7_00_FOOT	, 1, "7-Foot");
 	GDEFINE_ENUM_VALUED(TABLE_SIZE, 8_00_FOOT	, 2, "8-Foot");
@@ -100,44 +100,44 @@ namespace d1p
 	};
 	struct SPoolBoard {
 		SPoolTable			Table				= TABLE_SIZES[1];
-		::gpk::f2_t				BallRadius			= .05715f * .5f;	// meters
+		float				BallRadius			= .05715f * .5f;	// meters
 
-		::gpk::f2_t				CornerCut			()	const	{
-			const ::gpk::f3_t			ballDiameter		= BallRadius * 2.0;
-			const ::gpk::f3_t			pocketOpening		= ballDiameter * 2;
-			const ::gpk::f3_t			openingSquared		= pocketOpening * pocketOpening;
-			const ::gpk::f3_t			pocketCut			= sqrt(openingSquared * .5);
-			return (::gpk::f2_t)pocketCut;
+		float				CornerCut			()	const	{
+			const double			ballDiameter		= BallRadius * 2.0;
+			const double			pocketOpening		= ballDiameter * 2;
+			const double			openingSquared		= pocketOpening * pocketOpening;
+			const double			pocketCut			= sqrt(openingSquared * .5);
+			return (float)pocketCut;
 		}
-		::gpk::f2_t				SideCut				()	const	{
-			const ::gpk::f3_t			ballDiameter		= BallRadius * 2.0;
-			const ::gpk::f3_t			pocketOpening		= ballDiameter * 2 + ballDiameter * .222222222;
-			const ::gpk::f3_t			pocketCut			= pocketOpening * .5;
-			return (::gpk::f2_t)pocketCut;
+		float				SideCut				()	const	{
+			const double			ballDiameter		= BallRadius * 2.0;
+			const double			pocketOpening		= ballDiameter * 2 + ballDiameter * .222222222;
+			const double			pocketCut			= pocketOpening * .5;
+			return (float)pocketCut;
 		}
 	};
 
 	// The value between 0 and 1 we need for this gets compressed this way good enough for our purposes.
 	struct SPoolDamping {
-		::gpk::u0_t				ClothDisplacement	= ::gpk::u0_t(0xFFU * .6f);
-		::gpk::u0_t				ClothRotation		= ::gpk::u0_t(0xFFU * .01f);
-		::gpk::u0_t				Collision			= ::gpk::u0_t(0xFFU * .975f);
-		::gpk::u0_t				Cushion				= ::gpk::u0_t(0xFFU * .95f);
-		::gpk::u0_t				Pocket				= ::gpk::u0_t(0xFFU * .95f);
-		::gpk::u0_t				Ground				= ::gpk::u0_t(0xFFU * .5f);
+		uint8_t				ClothDisplacement	= uint8_t(0xFFU * .6f);
+		uint8_t				ClothRotation		= uint8_t(0xFFU * .01f);
+		uint8_t				Collision			= uint8_t(0xFFU * .975f);
+		uint8_t				Cushion				= uint8_t(0xFFU * .95f);
+		uint8_t				Pocket				= uint8_t(0xFFU * .95f);
+		uint8_t				Ground				= uint8_t(0xFFU * .5f);
 	};
 
 	struct SPoolPhysics {
 		SPoolDamping		Damping				= {};
-		::gpk::u1_t			Gravity				= 9800;	// mm/s
-		::gpk::u1_t			BallGrams			= 165;	// grams
+		uint16_t			Gravity				= 9800;	// mm/s
+		uint16_t			BallGrams			= 165;	// grams
 	};
 
 
-	stincxp	::gpk::f2_t		rackOriginX			(const ::d1p::SPoolBoard & board)		{ return board.Table.PlayingSurface.x / 4; }
-	stincxp	::gpk::f2_t		headStringX			(const ::d1p::SPoolBoard & board)		{ return rackOriginX(board) * -1.0f; }
+	stincxp	float		rackOriginX			(const ::d1p::SPoolBoard & board)		{ return board.Table.PlayingSurface.x / 4; }
+	stincxp	float		headStringX			(const ::d1p::SPoolBoard & board)		{ return rackOriginX(board) * -1.0f; }
 
-	stacxpr	::gpk::u0_t		MAX_BALLS			= 64;
+	stacxpr	uint8_t		MAX_BALLS			= 64;
 	stacxpr	::gpk::astatic<::gpk::bgra, ::d1p::MAX_BALLS>	BALL_COLORS_8_BALL	=
 		{ ::gpk::WHITE
 		, ::gpk::YELLOW
@@ -157,61 +157,61 @@ namespace d1p
 		, ::gpk::DARKRED * .5f
 		};
 
-	GDEFINE_ENUM_TYPE(BALL_TYPE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE(BALL_TYPE, uint8_t);
 	GDEFINE_ENUM_VALUE(BALL_TYPE, Solid		, 0);
 	GDEFINE_ENUM_VALUE(BALL_TYPE, Stripped	, 1);
 	GDEFINE_ENUM_VALUE(BALL_TYPE, Cue		, 2);
 	GDEFINE_ENUM_VALUE(BALL_TYPE, Black		, 3);
-	typedef ::gpk::u1_t	TBallField;
-	inlcxpr	::gpk::u0_t		pocketedAny			(const TBallField pocketed, BALL_TYPE ballType)	{ return (pocketed >> (ballType * 8)) & 0xFE; }
-	inlcxpr	::gpk::b8_t		pocketedAll			(const TBallField pocketed, BALL_TYPE ballType)	{ return 0xFE == pocketedAny(pocketed, ballType); }
-	inlcxpr	::gpk::b8_t		isPocketed			(const TBallField pocketed, ::gpk::u0_t iBall)		{ return pocketed & (1ULL << iBall); }
-	inlcxpr	TBallField	setPocketed			(TBallField & pocketed, ::gpk::u0_t iBall)			{ return pocketed |= (1ULL << iBall); }
-	inlcxpr	BALL_TYPE 	ballToBallType		(::gpk::u0_t iBall)									{ 
+	typedef uint16_t	TBallField;
+	inlcxpr	uint8_t		pocketedAny			(const TBallField pocketed, BALL_TYPE ballType)	{ return (pocketed >> (ballType * 8)) & 0xFE; }
+	inlcxpr	bool		pocketedAll			(const TBallField pocketed, BALL_TYPE ballType)	{ return 0xFE == pocketedAny(pocketed, ballType); }
+	inlcxpr	bool		isPocketed			(const TBallField pocketed, uint8_t iBall)		{ return pocketed & (1ULL << iBall); }
+	inlcxpr	TBallField	setPocketed			(TBallField & pocketed, uint8_t iBall)			{ return pocketed |= (1ULL << iBall); }
+	inlcxpr	BALL_TYPE 	ballToBallType		(uint8_t iBall)									{ 
 		return (0 == iBall) ? BALL_TYPE_Cue 
 			 : (8 == iBall) ? BALL_TYPE_Black 
 			 : (7 >= iBall) ? BALL_TYPE_Solid 
 			 : BALL_TYPE_Stripped
 		;
 	}
-	inlcxpr	::gpk::u0_t		pocketedCount		(const TBallField pocketed, BALL_TYPE iBallType)	{ 
-		::gpk::u0_t					balls				= ::gpk::u0_t((pocketed >> (iBallType * 8)) & 0xFE);
-		::gpk::u0_t					ballCount			= 0;
-		for(::gpk::u2_t iBall = 1; iBall < 8; ++iBall) {
+	inlcxpr	uint8_t		pocketedCount		(const TBallField pocketed, BALL_TYPE iBallType)	{ 
+		uint8_t					balls				= uint8_t((pocketed >> (iBallType * 8)) & 0xFE);
+		uint8_t					ballCount			= 0;
+		for(uint32_t iBall = 1; iBall < 8; ++iBall) {
 			if((1 << iBall) & balls)
 				++ballCount;
 		}
 		return ballCount; 
 	}
 
-	GDEFINE_ENUM_TYPE(POOL_GAME_MODE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE(POOL_GAME_MODE, uint8_t);
 	GDEFINE_ENUM_VALUE(POOL_GAME_MODE, 8Ball, 0);
 	GDEFINE_ENUM_VALUE(POOL_GAME_MODE, 9Ball, 1);
 	GDEFINE_ENUM_VALUE(POOL_GAME_MODE, 10Ball, 2);
 	GDEFINE_ENUM_VALUE(POOL_GAME_MODE, Test2Balls, 3);
 	struct SMatchState {
-		::gpk::u3_t			Seed				= (::gpk::u3_t)::gpk::timeCurrentInUs();
-		::gpk::u3_t			TimeStart			= {};
-		::gpk::f3_t				TotalSeconds		= 0;
+		uint64_t			Seed				= (uint64_t)::gpk::timeCurrentInUs();
+		uint64_t			TimeStart			= {};
+		double				TotalSeconds		= 0;
 		TBallField			Pocketed			= 0;
 		::d1p::SPoolBoard	Board				= {};
 		::d1p::SPoolPhysics	Physics				= {};
 
 		POOL_GAME_MODE		Mode				= ::d1p::POOL_GAME_MODE_8Ball;
-		::gpk::u0_t				CountBalls			= ::d1p::MAX_BALLS;
+		uint8_t				CountBalls			= ::d1p::MAX_BALLS;
 		::d1p::SMatchFlags	Flags				= {};
 		::d1p::STeamInfo	TeamInfo			= {};
 
-		inline	TBallField	SetPocketed			(::gpk::u0_t iBall)					{ return ::d1p::setPocketed	(Pocketed, iBall); }
-		inlcxpr	::gpk::b8_t		IsPocketed			(::gpk::u0_t iBall)			const	{ return ::d1p::isPocketed	(Pocketed, iBall); }
-		inlcxpr	::gpk::b8_t		BallTypeToTeam		(BALL_TYPE iBallType)	const	{ return (iBallType == ::d1p::BALL_TYPE_Stripped) ? Flags.TeamStripped : one_if(0 == Flags.TeamStripped); }
-		inlcxpr	::gpk::u0_t		BallToTeam			(::gpk::u0_t iBall)			const	{ return BallTypeToTeam(::d1p::ballToBallType(iBall)); }
-		inlcxpr	::gpk::b8_t		PocketedAll			(::gpk::u0_t iTeam)			const	{ return ::d1p::pocketedAll	(Pocketed, TeamToBallType(iTeam)); }
-		inline	::gpk::u0_t		PocketedCount		(::gpk::u0_t iTeam)			const	{ return ::d1p::pocketedCount	(Pocketed, TeamToBallType(iTeam)); }
-		inlcxpr	::gpk::u0_t		PocketedAny			(::gpk::u0_t iTeam)			const	{ return ::d1p::pocketedAny	(Pocketed, TeamToBallType(iTeam)); }
-		inlcxpr	BALL_TYPE 	TeamToBallType		(::gpk::u0_t iTeam)			const	{ return (iTeam == Flags.TeamStripped) ? ::d1p::BALL_TYPE_Stripped : ::d1p::BALL_TYPE_Solid; }
+		inline	TBallField	SetPocketed			(uint8_t iBall)					{ return ::d1p::setPocketed	(Pocketed, iBall); }
+		inlcxpr	bool		IsPocketed			(uint8_t iBall)			const	{ return ::d1p::isPocketed	(Pocketed, iBall); }
+		inlcxpr	bool		BallTypeToTeam		(BALL_TYPE iBallType)	const	{ return (iBallType == ::d1p::BALL_TYPE_Stripped) ? Flags.TeamStripped : one_if(0 == Flags.TeamStripped); }
+		inlcxpr	uint8_t		BallToTeam			(uint8_t iBall)			const	{ return BallTypeToTeam(::d1p::ballToBallType(iBall)); }
+		inlcxpr	bool		PocketedAll			(uint8_t iTeam)			const	{ return ::d1p::pocketedAll	(Pocketed, TeamToBallType(iTeam)); }
+		inline	uint8_t		PocketedCount		(uint8_t iTeam)			const	{ return ::d1p::pocketedCount	(Pocketed, TeamToBallType(iTeam)); }
+		inlcxpr	uint8_t		PocketedAny			(uint8_t iTeam)			const	{ return ::d1p::pocketedAny	(Pocketed, TeamToBallType(iTeam)); }
+		inlcxpr	BALL_TYPE 	TeamToBallType		(uint8_t iTeam)			const	{ return (iTeam == Flags.TeamStripped) ? ::d1p::BALL_TYPE_Stripped : ::d1p::BALL_TYPE_Solid; }
 
-		::gpk::error_t		Reset				(::gpk::u0_t firstTeam = 0, ::gpk::u3_t seed = ::gpk::timeCurrentInUs() ^ ::gpk::noise1DBase(::gpk::timeCurrentInUs()))	{
+		::gpk::error_t		Reset				(uint8_t firstTeam = 0, uint64_t seed = ::gpk::timeCurrentInUs() ^ ::gpk::noise1DBase(::gpk::timeCurrentInUs()))	{
 			Seed				= seed;
 			TotalSeconds		= 0;
 			TeamInfo			= {};
@@ -223,7 +223,7 @@ namespace d1p
 		}
 	};
 
-	cnstxpr	::gpk::u2_t	MATCH_STATE_SIZE	= sizeof(SMatchState);
+	cnstxpr	uint32_t	MATCH_STATE_SIZE	= sizeof(SMatchState);
 
 #pragma pack(pop)
 

@@ -10,9 +10,9 @@ static	::gpk::error_t	d1Setup				(::d1::SD1UI & appUI, ::d1::SD1Game & game, con
 	gpk_necs(::d1p::poolGameSetup(game.Pool));
 	gpk_necs(::d1::guiSetup(appUI, game, inputState));
 
-	for(::gpk::u2_t iPlayer = 0; iPlayer < game.Players.size(); ++iPlayer) {
+	for(uint32_t iPlayer = 0; iPlayer < game.Players.size(); ++iPlayer) {
 		::d1::SPlayerCameras			& playerCameras			= game.Players[iPlayer].Cameras;
-		for(::gpk::u0_t iBall = 0; iBall < game.Pool.MatchState.CountBalls; ++iBall) {
+		for(uint8_t iBall = 0; iBall < game.Pool.MatchState.CountBalls; ++iBall) {
 			playerCameras.Balls[iBall].Position					= playerCameras.Free.Position;
 			playerCameras.Balls[iBall].BallLockAtPosition		= true;
 			playerCameras.Balls[iBall].BallLockAtTarget			= true;
@@ -21,14 +21,14 @@ static	::gpk::error_t	d1Setup				(::d1::SD1UI & appUI, ::d1::SD1Game & game, con
 	}
 	return 0;
 }
-static	::gpk::error_t	stickUpdateRotation		(::d1::SD1Game & clientGame, ::gpk::f2_t actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
-	const ::gpk::b8_t						slow						= keyStates[VK_SHIFT];
+static	::gpk::error_t	stickUpdateRotation		(::d1::SD1Game & clientGame, float actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
+	const bool						slow						= keyStates[VK_SHIFT];
 	// The following aim unit constants should be grabbed from a settings struct.
 	::gpk::n2f2_t					rotation					= {};
 	{
-		const ::gpk::f3_t					aimUnit						= 2.5;
-		const ::gpk::f3_t					aimScaled					= aimUnit * (slow ? .1 : 1);
-		const ::gpk::n2f2_t				rotationKeyValue			= {::gpk::f2_t(-1.0 / ::gpk::math_2pi * aimScaled), ::gpk::f2_t(1.0 / ::gpk::math_2pi * aimScaled)};
+		const double					aimUnit						= 2.5;
+		const double					aimScaled					= aimUnit * (slow ? .1 : 1);
+		const ::gpk::n2f2_t				rotationKeyValue			= {float(-1.0 / ::gpk::math_2pi * aimScaled), float(1.0 / ::gpk::math_2pi * aimScaled)};
 		// Define a rotation value depending on 
 			 if(keyStates[VK_UP		])	rotation.y	= actualSecondsElapsed * rotationKeyValue.y;
 		else if(keyStates[VK_DOWN	])	rotation.y	= actualSecondsElapsed * -rotationKeyValue.y;
@@ -36,9 +36,9 @@ static	::gpk::error_t	stickUpdateRotation		(::d1::SD1Game & clientGame, ::gpk::f
 		else if(keyStates[VK_LEFT	])	rotation.x	= actualSecondsElapsed * -rotationKeyValue.x;
 	}
 	if(buttonStates[1] && (mouseDeltas.x || mouseDeltas.y)) {	// Grab rotation from mouse deltas.
-		const ::gpk::f3_t					aimUnit						= 0.05;
-		const ::gpk::f3_t					aimScaled					= aimUnit * (slow ? .1 : 1);
-		const ::gpk::n2f2_t				rotationMouseValue			= {::gpk::f2_t(-1.0 / ::gpk::math_2pi * aimScaled), ::gpk::f2_t(-1.0 / ::gpk::math_2pi * aimScaled)};
+		const double					aimUnit						= 0.05;
+		const double					aimScaled					= aimUnit * (slow ? .1 : 1);
+		const ::gpk::n2f2_t				rotationMouseValue			= {float(-1.0 / ::gpk::math_2pi * aimScaled), float(-1.0 / ::gpk::math_2pi * aimScaled)};
 		if(buttonStates[0]) {
 			if(mouseDeltas.y) 
 				rotation.y					+= mouseDeltas.y * rotationMouseValue.y;
@@ -50,25 +50,25 @@ static	::gpk::error_t	stickUpdateRotation		(::d1::SD1Game & clientGame, ::gpk::f
 		::d1p::SEventPlayer				newEvent						= {::d1p::PLAYER_INPUT_Turn};
 		if(rotation.y) {
 			const ::d1p::SArgsPlayerInput	turnInfo						= {rotation.y, ::gpk::AXIS_Y_POSITIVE};
-			newEvent.Data				= ::gpk::vcu0_t{(const ::gpk::u0_t*)&turnInfo, sizeof(turnInfo)};
+			newEvent.Data				= ::gpk::vcu0_t{(const uint8_t*)&turnInfo, sizeof(turnInfo)};
 			clientGame.QueueStick.push_back(newEvent);
 		}
 		if(rotation.x) {
 			const ::d1p::SArgsPlayerInput	turnInfo						= {rotation.x, ::gpk::AXIS_X_POSITIVE};
-			newEvent.Data				= ::gpk::vcu0_t{(const ::gpk::u0_t*)&turnInfo, sizeof(turnInfo)};
+			newEvent.Data				= ::gpk::vcu0_t{(const uint8_t*)&turnInfo, sizeof(turnInfo)};
 			clientGame.QueueStick.push_back(newEvent);
 		}
 	}
 	return 0;
 }
-static	::gpk::error_t	stickUpdateBallInHand	(::d1::SD1Game & clientGame, ::gpk::f2_t actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
-	const ::gpk::b8_t					slow					= keyStates[VK_SHIFT];
+static	::gpk::error_t	stickUpdateBallInHand	(::d1::SD1Game & clientGame, float actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
+	const bool					slow					= keyStates[VK_SHIFT];
 	// The following aim unit constants should be grabbed from a settings struct.
 	::gpk::n2f2_t				displacement			= {};
 	{
-		const ::gpk::f3_t				aimUnit					= 2.5;
-		const ::gpk::f3_t				aimScaled				= aimUnit * (slow ? .01 : .1);
-		const ::gpk::n2f2_t			displacementKeyValue	= {::gpk::f2_t(-1.0 * aimScaled), ::gpk::f2_t(1.0 * aimScaled)};
+		const double				aimUnit					= 2.5;
+		const double				aimScaled				= aimUnit * (slow ? .01 : .1);
+		const ::gpk::n2f2_t			displacementKeyValue	= {float(-1.0 * aimScaled), float(1.0 * aimScaled)};
 		// Define a rotation value depending on 
 			 if(keyStates['D'])	displacement.x	= actualSecondsElapsed * displacementKeyValue.x;
 		else if(keyStates['A'])	displacement.x	= actualSecondsElapsed * -displacementKeyValue.x;
@@ -77,9 +77,9 @@ static	::gpk::error_t	stickUpdateBallInHand	(::d1::SD1Game & clientGame, ::gpk::
 	}
 	// Grab rotation from mouse deltas.
 	if(buttonStates[0] && (mouseDeltas.x || mouseDeltas.y) && 0 == buttonStates[1]) {
-		const ::gpk::f3_t				aimUnit					= 0.05;
-		const ::gpk::f3_t				aimScaled				= aimUnit * (slow ? .005 : .05);
-		const ::gpk::n2f2_t			displacementMouseValue	= {::gpk::f2_t(-1.0 * aimScaled), ::gpk::f2_t(-1.0 * aimScaled)};
+		const double				aimUnit					= 0.05;
+		const double				aimScaled				= aimUnit * (slow ? .005 : .05);
+		const ::gpk::n2f2_t			displacementMouseValue	= {float(-1.0 * aimScaled), float(-1.0 * aimScaled)};
 		if(mouseDeltas.y)
 			displacement.y			+= mouseDeltas.y * displacementMouseValue.y;
 		if(mouseDeltas.x)
@@ -90,36 +90,36 @@ static	::gpk::error_t	stickUpdateBallInHand	(::d1::SD1Game & clientGame, ::gpk::
 		::d1p::SEventPlayer			newEvent				= {::d1p::PLAYER_INPUT_Ball};
 		if(displacement.y) {
 			const d1p::SArgsPlayerInput	turnInfo				= {displacement.y, ::gpk::AXIS_X_POSITIVE};
-			newEvent.Data			= ::gpk::vcu0_t{(const ::gpk::u0_t*)&turnInfo, sizeof(turnInfo)};
+			newEvent.Data			= ::gpk::vcu0_t{(const uint8_t*)&turnInfo, sizeof(turnInfo)};
 			clientGame.QueueStick.push_back(newEvent);
 		}
 		if(displacement.x) {
 			const d1p::SArgsPlayerInput	turnInfo				= {displacement.x, ::gpk::AXIS_Y_POSITIVE};
-			newEvent.Data			= ::gpk::vcu0_t{(const ::gpk::u0_t*)&turnInfo, sizeof(turnInfo)};
+			newEvent.Data			= ::gpk::vcu0_t{(const uint8_t*)&turnInfo, sizeof(turnInfo)};
 			clientGame.QueueStick.push_back(newEvent);
 		}
 	}
 	return 0;
 }
-static	::gpk::error_t	stickCameraUpdate		(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, ::gpk::f2_t actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
+static	::gpk::error_t	stickCameraUpdate		(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, float actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
 	appUI, clientGame, actualSecondsElapsed, keyStates, mouseDeltas, buttonStates;
 	return 0;
 }
-static	::gpk::error_t	stickUpdate				(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, ::gpk::f2_t actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
-	const ::gpk::b8_t						slow					= keyStates[VK_SHIFT];
+static	::gpk::error_t	stickUpdate				(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, float actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) {
+	const bool						slow					= keyStates[VK_SHIFT];
 	if(keyStates[VK_CONTROL]) {
-		gpk_necs(::stickCameraUpdate(appUI, clientGame, ::gpk::f2_t(actualSecondsElapsed), keyStates, mouseDeltas, buttonStates));
+		gpk_necs(::stickCameraUpdate(appUI, clientGame, float(actualSecondsElapsed), keyStates, mouseDeltas, buttonStates));
 		// Update force slider
 		if(keyStates[VK_UP])
-			::gpk::sliderSetValue(*appUI.ForceSlider, ::gpk::s3_t(appUI.ForceSlider->ValueCurrent - 1 * (slow ? 1.0f : 25.0f)));
+			::gpk::sliderSetValue(*appUI.ForceSlider, int64_t(appUI.ForceSlider->ValueCurrent - 1 * (slow ? 1.0f : 25.0f)));
 		if(keyStates[VK_DOWN])
-			::gpk::sliderSetValue(*appUI.ForceSlider, ::gpk::s3_t(appUI.ForceSlider->ValueCurrent + 1 * (slow ? 1.0f : 25.0f)));
+			::gpk::sliderSetValue(*appUI.ForceSlider, int64_t(appUI.ForceSlider->ValueCurrent + 1 * (slow ? 1.0f : 25.0f)));
 	}
 	else {
 		gpk_necs(::stickUpdateRotation(clientGame, actualSecondsElapsed, keyStates, mouseDeltas, buttonStates));
 		if(mouseDeltas.z) {	// Update force slider
-			::gpk::f3_t							forceDelta				= mouseDeltas.z / ::gpk::f3_t(WHEEL_DELTA) * (slow ? 1.0f : 25.0f);
-			::gpk::sliderSetValue(*appUI.ForceSlider, ::gpk::s3_t(appUI.ForceSlider->ValueCurrent - forceDelta));
+			double							forceDelta				= mouseDeltas.z / double(WHEEL_DELTA) * (slow ? 1.0f : 25.0f);
+			::gpk::sliderSetValue(*appUI.ForceSlider, int64_t(appUI.ForceSlider->ValueCurrent - forceDelta));
 		}
 		if(0 == clientGame.Pool.MatchState.Flags.NotInHand) {
 			gpk_necs(::stickUpdateBallInHand(clientGame, actualSecondsElapsed, keyStates, mouseDeltas, buttonStates));
@@ -128,7 +128,7 @@ static	::gpk::error_t	stickUpdate				(::d1::SD1UI & appUI, ::d1::SD1Game & clien
 	return 0;
 }
 static	::gpk::error_t	cameraInputSelection	(::d1::SD1Game & clientGame, ::gpk::vcu0_t keyStates) { 
-	const ::gpk::b8_t					shift					= keyStates[VK_SHIFT];
+	const bool					shift					= keyStates[VK_SHIFT];
 	::d1::SPlayerCameras		& playerCameras			= clientGame.ActiveCameras();
 	if(keyStates['0']) 
 		playerCameras.Selected	= shift ? 0 : d1p::MAX_BALLS + 1;	// Free or stick
@@ -136,16 +136,16 @@ static	::gpk::error_t	cameraInputSelection	(::d1::SD1Game & clientGame, ::gpk::v
 		playerCameras.Selected	= 1;	// Cue ball
 	else {
 		::d1p::SPoolGame			& poolGame				= clientGame.Pool;
-		const ::gpk::u2_t				offset					= poolGame.MatchState.CountBalls / 2U;
+		const uint32_t				offset					= poolGame.MatchState.CountBalls / 2U;
 		if(shift) {	// stripped balls
-			for(::gpk::u2_t iBall = offset; iBall < poolGame.MatchState.CountBalls; ++iBall) 
+			for(uint32_t iBall = offset; iBall < poolGame.MatchState.CountBalls; ++iBall) 
 				if(keyStates['1' + iBall - offset]) {
 					playerCameras.Selected		= iBall + 2;
 					break;
 				}
 		}
 		else {
-			for(::gpk::u2_t iBall = 0; iBall < offset; ++iBall) 
+			for(uint32_t iBall = 0; iBall < offset; ++iBall) 
 				if(keyStates['1' + iBall]) {
 					playerCameras.Selected		= iBall + 2;
 					break;
@@ -154,13 +154,13 @@ static	::gpk::error_t	cameraInputSelection	(::d1::SD1Game & clientGame, ::gpk::v
 	}
 	return 0; 
 }
-static	::gpk::error_t	cameraInputTransform	(::d1::SD1Game & clientGame, ::gpk::f3_t actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas) { 
-	const ::gpk::b8_t						slow					= keyStates[VK_SHIFT];
+static	::gpk::error_t	cameraInputTransform	(::d1::SD1Game & clientGame, double actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas) { 
+	const bool						slow					= keyStates[VK_SHIFT];
 	::d1::SCamera					& cameraSelected		= clientGame.CameraSelected();
 	{ // Update camera zoom
-		::gpk::f2_t							zoomChange				= 0;
+		float							zoomChange				= 0;
 		if(!keyStates[VK_CONTROL]) { // update camera zoom
-			constexpr ::gpk::f2_t					zoomUnit				= 0.1f;
+			constexpr float					zoomUnit				= 0.1f;
 			if(keyStates[VK_ADD]) {
 				zoomChange					= zoomUnit * (slow ? 0.1f : 1.0f);
 			}
@@ -169,7 +169,7 @@ static	::gpk::error_t	cameraInputTransform	(::d1::SD1Game & clientGame, ::gpk::f
 			}
 		}
 		else if(mouseDeltas.z) {
-			constexpr ::gpk::f2_t					zoomUnit				= 0.001f;
+			constexpr float					zoomUnit				= 0.001f;
 			zoomChange					= mouseDeltas.z * zoomUnit * (slow ? 0.1f : 1.0f);
 		}
 		if(zoomChange) {
@@ -180,38 +180,38 @@ static	::gpk::error_t	cameraInputTransform	(::d1::SD1Game & clientGame, ::gpk::f
 	{ // Update camera position and target
 		::d1::SPlayerCameras			& playerCameras			= clientGame.ActiveCameras();
 		if(playerCameras.Selected <= d1p::MAX_BALLS) { // update camera position and target
-			::gpk::f2_t							scale					= 1.0f * (slow ? -1 : 1);
+			float							scale					= 1.0f * (slow ? -1 : 1);
 			if(keyStates[VK_CONTROL]) {
 				if(0 == playerCameras.Selected) {
-						 if(keyStates['Z']) cameraSelected.Target.z += ::gpk::f2_t(actualSecondsElapsed * scale);
-					else if(keyStates['X']) cameraSelected.Target.x += ::gpk::f2_t(actualSecondsElapsed * scale);
-					else if(keyStates['Y']) cameraSelected.Target.y += ::gpk::f2_t(actualSecondsElapsed * scale);
+						 if(keyStates['Z']) cameraSelected.Target.z += float(actualSecondsElapsed * scale);
+					else if(keyStates['X']) cameraSelected.Target.x += float(actualSecondsElapsed * scale);
+					else if(keyStates['Y']) cameraSelected.Target.y += float(actualSecondsElapsed * scale);
 				}
 			}
 			else {
-					 if(keyStates['Z']) cameraSelected.Position.z += ::gpk::f2_t(actualSecondsElapsed * scale);
-				else if(keyStates['X']) cameraSelected.Position.x += ::gpk::f2_t(actualSecondsElapsed * scale);
-				else if(keyStates['Y']) cameraSelected.Position.y += ::gpk::f2_t(actualSecondsElapsed * scale);
+					 if(keyStates['Z']) cameraSelected.Position.z += float(actualSecondsElapsed * scale);
+				else if(keyStates['X']) cameraSelected.Position.x += float(actualSecondsElapsed * scale);
+				else if(keyStates['Y']) cameraSelected.Position.y += float(actualSecondsElapsed * scale);
 			}
 		}
 	}
 	return 0; 
 }
-static	::gpk::error_t	cameraInputUpdate		(::d1::SD1Game & clientGame, ::gpk::f3_t actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas) { 
+static	::gpk::error_t	cameraInputUpdate		(::d1::SD1Game & clientGame, double actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas) { 
 	gpk_necs(::cameraInputSelection(clientGame, keyStates));
 	gpk_necs(::cameraInputTransform(clientGame, actualSecondsElapsed, keyStates, mouseDeltas));
 	return 0;
 }
-static	::gpk::error_t	updateInput				(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, ::gpk::f3_t actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) { 
-	::gpk::f3_t						secondsElapsed			= actualSecondsElapsed * clientGame.TimeScale;
+static	::gpk::error_t	updateInput				(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, double actualSecondsElapsed, ::gpk::vcu0_t keyStates, const ::gpk::n3s1_t mouseDeltas, ::gpk::vcu0_t buttonStates) { 
+	double						secondsElapsed			= actualSecondsElapsed * clientGame.TimeScale;
 
 	::d1p::SPoolGame			& poolGame				= clientGame.Pool;
 
 	if(keyStates[VK_CONTROL]) {
 		if(keyStates[VK_ADD]) 
-			clientGame.TimeScale		+= (::gpk::f2_t)secondsElapsed;
+			clientGame.TimeScale		+= (float)secondsElapsed;
 		else if(keyStates[VK_SUBTRACT]) 
-			clientGame.TimeScale		= ::gpk::max(0.f, clientGame.TimeScale - (::gpk::f2_t)secondsElapsed);
+			clientGame.TimeScale		= ::gpk::max(0.f, clientGame.TimeScale - (float)secondsElapsed);
 		else if(keyStates['T']) 
 			clientGame.TimeScale		= 1;
 		else if(keyStates['R']) {
@@ -225,10 +225,10 @@ static	::gpk::error_t	updateInput				(::d1::SD1UI & appUI, ::d1::SD1Game & clien
 		}
 	}
 
-	gpk_necs(::cameraInputUpdate(clientGame, ::gpk::f2_t(actualSecondsElapsed), keyStates, mouseDeltas));
+	gpk_necs(::cameraInputUpdate(clientGame, float(actualSecondsElapsed), keyStates, mouseDeltas));
 
 	if(false == poolGame.MatchState.Flags.PhysicsActive) // Update stick from user input controls only if the play is not active.
-		gpk_necs(::stickUpdate(appUI, clientGame, ::gpk::f2_t(actualSecondsElapsed), keyStates, mouseDeltas, buttonStates));
+		gpk_necs(::stickUpdate(appUI, clientGame, float(actualSecondsElapsed), keyStates, mouseDeltas, buttonStates));
 
 	return 0;
 }
@@ -293,7 +293,7 @@ static	::gpk::error_t	resetCameraBallCue			(::d1p::SPoolGame & poolGame, ::d1::S
 	cameraBall.Target			/= 2;
 	return 0;
 }
-static	::gpk::error_t	resetCameraBallRack			(::d1p::SPoolGame & poolGame, ::gpk::u0_t iBall, ::d1::SCamera & cameraBall) {
+static	::gpk::error_t	resetCameraBallRack			(::d1p::SPoolGame & poolGame, uint8_t iBall, ::d1::SCamera & cameraBall) {
 	poolGame.GetBallPosition(0, cameraBall.Position);
 	poolGame.GetBallPosition(iBall, cameraBall.Target);
 	::gpk::n3f2_t						distance				= cameraBall.Target - cameraBall.Position;
@@ -302,17 +302,17 @@ static	::gpk::error_t	resetCameraBallRack			(::d1p::SPoolGame & poolGame, ::gpk:
 	cameraBall.Position.y		= 1.75f * .35f;
 	return 0;
 }
-static	::gpk::error_t	resetBallCamera			(::d1::SD1Game & clientGame, ::gpk::u0_t iBall, ::d1::SCamera & cameraBall) { 
+static	::gpk::error_t	resetBallCamera			(::d1::SD1Game & clientGame, uint8_t iBall, ::d1::SCamera & cameraBall) { 
 	::d1p::SPoolGame					& poolGame				= clientGame.Pool;
 	return iBall 
 		? ::resetCameraBallRack(poolGame, iBall, cameraBall)
 		: ::resetCameraBallCue(poolGame, cameraBall)
 		;
 }
-static	::gpk::error_t	refreshCameras			(::d1::SD1Game & clientGame, ::gpk::f3_t secondsElapsed) { 
+static	::gpk::error_t	refreshCameras			(::d1::SD1Game & clientGame, double secondsElapsed) { 
 	::d1p::SPoolGame					& poolGame				= clientGame.Pool;
 	::d1::SPlayerCameras			& playerCameras			= clientGame.ActiveCameras();
-	for(::gpk::u0_t iBall = 0; iBall < poolGame.MatchState.CountBalls; ++iBall) { // update ball cameras
+	for(uint8_t iBall = 0; iBall < poolGame.MatchState.CountBalls; ++iBall) { // update ball cameras
 		::d1::SCamera					& cameraBall			= playerCameras.Balls[iBall];
 		::resetBallCamera(clientGame, iBall, cameraBall);
 	}
@@ -326,12 +326,12 @@ static	::gpk::error_t	refreshCameras			(::d1::SD1Game & clientGame, ::gpk::f3_t 
 			cameraSelected.Target		*= .99;
 
 			::gpk::n3f2_t					direction				= cameraSelected.Position - cameraSelected.Target;
-			::gpk::f3_t							distance				= direction.Length();
+			double							distance				= direction.Length();
 			if(distance < poolGame.MatchState.Board.Table.Slate.x * 1.25f) 
 				cameraSelected.Position		= cameraSelected.Target + direction.Normalize() * (distance + secondsElapsed * poolGame.ActiveStick().Velocity);
 
 			if(cameraSelected.Position.y < 1.25f)
-				cameraSelected.Position.y	+= ::gpk::f2_t(secondsElapsed);
+				cameraSelected.Position.y	+= float(secondsElapsed);
 		}
 	}
 	return 0;
@@ -365,7 +365,7 @@ static	::gpk::error_t	handleMATCH_EVENT		(::d1::SD1 & app, const ::gpk::SEventVi
 	case d1p::MATCH_EVENT_Break				: info_printf(""); break;
 	case d1p::MATCH_EVENT_StrippedAssigned	: {
 		info_printf("Team: %i.", childEvent.Data[0]); 
-		const ::gpk::u0_t					iTeam					= childEvent.Data[0];
+		const uint8_t					iTeam					= childEvent.Data[0];
 		app.AppUI.RefreshTeamStrings(iTeam);
 		app.AppUI.RefreshTeamUI();
 		app.AppUI.RefreshPlayUI(pool.ActivePlayer(), pool.ActiveTeam());
@@ -398,7 +398,7 @@ static	::gpk::error_t	handleMATCH_EVENT		(::d1::SD1 & app, const ::gpk::SEventVi
 		break;
 	case d1p::MATCH_EVENT_Lost				: info_printf("Reason: %s", ::gpk::get_value_namep(argsMatch->Reason));
 	case d1p::MATCH_EVENT_Won				: {
-		const ::gpk::u0_t				iTeam		= app.MainGame.Pool.TurnHistory[argsMatch->ArgsBall.Turn].Team;
+		const uint8_t				iTeam		= app.MainGame.Pool.TurnHistory[argsMatch->ArgsBall.Turn].Team;
 		stacxpr const sc_t*			strwin[]	= {"Lost", "Won"};
 		sprintf_s(app.AppUI.scorebuffer[0].Storage, "%s - %s", app.AppUI.scorebuffer[0].Storage, strwin[(one_if(childEvent.Type == d1p::MATCH_EVENT_Lost) + one_if(0 == iTeam)) % 2]);
 		sprintf_s(app.AppUI.scorebuffer[1].Storage, "%s - %s", app.AppUI.scorebuffer[1].Storage, strwin[(one_if(childEvent.Type == d1p::MATCH_EVENT_Lost) + one_if(1 == iTeam)) % 2]);
@@ -422,7 +422,7 @@ static	::gpk::error_t	handleBALL_EVENT		(::d1::SD1 & app, const ::gpk::SEventVie
 		const ::d1p::SArgsBall::SPocketed	& eventData = argsBall.Event.Pocketed; 
 		info_printf("Ball: %i, Pocket : %i.", eventData.Ball, eventData.Pocket); 
 		if(eventData.Ball && 8 != eventData.Ball) {
-			const ::gpk::u0_t				iBallTeam		= pool.MatchState.BallToTeam(eventData.Ball);
+			const uint8_t				iBallTeam		= pool.MatchState.BallToTeam(eventData.Ball);
 			sprintf_s(app.AppUI.scorebuffer[iBallTeam].Storage, "Score: %i", pool.MatchState.PocketedCount(iBallTeam));
 			app.AppUI.RefreshTeamUI();
 		}
@@ -436,7 +436,7 @@ static	::gpk::error_t	handleBALL_EVENT		(::d1::SD1 & app, const ::gpk::SEventVie
 }
 static	::gpk::error_t	handleFOUL				(::d1::SD1 & app, const ::gpk::SEventView<::d1p::FOUL> eventToProcess, ::gpk::apobj<::d1p::SEventPool> & /*outputEvents*/) { 
 	info_printf("%s", ::gpk::get_value_namep(eventToProcess.Type));
-	::gpk::b8_t							handled					= true;
+	bool							handled					= true;
 	const ::d1p::SArgsBall			* argsBall				= (const ::d1p::SArgsBall*)eventToProcess.Data.begin(); 
 	switch(eventToProcess.Type) { 
 	default: 
@@ -456,14 +456,14 @@ static	::gpk::error_t	handleFOUL				(::d1::SD1 & app, const ::gpk::SEventView<::
 	} 
 	if(handled) {
 		::gpk::SGUI					& gui		= *app.AppUI.Dialog.GUI;
-		const ::gpk::u0_t				iTeam		= app.MainGame.Pool.TurnHistory[argsBall->Turn].Team;
+		const uint8_t				iTeam		= app.MainGame.Pool.TurnHistory[argsBall->Turn].Team;
 		const ::d1::STeamUI			& teamUI	= app.AppUI.TeamUI[iTeam];
 		sprintf_s(app.AppUI.foulsbuffer[iTeam].Storage, "Fouls: %i", atoi(&gui.Controls.Text[teamUI.FirstControl[::d1::APP_STATE_Play] + 2].Text[7]) + 1);
 	}
 
 	return 0; 
 }
-::gpk::error_t				d1::d1Update		(::d1::SD1 & app, ::gpk::f3_t secondsElapsed, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew) { 
+::gpk::error_t				d1::d1Update		(::d1::SD1 & app, double secondsElapsed, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew) { 
 	::d1::SD1Game					& clientGame		= app.MainGame;
 
 	gpk_necs(systemEventsNew.for_each([&app](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { return ::processSystemEvent(app, *sysEvent); }));
@@ -495,7 +495,7 @@ static	::gpk::error_t	handleFOUL				(::d1::SD1 & app, const ::gpk::SEventView<::
 	case ::d1::APP_STATE_Play		: {
 		gpk_necs(::updateInput(app.AppUI, clientGame, secondsElapsed, inputState->KeyboardCurrent.KeyState, inputState->MouseCurrent.Deltas.s1_t(), inputState->MouseCurrent.ButtonState));
 		if(false == poolGame.MatchState.Flags.PhysicsActive)
-			::gpk::sliderSetValue(*app.AppUI.ForceSlider, ::gpk::s3_t(app.AppUI.ForceSlider->ValueLimits.Max - poolGame.ActiveStick().Velocity * (app.AppUI.ForceSlider->ValueLimits.Max / ::d1p::MAX_SHOOT_VELOCITY)));
+			::gpk::sliderSetValue(*app.AppUI.ForceSlider, int64_t(app.AppUI.ForceSlider->ValueLimits.Max - poolGame.ActiveStick().Velocity * (app.AppUI.ForceSlider->ValueLimits.Max / ::d1p::MAX_SHOOT_VELOCITY)));
 
 		::gpk::apobj<::d1p::SEventPool>	outputEvents;
 		::d1p::poolGameUpdate(poolGame, clientGame.QueueStick, outputEvents, secondsElapsed * clientGame.TimeScale);
@@ -526,7 +526,7 @@ static	::gpk::error_t	handleFOUL				(::d1::SD1 & app, const ::gpk::SEventView<::
 	const ::d1::APP_STATE			newState			= ::d1::guiUpdate(app, systemEventsNew);
 	return app.StateSwitch(newState); 
 }
-::gpk::error_t				d1::d1Draw		(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, ::gpk::rt<::gpk::bgra, ::gpk::u2_t> & backBuffer, ::gpk::f3_t totalSeconds, ::gpk::b8_t onlyGUI) { 
+::gpk::error_t				d1::d1Draw		(::d1::SD1UI & appUI, ::d1::SD1Game & clientGame, ::gpk::rt<::gpk::bgra, uint32_t> & backBuffer, double totalSeconds, bool onlyGUI) { 
 	if(false == onlyGUI) {
 		const ::d1::SCamera				& cameraSelected	= clientGame.CameraSelected();
 		gpk_necs(::d1p::poolGameDraw(clientGame.Pool, backBuffer, cameraSelected.Position, cameraSelected.Target, {0, 1, 0}, totalSeconds));

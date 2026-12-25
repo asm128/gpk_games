@@ -15,15 +15,15 @@ namespace ssg
 		::gpk::n3f2_t			CoordTarget			= {}; 
 
 		union UValue { 
-			::gpk::s2_t		AsInt; 
-			::gpk::f2_t		AsFloat; 
+			int32_t		AsInt; 
+			float		AsFloat; 
 		}						Value				= {};
 
 		ssiegeid_t				Id					= {};
 	};
 #pragma pack(pop)
 
-	::gpk::error_t			printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, ::gpk::b8_t debugOutput = false);
+	::gpk::error_t			printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, bool debugOutput = false);
 	::gpk::error_t			printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, ::gpk::asc_t & output);
 } // namespace
 

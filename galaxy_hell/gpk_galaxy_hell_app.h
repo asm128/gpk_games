@@ -9,7 +9,7 @@
 
 namespace ghg
 {
-	GDEFINE_ENUM_TYPE (UI_HOME, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_HOME, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_HOME, Continue		, 0);
 	GDEFINE_ENUM_VALUE(UI_HOME, Shop			, 1);
 	GDEFINE_ENUM_VALUE(UI_HOME, Save			, 2);
@@ -20,21 +20,21 @@ namespace ghg
 	GDEFINE_ENUM_VALUE(UI_HOME, Settings		, 7);
 	GDEFINE_ENUM_VALUE(UI_HOME, Exit			, 8);
 	
-	GDEFINE_ENUM_TYPE (UI_PROFILE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_PROFILE, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_PROFILE, Name				, 0);
 	GDEFINE_ENUM_VALUE(UI_PROFILE, Score			, 1);
 
-	GDEFINE_ENUM_TYPE (UI_PLAY, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_PLAY, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_PLAY, Menu			, 0);
 	GDEFINE_ENUM_VALUE(UI_PLAY, Level			, 1);
 	GDEFINE_ENUM_VALUE(UI_PLAY, TimeReal		, 2);
 	GDEFINE_ENUM_VALUE(UI_PLAY, TimeStage		, 3);
 	
-	GDEFINE_ENUM_TYPE (UI_PILOT, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_PILOT, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_PILOT, Name				, 0);
 	GDEFINE_ENUM_VALUE(UI_PILOT, Score				, 1);
 	
-	GDEFINE_ENUM_TYPE (UI_PLAYER_SCORE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_PLAYER_SCORE, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_PLAYER_SCORE, Score				, 0);
 	GDEFINE_ENUM_VALUE(UI_PLAYER_SCORE, Hits				, 1);
 	GDEFINE_ENUM_VALUE(UI_PLAYER_SCORE, Shots				, 2);
@@ -48,22 +48,22 @@ namespace ghg
 	//GDEFINE_ENUM_VALUE(UI_PLAYER_SCORE, TimeReal			,10);
 	//GDEFINE_ENUM_VALUE(UI_PLAYER_SCORE, TimeSim			,11);
 
-	GDEFINE_ENUM_TYPE (UI_LOAD, ::gpk::u0_t	);
-	GDEFINE_ENUM_TYPE (UI_DESKTOP, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_LOAD, uint8_t	);
+	GDEFINE_ENUM_TYPE (UI_DESKTOP, uint8_t);
 
-	GDEFINE_ENUM_TYPE (UI_SETTINGS, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_SETTINGS, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_SETTINGS, Back		, 0);
 	GDEFINE_ENUM_VALUE(UI_SETTINGS, Game		, 1);
 	GDEFINE_ENUM_VALUE(UI_SETTINGS, Graphics	, 2);
 	GDEFINE_ENUM_VALUE(UI_SETTINGS, Audio		, 3);
 
-	GDEFINE_ENUM_TYPE (UI_SHOP, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_SHOP, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_SHOP, Back			, 0);
 
-	GDEFINE_ENUM_TYPE (UI_WELCOME, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_WELCOME, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_WELCOME, Confirm		, 0);
 
-	GDEFINE_ENUM_TYPE (UI_CREDITS, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (UI_CREDITS, uint8_t);
 	GDEFINE_ENUM_VALUE(UI_CREDITS, Back			, 0);
 	GDEFINE_ENUM_VALUE(UI_CREDITS, __________	, 1);
 	GDEFINE_ENUM_VALUE(UI_CREDITS, Idea			, 2);
@@ -80,17 +80,17 @@ namespace ghg
 	GDEFINE_ENUM_VALUE(UI_CREDITS, ______		, 13);
 	GDEFINE_ENUM_VALUE(UI_CREDITS, Home			, 14);
 
-	GDEFINE_ENUM_TYPE(UI_BRIEF, ::gpk::u0_t);
-	GDEFINE_ENUM_TYPE(UI_STAGE, ::gpk::u0_t);
-	GDEFINE_ENUM_TYPE(UI_STATS, ::gpk::u0_t);
-	GDEFINE_ENUM_TYPE(UI_STORE, ::gpk::u0_t);
-	GDEFINE_ENUM_TYPE(UI_SCORE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE(UI_BRIEF, uint8_t);
+	GDEFINE_ENUM_TYPE(UI_STAGE, uint8_t);
+	GDEFINE_ENUM_TYPE(UI_STATS, uint8_t);
+	GDEFINE_ENUM_TYPE(UI_STORE, uint8_t);
+	GDEFINE_ENUM_TYPE(UI_SCORE, uint8_t);
 
 	struct SUIRadialGauge {
 		::gpk::apod<::gpk::n3f2_t>		Vertices				= {};
 		::gpk::apod<::gpk::trii16>		Indices					= {};
-		::gpk::s1_t							CurrentValue			= 0;
-		::gpk::s1_t							MaxValue				= 64;
+		int16_t							CurrentValue			= 0;
+		int16_t							MaxValue				= 64;
 		::gpk::img<::gpk::bgra>			Image					= {};
 
 		stacxpr	::gpk::rgbaf			COLOR_MIN_DEFAULT		= ::gpk::GREEN;
@@ -98,13 +98,13 @@ namespace ghg
 		stacxpr	::gpk::rgbaf			COLOR_MAX_DEFAULT		= ::gpk::RED;
 		stacxpr	::gpk::rgbaf			COLOR_BKG_DEFAULT		= ::gpk::BROWN * .5 + ::gpk::DARKBLUE * .5;
 		
-		inline	::gpk::s1_t					SetValue				(::gpk::f2_t weight)							noexcept	{ return CurrentValue = ::gpk::s1_t(weight * MaxValue); }
-				::gpk::s1_t					SetValue				(::gpk::f2_t currentValue, ::gpk::u2_t maxValue)	noexcept	{ return SetValue(currentValue / maxValue); }
+		inline	int16_t					SetValue				(float weight)							noexcept	{ return CurrentValue = int16_t(weight * MaxValue); }
+				int16_t					SetValue				(float currentValue, uint32_t maxValue)	noexcept	{ return SetValue(currentValue / maxValue); }
 	};
 
-			::gpk::error_t			gaugeBuildRadial		(::ghg::SUIRadialGauge & gauge, const ::gpk::circlef32 & gaugeMetrics, ::gpk::s1_t resolution, ::gpk::s1_t width);
-			::gpk::error_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::g8bgra target, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, ::gpk::b8_t radialColor = false);
-	inline	::gpk::error_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, ::gpk::b8_t radialColor = false) {
+			::gpk::error_t			gaugeBuildRadial		(::ghg::SUIRadialGauge & gauge, const ::gpk::circlef32 & gaugeMetrics, int16_t resolution, int16_t width);
+			::gpk::error_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::g8bgra target, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, bool radialColor = false);
+	inline	::gpk::error_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, bool radialColor = false) {
 		//gauge.Image.Texels.fill({0, 0, 0, 0});
 		return ::ghg::gaugeImageUpdate(gauge, gauge.Image, colorMin, colorMid, colorMax, colorEmpty, radialColor);
 	}
@@ -122,7 +122,7 @@ namespace ghg
 	};
 
 
-	GDEFINE_ENUM_TYPE (SHIP_CONTROLLER, ::gpk::u1_t);
+	GDEFINE_ENUM_TYPE (SHIP_CONTROLLER, uint16_t);
 	GDEFINE_ENUM_VALUE(SHIP_CONTROLLER, Forward	, 0x01);
 	GDEFINE_ENUM_VALUE(SHIP_CONTROLLER, Back	, 0x02);
 	GDEFINE_ENUM_VALUE(SHIP_CONTROLLER, Left	, 0x03);
@@ -188,21 +188,21 @@ namespace ghg
 
 
 #pragma pack(push, 1)
-	GDEFINE_ENUM_TYPE (PLAYER_TYPE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE (PLAYER_TYPE, uint8_t);
 	GDEFINE_ENUM_VALUE(PLAYER_TYPE, Human	, 0);
 	GDEFINE_ENUM_VALUE(PLAYER_TYPE, AI		, 1);
 	GDEFINE_ENUM_VALUE(PLAYER_TYPE, Network	, 2);
 
 	struct SPlayerScore { 
-		::gpk::u3_t			TimePlayed;
-		::gpk::u3_t			TimeDead;
-		::gpk::u3_t			KeyPresses;
+		uint64_t			TimePlayed;
+		uint64_t			TimeDead;
+		uint64_t			KeyPresses;
 	};
 
 	struct SPlayerState {
 		PLAYER_TYPE			Type;
 		::gpk::bgra			Color;
-		::gpk::s2_t				ShipSelected;
+		int32_t				ShipSelected;
 		::ghg::SPlayerScore	Score;
 	};
 #pragma pack(pop)
@@ -241,8 +241,8 @@ namespace ghg
 			gpk_necs(::gpk::savePOD(output, State));
 			gpk_necs(::gpk::saveView(output, Weapons));
 			gpk_necs(::gpk::saveView(output, Orbiters));
-			gpk_necs(output.append(::gpk::vcu0_t{(const ::gpk::u0_t*)&Ships.size(), 4}));
-			for(::gpk::u2_t iShip = 0; iShip < Ships.size(); ++iShip) {
+			gpk_necs(output.append(::gpk::vcu0_t{(const uint8_t*)&Ships.size(), 4}));
+			for(uint32_t iShip = 0; iShip < Ships.size(); ++iShip) {
 				gpk_necall(Ships[iShip].Save(output), "iShip: %u", iShip);
 			}
 			return 0;
@@ -253,9 +253,9 @@ namespace ghg
 			gpk_necs(::gpk::loadPOD		(input, State	));
 			gpk_necs(::gpk::loadView	(input, Weapons	));
 			gpk_necs(::gpk::loadView	(input, Orbiters));
-			gpk_necs(Ships.resize(*(::gpk::u2_t*)input.begin()));
-			input							= {input.begin() + sizeof(::gpk::u2_t), input.size() - 4};
-			for(::gpk::u2_t iShip = 0; iShip < Ships.size(); ++iShip) {
+			gpk_necs(Ships.resize(*(uint32_t*)input.begin()));
+			input							= {input.begin() + sizeof(uint32_t), input.size() - 4};
+			for(uint32_t iShip = 0; iShip < Ships.size(); ++iShip) {
 				gpk_necall(Ships[iShip].Load(input), "iShip: %u", iShip);
 			}
 			return 0;
@@ -273,7 +273,7 @@ namespace ghg
 
 	enum SAVE_MODE { SAVE_MODE_AUTO, SAVE_MODE_QUICK, SAVE_MODE_STAGE, SAVE_MODE_USER };
 
-	GDEFINE_ENUM_TYPE(APP_STATE, ::gpk::u0_t);
+	GDEFINE_ENUM_TYPE(APP_STATE, uint8_t);
 	GDEFINE_ENUM_VALUE(APP_STATE, Init		,  0);
 	GDEFINE_ENUM_VALUE(APP_STATE, Welcome	,  1);
 	GDEFINE_ENUM_VALUE(APP_STATE, Home		,  2);
@@ -296,10 +296,10 @@ namespace ghg
 		::gpk::apobj<TRenderTarget>			RenderTargetQueue			= {};
 		::std::mutex						RenderTargetLockPool		= {};
 		::std::mutex						RenderTargetLockQueue		= {};
-		vltl	::gpk::u3_t					CurrentRenderTarget			= 0;
-		::gpk::s2_t								PlayerSelected				= 0;
+		vltl	uint64_t					CurrentRenderTarget			= 0;
+		int32_t								PlayerSelected				= 0;
 
-		::gpk::b8_t								Exit						= false;
+		bool								Exit						= false;
 		::gpk::astatic<::gpk::SDialog, ::ghg::APP_STATE_COUNT>	
 											DialogPerState				= {};
 
@@ -311,7 +311,7 @@ namespace ghg
 
 		::gpk::SDialog						DialogDesktop				= {};
 		::gpk::aobj<::ghg::SPlayer>			Players						= {};
-		::gpk::pnco<::gpk::SDialogTuner<::gpk::u0_t>>	TunerPlayerCount;
+		::gpk::pnco<::gpk::SDialogTuner<uint8_t>>	TunerPlayerCount;
 		::gpk::acid							DesktopControls			= {}; 	
 
 		::ghg::SGalaxyHell						Game;
@@ -342,7 +342,7 @@ namespace ghg
 		::gpk::error_t					Save						(SAVE_MODE autosaveMode)				{
 			sc_t								fileName[4096]				= {};
 			::gpk::au0_t							b64PlayerName				= {};
-			for(::gpk::u2_t iPlayer = 0; iPlayer < Players.size(); ++iPlayer) {
+			for(uint32_t iPlayer = 0; iPlayer < Players.size(); ++iPlayer) {
 				b64PlayerName.clear();
 				const ::ghg::SPlayer				& player					= Players[iPlayer];
 				::gpk::base64Encode(player.Name, b64PlayerName);
@@ -357,11 +357,11 @@ namespace ghg
 			case SAVE_MODE_AUTO		: extension = ExtensionSaveAuto		; break;
 			}
 
-			const ::gpk::u3_t						timeCurrent					= (SAVE_MODE_USER != autosaveMode) ? 0 : ::gpk::timeCurrent();
-			const ::gpk::u3_t						timeStart					= (SAVE_MODE_AUTO == autosaveMode) ? 0 : Game.PlayState.GlobalState.UserTime.Started;
+			const uint64_t						timeCurrent					= (SAVE_MODE_USER != autosaveMode) ? 0 : ::gpk::timeCurrent();
+			const uint64_t						timeStart					= (SAVE_MODE_AUTO == autosaveMode) ? 0 : Game.PlayState.GlobalState.UserTime.Started;
 			sprintf_s(fileName, "%s/%llu.%llu%s", SavegameFolder.begin(), timeStart, timeCurrent, extension.begin());
 
-			const ::gpk::s2_t						totalHealth					= Game.ShipState.SpaceshipManager.GetTeamHealth(0);
+			const int32_t						totalHealth					= Game.ShipState.SpaceshipManager.GetTeamHealth(0);
 			if(totalHealth > 0) // Save only if a player is alive
 				return ::ghg::solarSystemSave(Game, fileName);
 			return 0;
@@ -371,7 +371,7 @@ namespace ghg
 	::gpk::error_t	guiSetup			(::ghg::SGalaxyHellApp & gameui, const ::gpk::pobj<::gpk::SInput> & inputState);
 	::gpk::error_t	guiUpdate			(::ghg::SGalaxyHellApp & gameui, ::gpk::vpobj<::gpk::SEventSystem> sysEvents);
 	
-	::gpk::error_t	galaxyHellUpdate	(::ghg::SGalaxyHellApp & app, ::gpk::f3_t lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew);
+	::gpk::error_t	galaxyHellUpdate	(::ghg::SGalaxyHellApp & app, double lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew);
 	::gpk::error_t	galaxyHellDraw		(::ghg::SGalaxyHellApp & app, ::gpk::n2u1_t renderTargetSize);
 
 	::gpk::error_t	listFilesSavegame	(::ghg::SGalaxyHellApp & app, const ::gpk::vcsc_t & saveGameFolder, ::gpk::aobj<::gpk::vcsc_t> & savegameFilenames);

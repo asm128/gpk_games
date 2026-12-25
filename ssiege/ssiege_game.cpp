@@ -5,30 +5,30 @@
 using ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
 GPK_USING_TYPEINT();
 
-stacxpr	::gpk::u2_t			DEFAULT_ARM_COUNT		= 6;
+stacxpr	uint32_t			DEFAULT_ARM_COUNT		= 6;
 
-stacxpr	::gpk::f2_t				SCALE_SHIP				= .001f;	// 
+stacxpr	float				SCALE_SHIP				= .001f;	// 
 
-stacxpr	::gpk::f2_t				SHIP_CORE_RADIUS		= SCALE_SHIP * .5f;	// the ship core diameter represents the size unit
+stacxpr	float				SHIP_CORE_RADIUS		= SCALE_SHIP * .5f;	// the ship core diameter represents the size unit
 // 
-stacxpr	::gpk::f2_t				SHIP_RING_HEIGHT		= SHIP_CORE_RADIUS * 2;							// 
-stacxpr	::gpk::f2_t				SHIP_RING_RADIUS_MAX	= SHIP_CORE_RADIUS * 10;						// 
+stacxpr	float				SHIP_RING_HEIGHT		= SHIP_CORE_RADIUS * 2;							// 
+stacxpr	float				SHIP_RING_RADIUS_MAX	= SHIP_CORE_RADIUS * 10;						// 
 stacxpr	::gpk::minmaxf2_t	SHIP_RING_RADIUS		= {SHIP_RING_RADIUS_MAX - SHIP_CORE_RADIUS, SHIP_RING_RADIUS_MAX};	// 
-stacxpr	::gpk::f2_t				SHIP_RING_BORDER		= SHIP_RING_RADIUS.Length();	// 
-stacxpr	::gpk::f2_t				SHIP_RING_THICKNESS		= ::gpk::max(SHIP_RING_HEIGHT, SHIP_RING_BORDER);	// 
+stacxpr	float				SHIP_RING_BORDER		= SHIP_RING_RADIUS.Length();	// 
+stacxpr	float				SHIP_RING_THICKNESS		= ::gpk::max(SHIP_RING_HEIGHT, SHIP_RING_BORDER);	// 
 
-stacxpr	::gpk::f2_t				SHIP_CRANE_BOX			= SHIP_RING_THICKNESS + SHIP_RING_THICKNESS * .5f;	// 
-stacxpr	::gpk::f2_t				SHIP_CRANE_BOX_HALF		= SHIP_CRANE_BOX * .5f;	// 
-stacxpr	::gpk::f2_t				SHIP_CRANE_IRON			= SHIP_CRANE_BOX_HALF * .125f;		// 
-stacxpr	::gpk::f2_t				SHIP_CRANE_IRON_HALF	= SHIP_CRANE_IRON * .5f;		// 
-stacxpr	::gpk::f2_t				SHIP_CRANE_WHEEL_RADIUS	= SHIP_CRANE_BOX_HALF * .5f;		// 
-stacxpr	::gpk::f2_t				SHIP_CRANE_WHEEL_HEIGHT	= SHIP_CRANE_BOX_HALF * .5f;		// 
+stacxpr	float				SHIP_CRANE_BOX			= SHIP_RING_THICKNESS + SHIP_RING_THICKNESS * .5f;	// 
+stacxpr	float				SHIP_CRANE_BOX_HALF		= SHIP_CRANE_BOX * .5f;	// 
+stacxpr	float				SHIP_CRANE_IRON			= SHIP_CRANE_BOX_HALF * .125f;		// 
+stacxpr	float				SHIP_CRANE_IRON_HALF	= SHIP_CRANE_IRON * .5f;		// 
+stacxpr	float				SHIP_CRANE_WHEEL_RADIUS	= SHIP_CRANE_BOX_HALF * .5f;		// 
+stacxpr	float				SHIP_CRANE_WHEEL_HEIGHT	= SHIP_CRANE_BOX_HALF * .5f;		// 
 
-stacxpr	::gpk::f2_t				SHIP_ARM_RADIUS			= SHIP_CORE_RADIUS * .125f;	// 
-stacxpr	::gpk::f2_t				SHIP_ARM_LENGTH			= SHIP_RING_RADIUS_MAX;	// 
+stacxpr	float				SHIP_ARM_RADIUS			= SHIP_CORE_RADIUS * .125f;	// 
+stacxpr	float				SHIP_ARM_LENGTH			= SHIP_RING_RADIUS_MAX;	// 
 
-stacxpr	::gpk::f2_t				SHIP_GRIP_HEIGHT		= SHIP_CORE_RADIUS * 5;							// 
-stacxpr	::gpk::f2_t				SHIP_GRIP_RADIUS_MAX	= SHIP_CORE_RADIUS * 3;						// 
+stacxpr	float				SHIP_GRIP_HEIGHT		= SHIP_CORE_RADIUS * 5;							// 
+stacxpr	float				SHIP_GRIP_RADIUS_MAX	= SHIP_CORE_RADIUS * 3;						// 
 stacxpr	::gpk::minmaxf2_t	SHIP_GRIP_RADIUS		= {SHIP_GRIP_RADIUS_MAX - SHIP_CORE_RADIUS * .125f, SHIP_GRIP_RADIUS_MAX};	// 
 
 static	::gpk::error_t	createShipCore		(::gpk::SEngine & engine) {
@@ -36,7 +36,7 @@ static	::gpk::error_t	createShipCore		(::gpk::SEngine & engine) {
 	sphere.Radius			= ::SHIP_CORE_RADIUS;
 	::gpk::eid_t				iShip; 
 	gpk_necs(iShip = engine.CreateSphere(sphere, "Ship Core"));
-	engine.SetRotation(iShip, ::gpk::n3f2_t{0, 0, ::gpk::f2_t(::gpk::math_pi_2 * .15)});
+	engine.SetRotation(iShip, ::gpk::n3f2_t{0, 0, float(::gpk::math_pi_2 * .15)});
 	return iShip;
 }
 
@@ -62,7 +62,7 @@ static	::gpk::error_t	createShipRing		(::gpk::SEngine & engine, ::gpk::vcs entit
 		engine.SetColorDiffuse(iRingEnergy, {.2f, .5f, 1, .25f});
 		engine.Entities.SetParent(iRingEnergy, iShipRing);
 	}
-	engine.SetRotation(iShipRing, ::gpk::n3f2_t{0, ::gpk::f2_t(::gpk::math_pi * .25),});
+	engine.SetRotation(iShipRing, ::gpk::n3f2_t{0, float(::gpk::math_pi * .25),});
 	return iShipRing; 
 }
 
@@ -76,12 +76,12 @@ static	::gpk::error_t	createShipCraneBox		(::gpk::SEngine & engine) {
 		engine.SetColorDiffuse(iArmRoot, {1, 1, 1, .25f});
 		//engine.SetHidden(iArmRoot, true);
 	}
-	for(::gpk::u2_t iAxis = 0; iAxis < 3; ++iAxis)
-	for(::gpk::u2_t iIron = 0; iIron < 4; ++iIron) {
+	for(uint32_t iAxis = 0; iAxis < 3; ++iAxis)
+	for(uint32_t iIron = 0; iIron < 4; ++iIron) {
 		::gpk::eid_t				iArmBaseBorder;
 		::gpk::SParamsBox			iron					= {};
-		const ::gpk::u2_t				iRow					= iIron / 2;
-		const ::gpk::u2_t				iCol					= iIron % 2;
+		const uint32_t				iRow					= iIron / 2;
+		const uint32_t				iCol					= iIron % 2;
 		iron.HalfSizes.SetAxis  (iAxis, ::SHIP_CRANE_BOX_HALF);
 		iron.HalfSizes.SetOthers(iAxis, ::SHIP_CRANE_IRON_HALF);
 		iron.Origin				= iron.HalfSizes;
@@ -141,7 +141,7 @@ static	::gpk::error_t	createShipCraneGrip	(::gpk::SEngine & engine, ::gpk::vcs e
 		engine.SetColorDiffuse(iRingEnergy, {.2f, .5f, 1, .25f});
 		engine.Entities.SetParent(iRingEnergy, iShipRing);
 	}
-	engine.SetRotation(iShipRing, ::gpk::n3f2_t{0, ::gpk::f2_t(::gpk::math_pi * .25), -::gpk::f2_t(::gpk::math_pi_2 * .15f)});
+	engine.SetRotation(iShipRing, ::gpk::n3f2_t{0, float(::gpk::math_pi * .25), -float(::gpk::math_pi_2 * .15f)});
 	return iShipRing; 
 }
 
@@ -158,9 +158,9 @@ static	::gpk::error_t	createShipCrane		(::gpk::SEngine & engine) {
 		gpk_necs(iBox = ::createShipCraneBox(engine));	
 		gpk_necs(engine.Entities.SetParent(iBox, iCrane));
 	}
-	stacxpr	::gpk::f2_t				OFFSET_CORNER		= ::SHIP_CRANE_BOX_HALF + ::SHIP_CRANE_IRON_HALF;
-	for(::gpk::u2_t iArm = 0; iArm < 2; ++iArm) {
-		const ::gpk::b8_t					isLeft				= (1 + iArm) % 2;
+	stacxpr	float				OFFSET_CORNER		= ::SHIP_CRANE_BOX_HALF + ::SHIP_CRANE_IRON_HALF;
+	for(uint32_t iArm = 0; iArm < 2; ++iArm) {
+		const bool					isLeft				= (1 + iArm) % 2;
 		if(isLeft)
 			continue;
 
@@ -168,7 +168,7 @@ static	::gpk::error_t	createShipCrane		(::gpk::SEngine & engine) {
 		gpk_necs(iWheel = ::createShipCraneWheel(engine, isLeft ? ::gpk::vcs{"Ship Crane Wheel Left?"} : ::gpk::vcs{"Ship Crane Wheel Right?"}));
 		::gpk::n3f2_t				barPosition			= {OFFSET_CORNER, -::SHIP_CRANE_BOX_HALF, OFFSET_CORNER * (isLeft ? -1 : 1)};
 		engine.SetPosition(iWheel, barPosition);
-		engine.SetRotation(iWheel, ::gpk::n3f2_t{0, 0, ::gpk::f2_t(::gpk::math_pi_2 * .15)});
+		engine.SetRotation(iWheel, ::gpk::n3f2_t{0, 0, float(::gpk::math_pi_2 * .15)});
 		gpk_necs(engine.Entities.SetParent(iWheel, iCrane));
 
 		::gpk::eid_t				iBar;	// Create bar
@@ -201,12 +201,12 @@ static	::gpk::error_t	createShipCrane		(::gpk::SEngine & engine) {
 static	::gpk::error_t	shipCreate			(::ssg::SSiegeGame & world) { 
 	gpk_necs(world.ShipCore = ::createShipCore(world.Engine));
 	gpk_necs(world.ShipRing = ::createShipRing(world.Engine));
-	const ::gpk::s2_t					armCount			= ::DEFAULT_ARM_COUNT;
-	for(::gpk::u2_t iArm = 0; iArm < armCount; ++iArm) {
+	const int					armCount			= ::DEFAULT_ARM_COUNT;
+	for(uint32_t iArm = 0; iArm < armCount; ++iArm) {
 		::gpk::eid_t				iArmRoot			= ::createShipCrane(world.Engine);
 		::gpk::n3f2_t				position			= {::SHIP_RING_RADIUS.Middle()};
 		position.RotateY(::gpk::math_2pi * (1.0f / armCount) * iArm);
-		world.Engine.SetOrientation(iArmRoot, ::gpk::quatf32{}.MakeFromEuler(0, -(::gpk::f2_t)::gpk::math_2pi * (1.0f / armCount) * iArm, 0).Normalize());
+		world.Engine.SetOrientation(iArmRoot, ::gpk::quatf32{}.MakeFromEuler(0, -(float)::gpk::math_2pi * (1.0f / armCount) * iArm, 0).Normalize());
 		world.Engine.SetPosition(iArmRoot, position);
 		world.Engine.Entities.SetParent(iArmRoot, world.ShipCore);
 	}
@@ -224,7 +224,7 @@ static	::gpk::error_t	shipCreate			(::ssg::SSiegeGame & world) {
 	return 0;
 }
 
-::gpk::error_t			ssg::ssiegeGameUpdate	(::ssg::SSiegeGame & world, ::gpk::vpobj<::ssg::EventSSiege> inputEvents, ::gpk::apobj<::ssg::EventSSiege> & outputEvents, ::gpk::f3_t secondsElapsed) {
+::gpk::error_t			ssg::ssiegeGameUpdate	(::ssg::SSiegeGame & world, ::gpk::vpobj<::ssg::EventSSiege> inputEvents, ::gpk::apobj<::ssg::EventSSiege> & outputEvents, double secondsElapsed) {
 	::gpk::FBool<::gpk::pobj<::ssg::EventSSiege> &, ::gpk::apobj<::ssg::EventSSiege> &>	funcHandleEvent 
 		= [&world](::gpk::pobj<::ssg::EventSSiege> & _eventToProcess, ::gpk::apobj<::ssg::EventSSiege> & worldOutputEvents) { 
 			if(!_eventToProcess)
@@ -249,7 +249,7 @@ static	::gpk::error_t	shipCreate			(::ssg::SSiegeGame & world) {
 				gpk_warning_unhandled_event(eventToProcess); 
 				break;
 			}
-			return ::gpk::b8_t(result == 1);
+			return bool(result == 1);
 		};
 
 	inputEvents.for_each([&outputEvents, &funcHandleEvent](::gpk::pobj<::ssg::EventSSiege> & _eventToProcess){ 

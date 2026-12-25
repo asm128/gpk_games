@@ -10,21 +10,21 @@ namespace gpkg
 #pragma pack(push, 1)	// 0.5 would be much better, but I suppose this will do as it isn't even necessary for our small struct
 	// Holds the state for a single cell
 	struct SMineHellCell {
-		::gpk::b8_t				Show			: 1;
-		::gpk::b8_t				Mine			: 1;
-		::gpk::b8_t				Flag			: 1;
-		::gpk::b8_t				What			: 1;
-		::gpk::b8_t				Boom			: 1;
+		bool				Show			: 1;
+		bool				Mine			: 1;
+		bool				Flag			: 1;
+		bool				What			: 1;
+		bool				Boom			: 1;
 	};
 
 	struct SMineHellState {
 		::gpk::rangeu3_t	Time			= {};
-		::gpk::n2u2_t		BlastCoord		= {(::gpk::u2_t)-1, (::gpk::u2_t)-1};
+		::gpk::n2u2_t		BlastCoord		= {(uint32_t)-1, (uint32_t)-1};
 		::gpk::n2u2_t		BoardSize		= {32, 32};	
 		::gpk::n2u0_t		BlockSize		= {16, 16};	// Note that it's quite easy to hit stack overflow with more than 20 x 20 cells per block
-		::gpk::u2_t			MineCount		= 10;
-		::gpk::b8_t				Blast			: 1;
-		::gpk::b8_t				BlockBased		: 1;
+		uint32_t			MineCount		= 10;
+		bool				Blast			: 1;
+		bool				BlockBased		: 1;
 
 							SMineHellState	() : Blast(false), BlockBased(true) {}		// it's faster to initialize these now than check if they're false by default
 	};
@@ -55,7 +55,7 @@ namespace gpkg
 		::gpk::error_t						Hold					(const ::gpk::n2u2_t cell);	// Set/Clear a question mark on a given tile
 		::gpk::error_t						Step					(const ::gpk::n2u2_t cell);	// Step on a given tile
 
-		::gpk::error_t						Start					(const ::gpk::n2u2_t boardMetrics, const ::gpk::u2_t mineCount);	// Start a new game with a board of boardMetrics size and mineCount mine count.
+		::gpk::error_t						Start					(const ::gpk::n2u2_t boardMetrics, const uint32_t mineCount);	// Start a new game with a board of boardMetrics size and mineCount mine count.
 
 		::gpk::error_t						Save					(::gpk::au0_t & bytes);	// Write game state to array
 		::gpk::error_t						Load					(::gpk::vcu0_t bytes);	// Read game state from view
