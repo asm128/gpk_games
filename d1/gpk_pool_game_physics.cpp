@@ -4,7 +4,7 @@ static	::gpk::error_t	resolveCollision
 	( const ::gpk::n3f3_t	& initialVelocityA
 	, const ::gpk::n3f3_t	& initialRotationA
 	, const ::gpk::n3f3_t	& distanceDirection
-	, double			& out_forceTransferRatioB	
+	, ::gpk::f3_t			& out_forceTransferRatioB	
 	, ::gpk::n3f2_t		& out_finalRotationA
 	, ::gpk::n3f2_t		& out_finalRotationB
 	, ::gpk::n3f2_t		& out_finalVelocityA
@@ -12,7 +12,7 @@ static	::gpk::error_t	resolveCollision
 	) {
 	::gpk::n3f3_t						directionA			= initialVelocityA.f3_t();
 	directionA.Normalize();
-	out_forceTransferRatioB		= ::gpk::max(0.0f, (float)distanceDirection.Dot(directionA));
+	out_forceTransferRatioB		= ::gpk::max(0.0f, (::gpk::f2_t)distanceDirection.Dot(directionA));
 	if(0 >= out_forceTransferRatioB) {
 		out_finalVelocityA			+= initialVelocityA.f2_t();
 		out_finalRotationA			+= initialRotationA.f2_t();
@@ -24,9 +24,9 @@ static	::gpk::error_t	resolveCollision
 		return 0;
 	}
 
-	const double					speedA				= initialVelocityA.Length();
+	const ::gpk::f3_t					speedA				= initialVelocityA.Length();
 	if(speedA) {
-		bool							revert				= distanceDirection.Dot(directionA.RotateY(::gpk::math_pi_2)) >= 0;
+		::gpk::b8_t							revert				= distanceDirection.Dot(directionA.RotateY(::gpk::math_pi_2)) >= 0;
 		const ::gpk::n3f3_t				vUp					= {0, revert ? -1 : 1.0f, 0};
 		::gpk::n3f3_t						finalVelocityB		= distanceDirection * speedA * out_forceTransferRatioB;
 		::gpk::n3f3_t						finalVelocityA		= ::gpk::n3f3_t{finalVelocityB}.Normalize().Cross(vUp).Normalize() * speedA * (1.0f - out_forceTransferRatioB);
@@ -39,7 +39,7 @@ static	::gpk::error_t	resolveCollision
 	//	info_printf("Total initial rotation: %f", (float)(initialRotationA.Length()));
 	}
 
-	const double					rotA				= initialRotationA.Length();
+	const ::gpk::f3_t					rotA				= initialRotationA.Length();
 	if(rotA) {
 		const ::gpk::n3f3_t				initialRotationANormalized	= initialRotationA * (1.0 / rotA);
 		const ::gpk::n3f3_t				finalRotationB		= initialRotationANormalized * rotA * out_forceTransferRatioB;
@@ -60,7 +60,7 @@ static	::gpk::error_t	handleBallContact	(::d1p::SPoolGame & pool, const ::gpk::S
 	const ::gpk::SEntity		& entityB			= engine.Entities[contact.EntityB]; 
 
 	contactResult.DistanceDirection	= contact.CenterDistance;
-	double							distanceLength		= contact.DistanceLength;
+	::gpk::f3_t							distanceLength		= contact.DistanceLength;
 	contactResult.DistanceDirection.Normalize();
 
 	// Separate balls
@@ -125,23 +125,23 @@ static	::gpk::error_t	handleBallContact	(::d1p::SPoolGame & pool, const ::gpk::S
 
 static	::gpk::error_t	handlePockets	
 	( ::d1p::SPoolGame					& pool
-	, uint8_t							iBall
+	, ::gpk::u0_t							iBall
 	, ::gpk::SBodyFlags					& flags	
 	, ::gpk::SBodyForces				& forces
 	, const ::gpk::n3f2_t					& positionA
 	, ::gpk::apobj<::d1p::SEventPool>	& outputEvents
 	//, double					secondsElapsed
 	) {
-	uint8_t							inPocket				= 0;
+	::gpk::u0_t							inPocket				= 0;
 	::gpk::SEngine					& engine				= pool.Engine;
 	const ::d1p::SPoolBoard			& board					= pool.MatchState.Board;
-	const float						ballRadius				= board.BallRadius;
-	const float						pocketRadius			= board.Table.PocketRadius;
-	const float						maxDistance				= pocketRadius + ballRadius;
-	const float						maxDistanceSquared		= maxDistance * maxDistance;
+	const ::gpk::f2_t						ballRadius				= board.BallRadius;
+	const ::gpk::f2_t						pocketRadius			= board.Table.PocketRadius;
+	const ::gpk::f2_t						maxDistance				= pocketRadius + ballRadius;
+	const ::gpk::f2_t						maxDistanceSquared		= maxDistance * maxDistance;
 	::gpk::n3f2_t						positionBall			= positionA;
 	positionBall.y				= 0;
-	for(uint8_t iPocket = 0; iPocket < 6; ++iPocket) {
+	for(::gpk::u0_t iPocket = 0; iPocket < 6; ++iPocket) {
 		const ::gpk::SEntity		& entityPocket			= engine.Entities[pool.Entities.Pockets[iPocket]];
 		::gpk::n3f2_t					pocketPosition			= engine.Scene->RenderNodes.Transforms[entityPocket.RenderNode].Model.GetTranslation();
 		pocketPosition.y			= 0;
@@ -157,7 +157,7 @@ static	::gpk::error_t	handlePockets
 			forces.Velocity.z			= 0;
 			flags.Falling				= true;
 
-			const ::d1p::SArgsBall			eventData			= {pool.MatchState.TotalSeconds, uint16_t(pool.TurnHistory.size() - 1), {iBall, iPocket}};
+			const ::d1p::SArgsBall			eventData			= {pool.MatchState.TotalSeconds, ::gpk::u1_t(pool.TurnHistory.size() - 1), {iBall, iPocket}};
 			gpk_necs(::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_BALL_EVENT, ::d1p::BALL_EVENT_Pocketed, eventData));
 			pool.MatchState.SetPocketed(eventData.Event.Pocketed.Ball);
 			break;
@@ -165,7 +165,7 @@ static	::gpk::error_t	handlePockets
 
 		inPocket					= 1 + iPocket;
 		if(false == board.Table.InPlayingSurface(positionBall.xz())) {
-			float							w						= (float)(distanceFromPocket.Length() - ballRadius) / (pocketRadius - ballRadius);
+			::gpk::f2_t							w						= (::gpk::f2_t)(distanceFromPocket.Length() - ballRadius) / (pocketRadius - ballRadius);
 			forces.Acceleration.y		= -(pool.MatchState.Physics.Gravity * .001f) * ::gpk::max(0.0f, (1.0f - w));
 			flags.Falling				= true;
 		}
@@ -175,18 +175,18 @@ static	::gpk::error_t	handlePockets
 }
 
 // this shoulnd't exist really but it will be here until we handle cushion collisions properly
-static	::gpk::error_t	handleBoundaries				(::d1p::SPoolGame & pool, float ballRadius, ::gpk::n3f2_t & positionA, ::gpk::SBodyForces & forcesA, const ::d1p::SPoolTable & tableDimensions, const gpk::n2f2_t & tableHalfDimensions) {
+static	::gpk::error_t	handleBoundaries				(::d1p::SPoolGame & pool, ::gpk::f2_t ballRadius, ::gpk::n3f2_t & positionA, ::gpk::SBodyForces & forcesA, const ::d1p::SPoolTable & tableDimensions, const gpk::n2f2_t & tableHalfDimensions) {
 	::gpk::n2f2_t				ballLimits						= tableHalfDimensions - ::gpk::n2f2_t{ballRadius, ballRadius};
 	::gpk::n3f2_t				pocketPosition					= {};
-	double						pocketRadius					= tableDimensions.PocketRadius;
-	double						pocketRadiusSquared				= pocketRadius * pocketRadius;
-	for(uint8_t iPocket = 0; iPocket < ::d1p::MAX_POCKETS; ++iPocket) {
+	::gpk::f3_t						pocketRadius					= tableDimensions.PocketRadius;
+	::gpk::f3_t						pocketRadiusSquared				= pocketRadius * pocketRadius;
+	for(::gpk::u0_t iPocket = 0; iPocket < ::d1p::MAX_POCKETS; ++iPocket) {
 		pool.GetPocketPosition(iPocket, pocketPosition);
 		if((positionA - pocketPosition).LengthSquared() < pocketRadiusSquared + ballRadius * ballRadius)
-			ballLimits	+= ::gpk::n2f2_t{(float)pocketRadius, (float)pocketRadius};
+			ballLimits	+= ::gpk::n2f2_t{(::gpk::f2_t)pocketRadius, (::gpk::f2_t)pocketRadius};
 	}
 
-	::gpk::n2<bool>					outOfBounds						= 
+	::gpk::n2<::gpk::b8_t>					outOfBounds						= 
 		{ (positionA.x < -ballLimits.x) || (positionA.x > ballLimits.x)
 		, (positionA.z < -ballLimits.y) || (positionA.z > ballLimits.y)
 		};
@@ -219,16 +219,16 @@ static	::gpk::error_t	handleBoundaries				(::d1p::SPoolGame & pool, float ballRa
 	return 0;
 }
 
-static	::gpk::error_t	handleFalling					(::d1p::SPoolGame & pool, uint32_t iRigidBody, ::gpk::n3f2_t & positionA, ::gpk::SBodyFlags & flagsA, ::gpk::SBodyForces & forcesA, ::gpk::SBodyMass & massA) {
+static	::gpk::error_t	handleFalling					(::d1p::SPoolGame & pool, ::gpk::u2_t iRigidBody, ::gpk::n3f2_t & positionA, ::gpk::SBodyFlags & flagsA, ::gpk::SBodyForces & forcesA, ::gpk::SBodyMass & massA) {
 	if(positionA.y < pool.MatchState.Board.BallRadius) { // if the ball is falling through the top of the table we make it bounce up
 		positionA.y				= (positionA.y - pool.MatchState.Board.BallRadius) * -.95f + pool.MatchState.Board.BallRadius;
 
 		forcesA.Velocity.y		*= -1.0f;
 		forcesA.Velocity.y		*= pool.MatchState.Physics.Damping.Ground * (1.0f / 255.0f);
-		pool.Engine.Integrator.Frames[iRigidBody].AccumulatedForce.y	= -float(pool.MatchState.Physics.Gravity * .001f * massA.GetMass());
+		pool.Engine.Integrator.Frames[iRigidBody].AccumulatedForce.y	= -::gpk::f2_t(pool.MatchState.Physics.Gravity * .001f * massA.GetMass());
 	}
 	else if(fabs(forcesA.Velocity.y) > 0.0000075 || positionA.y > pool.MatchState.Board.BallRadius) { // if the ball is falling, we continue falling
-		pool.Engine.Integrator.Frames[iRigidBody].AccumulatedForce.y	= -float(pool.MatchState.Physics.Gravity * .001f * massA.GetMass());
+		pool.Engine.Integrator.Frames[iRigidBody].AccumulatedForce.y	= -::gpk::f2_t(pool.MatchState.Physics.Gravity * .001f * massA.GetMass());
 	} 
 	else { // else, no velocity, so we disable falling
 		forcesA.Acceleration.y	=  0;
@@ -239,16 +239,16 @@ static	::gpk::error_t	handleFalling					(::d1p::SPoolGame & pool, uint32_t iRigi
 	return 0;
 }
 
-static	::gpk::error_t	handlePocketsAndBoundaries		(::d1p::SPoolGame & pool, uint8_t iBall, const ::d1p::SPoolTable & tableDimensions, const gpk::n2f2_t & tableHalfDimensions, ::gpk::apobj<::d1p::SEventPool> & outputEvents) {
+static	::gpk::error_t	handlePocketsAndBoundaries		(::d1p::SPoolGame & pool, ::gpk::u0_t iBall, const ::d1p::SPoolTable & tableDimensions, const gpk::n2f2_t & tableHalfDimensions, ::gpk::apobj<::d1p::SEventPool> & outputEvents) {
 	::gpk::SEngine				& engine						= pool.Engine;
-	const float					ballRadius						= pool.MatchState.Board.BallRadius;
+	const ::gpk::f2_t					ballRadius						= pool.MatchState.Board.BallRadius;
 	const ::gpk::SEntity		& entityA						= engine.Entities[pool.Entities.Balls[iBall]]; 
 	::gpk::n3f2_t				& positionA						= engine.Integrator.Centers		[entityA.RigidBody].Position;
 	::gpk::SBodyForces			& forcesA						= engine.Integrator.Forces		[entityA.RigidBody];
 	::gpk::SBodyFlags			& flagsA						= engine.Integrator.Flags		[entityA.RigidBody];
 	::gpk::SBodyMass			& massA							= engine.Integrator.Masses		[entityA.RigidBody];
 	
-	uint8_t						inPocket						= (uint8_t)::handlePockets(pool, (uint8_t)iBall, flagsA, forcesA, positionA, outputEvents);
+	::gpk::u0_t						inPocket						= (::gpk::u0_t)::handlePockets(pool, (::gpk::u0_t)iBall, flagsA, forcesA, positionA, outputEvents);
 	if(inPocket)
 		return inPocket;
 
@@ -260,17 +260,17 @@ static	::gpk::error_t	handlePocketsAndBoundaries		(::d1p::SPoolGame & pool, uint
 	return 0;
 }
 
-::gpk::error_t			d1p::poolGamePhysicsUpdate		(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, double secondsElapsed) {
+::gpk::error_t			d1p::poolGamePhysicsUpdate		(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::f3_t secondsElapsed) {
 	::gpk::apod<::gpk::SContact>	lastFrameContactsBatchBall;
 	::gpk::apod<::gpk::SContact>	lastFrameContactsBatchCushion;
 	
 	::gpk::SEngine					& engine					= pool.Engine;
-	double							step						= .001f;
+	::gpk::f3_t							step						= .001f;
 
 	const ::d1p::SPoolTable			& tableDimensions			= pool.MatchState.Board.Table;
 	const gpk::n2f2_t				tableHalfDimensions			= tableDimensions.Slate * .5f;
 	while(secondsElapsed > 0) { 
-		double							secondsThisStep				= ::gpk::min(step, secondsElapsed);
+		::gpk::f3_t							secondsThisStep				= ::gpk::min(step, secondsElapsed);
 		secondsElapsed				-= secondsThisStep;
 		engine.Update(secondsThisStep);
 
@@ -278,19 +278,19 @@ static	::gpk::error_t	handlePocketsAndBoundaries		(::d1p::SPoolGame & pool, uint
 		lastFrameContactsBatchCushion.clear();
 		gpk_necs(::gpk::collisionDetect(engine, pool.MatchState.TotalSeconds += secondsThisStep, lastFrameContactsBatchBall));
 
-		for(uint32_t iContact = 0; iContact < lastFrameContactsBatchBall.size(); ++iContact) {
+		for(::gpk::u2_t iContact = 0; iContact < lastFrameContactsBatchBall.size(); ++iContact) {
 			::gpk::SContact						& ballContact					= lastFrameContactsBatchBall[iContact];
-			const uint8_t						iBallA						= pool.EntityToBall((uint16_t)ballContact.EntityA);
+			const ::gpk::u0_t						iBallA						= pool.EntityToBall((::gpk::u1_t)ballContact.EntityA);
 			//if(pool.MatchState.IsPocketed(iBallA)) 
 			//	continue;
-			const uint8_t						iBallB						= pool.EntityToBall((uint16_t)ballContact.EntityB);
+			const ::gpk::u0_t						iBallB						= pool.EntityToBall((::gpk::u1_t)ballContact.EntityB);
 			//if(pool.MatchState.IsPocketed(iBallB))
 			//	continue;
 			gpk_necs(::handleBallContact(pool, ballContact, ballContact.Result));
 			if(ballContact.Result.ForceTransferRatioB > 0 || ballContact.Result.ForceTransferRatioA > 0) {
 				const ::d1p::SArgsBall				eventContact					= 
 					{ pool.MatchState.TotalSeconds
-					, uint16_t(pool.TurnHistory.size() - 1)
+					, ::gpk::u1_t(pool.TurnHistory.size() - 1)
 					, {iBallA, iBallB}
 					};
 				gpk_necs(::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_BALL_EVENT, ::d1p::BALL_EVENT_ContactBall, eventContact));
@@ -300,7 +300,7 @@ static	::gpk::error_t	handlePocketsAndBoundaries		(::d1p::SPoolGame & pool, uint
 
 		gpk_necs(pool.LastFrameContactsBall.append(lastFrameContactsBatchBall));
 		
-		for(uint8_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
+		for(::gpk::u0_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
 			if(false == pool.MatchState.IsPocketed(iBall))
 				gpk_necs(::handlePocketsAndBoundaries(pool, iBall, tableDimensions, tableHalfDimensions, outputEvents));
 		}

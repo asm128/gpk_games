@@ -5,8 +5,8 @@
 using ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
 GPK_USING_TYPEINT();
 
-stacxpr	float						LIGHT_FACTOR_AMBIENT			= .025f;
-stacxpr	float						LIGHT_FACTOR_SPECULAR_POWER		= 30.0f;
+stacxpr	::gpk::f2_t						LIGHT_FACTOR_AMBIENT			= .025f;
+stacxpr	::gpk::f2_t						LIGHT_FACTOR_SPECULAR_POWER		= 30.0f;
 stacxpr	::gpk::bgra8				PIXEL_BLACK_NUMBER				= ::gpk::bgra{0, 0, 0, 255};
 
 ::gpk::error_t							d1p::psTableCloth
@@ -94,16 +94,16 @@ stacxpr	::gpk::bgra8				PIXEL_BLACK_NUMBER				= ::gpk::bgra{0, 0, 0, 255};
 	relativeToCenter.x						*= 2;
 
 	::gpk::rgbaf								materialColor;
-	bool										shade						= false;
-	float										ambientFactor				= ::LIGHT_FACTOR_AMBIENT;
+	::gpk::b8_t										shade						= false;
+	::gpk::f2_t										ambientFactor				= ::LIGHT_FACTOR_AMBIENT;
 	if((::gpk::n2f2_t{0.0f, 0.0f} - relativeToCenter).LengthSquared() >= .0225f) {
 		materialColor							= inPS.Material.Color.Diffuse;
 		shade									= true;
 	}
 	else {
 		const ::gpk::n2u2_t							fetchCoord					= 
-			{ (uint32_t)(relativeToCenter.x * 2.f * surfaceSize.x + surfaceSize.x / 2)
-			, (uint32_t)(relativeToCenter.y * 4.f * surfaceSize.y + surfaceSize.y / 2)
+			{ (::gpk::u2_t)(relativeToCenter.x * 2.f * surfaceSize.x + surfaceSize.x / 2)
+			, (::gpk::u2_t)(relativeToCenter.y * 4.f * surfaceSize.y + surfaceSize.y / 2)
 			};
 		const ::gpk::bgra							surfacecolor				= inPS.Surface
 			[fetchCoord.y % surfaceSize.y]
@@ -122,9 +122,9 @@ stacxpr	::gpk::bgra8				PIXEL_BLACK_NUMBER				= ::gpk::bgra{0, 0, 0, 255};
 
 	if(shade) {
 		const ::gpk::n3f2_t							lightVecW					= (constants.LightPosition - inPS.WeightedPosition).Normalize();
-		double										diffuseFactor				= inPS.WeightedNormal.Dot(lightVecW);
+		::gpk::f3_t										diffuseFactor				= inPS.WeightedNormal.Dot(lightVecW);
 		if(diffuseFactor < 0) {
-			ambientFactor							+= (rand() % 256) / 255.0f * float(diffuseFactor) * -.25f;
+			ambientFactor							+= (rand() % 256) / 255.0f * ::gpk::f2_t(diffuseFactor) * -.25f;
 			materialColor							= (materialColor * ambientFactor).Clamp();
 		}
 		else {
@@ -148,8 +148,8 @@ stacxpr	::gpk::bgra8				PIXEL_BLACK_NUMBER				= ::gpk::bgra{0, 0, 0, 255};
 	relativeToCenter.x						*= 2;
 
 	::gpk::rgbaf								materialColor;
-	bool										shade						= false;
-	float										ambientFactor				= ::LIGHT_FACTOR_AMBIENT;
+	::gpk::b8_t										shade						= false;
+	::gpk::f2_t										ambientFactor				= ::LIGHT_FACTOR_AMBIENT;
 	if((::gpk::n2f2_t{0.0f, 0.0f} - relativeToCenter).LengthSquared() >= .0225f) {
 		materialColor							
 			= (relativeToCenter.y >  .20f) ? ::gpk::WHITE
@@ -160,8 +160,8 @@ stacxpr	::gpk::bgra8				PIXEL_BLACK_NUMBER				= ::gpk::bgra{0, 0, 0, 255};
 	}
 	else {
 		const ::gpk::n2u2_t							fetchCoord					= 
-			{ (uint32_t)(relativeToCenter.x * 2.f * surfaceSize.x + surfaceSize.x / 2)
-			, (uint32_t)(relativeToCenter.y * 4.f * surfaceSize.y + surfaceSize.y / 2)
+			{ (::gpk::u2_t)(relativeToCenter.x * 2.f * surfaceSize.x + surfaceSize.x / 2)
+			, (::gpk::u2_t)(relativeToCenter.y * 4.f * surfaceSize.y + surfaceSize.y / 2)
 			};
 		const ::gpk::bgra							surfacecolor				= inPS.Surface
 			[fetchCoord.y % surfaceSize.y]
@@ -180,9 +180,9 @@ stacxpr	::gpk::bgra8				PIXEL_BLACK_NUMBER				= ::gpk::bgra{0, 0, 0, 255};
 	}
 	if(shade) {
 		const ::gpk::n3f2_t							lightVecW					= (constants.LightPosition - inPS.WeightedPosition).Normalize();
-		double										diffuseFactor				= inPS.WeightedNormal.Dot(lightVecW);
+		::gpk::f3_t										diffuseFactor				= inPS.WeightedNormal.Dot(lightVecW);
 		if(diffuseFactor < 0) {
-			ambientFactor							+= (rand() % 256) * (1.0f / 255) * float(diffuseFactor) * -.25f;
+			ambientFactor							+= (rand() % 256) * (1.0f / 255) * ::gpk::f2_t(diffuseFactor) * -.25f;
 			materialColor							= (materialColor * ambientFactor).Clamp();
 		}
 		else {

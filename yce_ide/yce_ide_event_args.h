@@ -11,19 +11,19 @@ namespace ssg
 	struct SArgsEvent { // TODO: This will do for now. Maybe we can use a json format later on for more flexibility customizing for each event type.
 		ssiegeid_t				IdSource			= {}; 
 		ssiegeid_t				IdTarget			= {}; 
-		::gpk::n3f32			CoordSource			= {}; 
-		::gpk::n3f32			CoordTarget			= {}; 
+		::gpk::n3f2_t			CoordSource			= {}; 
+		::gpk::n3f2_t			CoordTarget			= {}; 
 
 		union UValue { 
-			int32_t		AsInt; 
-			float		AsFloat; 
+			::gpk::s2_t		AsInt; 
+			::gpk::f2_t		AsFloat; 
 		}						Value				= {};
 
 		ssiegeid_t				Id					= {};
 	};
 #pragma pack(pop)
 
-	::gpk::error_t			printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, bool debugOutput = false);
+	::gpk::error_t			printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, ::gpk::b8_t debugOutput = false);
 	::gpk::error_t			printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, ::gpk::achar & output);
 } // namespace
 

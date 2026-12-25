@@ -18,8 +18,8 @@ static	::gpk::error_t	handleContactBall		(::d1p::SPoolGame & pool, const ::d1p::
 	if(0 == eventArgs.Turn && pool.FirstTurn())
 		gpk_necs(::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_MATCH_EVENT, ::d1p::MATCH_EVENT_Break, firstContactEventArgs));	// Report break
 	else if(pool.MatchState.Flags.StrippedChosen) {
-		const bool					isBallStripped		= eventData.BallB > 8;
-		const bool					isTeamStripped		= turnInfo.Team == pool.MatchState.Flags.TeamStripped;
+		const ::gpk::b8_t					isBallStripped		= eventData.BallB > 8;
+		const ::gpk::b8_t					isTeamStripped		= turnInfo.Team == pool.MatchState.Flags.TeamStripped;
 		if(8 == eventData.BallB) {
 			if(false == pool.MatchState.PocketedAll(turnInfo.Team)) {
 				gpk_necs(::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_FOUL, turnInfo.Foul = ::d1p::FOUL_Wrong_ball_first, firstContactEventArgs));	// Report wrong ball
@@ -66,7 +66,7 @@ static	::gpk::error_t	handlePocketed			(::d1p::SPoolGame & pool, const ::d1p::SA
 			else if(::d1p::pocketedAny(turnInfo.Pocketed, matchState.TeamToBallType(turnInfo.Team))) 
 				argsMatch.Reason		= ::d1p::MATCH_RESULT_LOST_Eight_ball_not_on_last_stroke;
 			else {
-				const uint8_t				lastPocket				= turnInfo.Team ? teamInfo.LastPocketTeam1 : teamInfo.LastPocketTeam0;
+				const ::gpk::u0_t				lastPocket				= turnInfo.Team ? teamInfo.LastPocketTeam1 : teamInfo.LastPocketTeam0;
 				if(lastPocket != eventData.Pocket) 
 					argsMatch.Reason		= ::d1p::MATCH_RESULT_LOST_Eight_ball_wrong_pocket;
 			}
@@ -78,18 +78,18 @@ static	::gpk::error_t	handlePocketed			(::d1p::SPoolGame & pool, const ::d1p::SA
 		break;
 	}
 	default:
-		const bool					isStrippedBall			= eventData.Ball > 8;
-		const bool					noFoul					= ::d1p::FOUL_None == turnInfo.Foul;
+		const ::gpk::b8_t					isStrippedBall			= eventData.Ball > 8;
+		const ::gpk::b8_t					noFoul					= ::d1p::FOUL_None == turnInfo.Foul;
 		if(0 == matchFlags.StrippedChosen) {
 			matchFlags.StrippedChosen	= 1;
-			const uint8_t				teamStripped			= uint8_t(isStrippedBall ? turnInfo.Team : (turnInfo.Team ? 0 : 1));
+			const ::gpk::u0_t				teamStripped			= ::gpk::u0_t(isStrippedBall ? turnInfo.Team : (turnInfo.Team ? 0 : 1));
 			matchFlags.TeamStripped	= teamStripped;
 			gpk_necs(::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_MATCH_EVENT, ::d1p::MATCH_EVENT_StrippedAssigned, teamStripped));	// Report player won
 			turnInfo.Continues		= noFoul;
 		}
 		else {
-			const bool					isStrippedTeam			= matchFlags.TeamStripped == turnInfo.Team;
-			const bool					isTeamBall				= isStrippedTeam == isStrippedBall;
+			const ::gpk::b8_t					isStrippedTeam			= matchFlags.TeamStripped == turnInfo.Team;
+			const ::gpk::b8_t					isTeamBall				= isStrippedTeam == isStrippedBall;
 			if(isTeamBall && pool.MatchState.PocketedAll(turnInfo.Team)) {
 				(turnInfo.Team ? teamInfo.LastPocketTeam1 : teamInfo.LastPocketTeam0)	= eventData.Pocket;
 			}
@@ -136,8 +136,8 @@ static	::gpk::error_t	handleMATCH_EVENT		(::d1p::SPoolGame & pool, const ::gpk::
 		pool.MatchState.Flags.GameOver	= true;
 		break;
 	case d1p::MATCH_EVENT_MatchStart		: {
-		const ::d1p::STurnInfo			newTurn					= {{(uint64_t)::gpk::timeCurrentInMs()}, 0, pool.ActivePlayer(), pool.ActiveTeam()};
-		const ::d1p::SArgsMatchEvent	argsMatch				= {pool.MatchState.TotalSeconds, (uint16_t)pool.TurnHistory.push_back(newTurn)};
+		const ::d1p::STurnInfo			newTurn					= {{(::gpk::u3_t)::gpk::timeCurrentInMs()}, 0, pool.ActivePlayer(), pool.ActiveTeam()};
+		const ::d1p::SArgsMatchEvent	argsMatch				= {pool.MatchState.TotalSeconds, (::gpk::u1_t)pool.TurnHistory.push_back(newTurn)};
 		gpk_necs(::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_MATCH_EVENT, ::d1p::MATCH_EVENT_TurnStart, argsMatch));
 		break;
 	}
@@ -187,7 +187,7 @@ static	::gpk::error_t	endTurn					(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::
 	{
 		::d1p::STurnInfo			& activeTurn			= pool.ActiveTurn();
 		activeTurn.Time.Ended	= ::gpk::timeCurrentInMs();
-		const d1p::SArgsMatchEvent	argsMatch				= {pool.MatchState.TotalSeconds, uint16_t(pool.TurnHistory.size() - 1)};
+		const d1p::SArgsMatchEvent	argsMatch				= {pool.MatchState.TotalSeconds, ::gpk::u1_t(pool.TurnHistory.size() - 1)};
 		gpk_necs(::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_MATCH_EVENT, ::d1p::MATCH_EVENT_TurnEnd, argsMatch));	// Report turn end for player
 	}
 	return 1;
@@ -196,8 +196,8 @@ static	::gpk::error_t	endTurn					(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::
 // Checks if the balls are still moving
 static	::gpk::error_t	endTurnIfNeeded			(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents) {
 	::d1p::SMatchState			& matchState			= pool.MatchState;
-	bool						playStillActive			= false;
-	for(uint32_t iBall = 0; iBall < matchState.CountBalls && false == playStillActive; ++iBall) 
+	::gpk::b8_t						playStillActive			= false;
+	for(::gpk::u2_t iBall = 0; iBall < matchState.CountBalls && false == playStillActive; ++iBall) 
 		playStillActive			= playStillActive || pool.Engine.IsPhysicsActive(pool.Entities.Balls[iBall]);
 
 	::d1p::SMatchFlags			& turnState				= matchState.Flags;
@@ -223,11 +223,11 @@ static	::gpk::error_t	matchStart				(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p
 	return 0;
 }
 
-::gpk::error_t			d1p::evaluateTurnProgress(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, uint32_t eventOffset) { 
+::gpk::error_t			d1p::evaluateTurnProgress(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::u2_t eventOffset) { 
 	if(pool.MatchState.Flags.GameOver)
 		return 0;
 
-	bool						processEvents;
+	::gpk::b8_t						processEvents;
 	if(pool.TurnHistory.size())
 		gpk_necs(processEvents = ::endTurnIfNeeded(pool, outputEvents));
 	else {	// this means that we need to start the match as the game has just reset and there is no active turn record for the current player.
