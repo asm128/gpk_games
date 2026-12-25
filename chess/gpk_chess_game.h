@@ -3,15 +3,15 @@
 #ifndef GPK_CHESS_GAME_H
 #define GPK_CHESS_GAME_H
 
-namespace gpk
+nmsp gpk
 {
-	struct SChessGame {
+	stct SChessGame {
 		SChessBoard			Board;
 		::gpk::SPlayer		Player;
 	};
 
-	::gpk::error_t					chessGameSetup		(::gpk::SChessGame & chess);
-	//::gpk::error_t					chessGameUpdate		(::gpk::SChessGame & chess, ::gpk::vpobj<::gpk::EventChess> inputEvents, ::gpk::apobj<::gpk::EventChess> & outputEvents, double secondsElapsed);
+	::gpk::err_t					chessGameSetup		(::gpk::SChessGame & chess);
+	//::gpk::err_t					chessGameUpdate		(::gpk::SChessGame & chess, ::gpk::vpobj<::gpk::EventChess> inputEvents, ::gpk::apobj<::gpk::EventChess> & outputEvents, double secondsElapsed);
 
 } // namespace
 

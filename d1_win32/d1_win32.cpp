@@ -13,13 +13,13 @@
 
 #include <DirectXColors.h>
 
-using ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
+usng ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
 GPK_USING_TYPEINT();
 
 GPK_DEFINE_APPLICATION_ENTRY_POINT(::SApplication, "D1");
 
 // --- Cleanup application resources.
-::gpk::error_t			cleanup					(::SApplication & app)											{
+::gpk::err_t			cleanup					(::SApplication & app)											{
 	::gpk::SFramework			& framework				= app.Framework;
 	::gpk::SWindow				& mainWindow			= framework.RootWindow;
 	gpk_necs(::d1::d1Update(app.D1, 0, mainWindow.Input, mainWindow.EventQueue));
@@ -29,12 +29,12 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::SApplication, "D1");
 
 	gpk_necs(::gpk::mainWindowDestroy(mainWindow));
 	gpk_necs(::d1::d1Update(app.D1, 0, mainWindow.Input, mainWindow.EventQueue));
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	updateSizeDependentResources(::SApplication & app)											{
+sttc	::gpk::err_t	updateSizeDependentResources(::SApplication & app)											{
 	::gpk::SWindow				& mainWindow			= app.Framework.RootWindow;
-	const ::gpk::n2u1_t			newSize					= mainWindow.Size;
+	cnst ::gpk::n2u1_t			newSize					= mainWindow.Size;
 #if !defined(DISABLE_D3D11)
 	mainWindow.BackBuffer	= {};
 	gpk_necs(app.D3DApp.SetWindowSize(newSize));
@@ -42,12 +42,12 @@ static	::gpk::error_t	updateSizeDependentResources(::SApplication & app)								
 	gpk_necs(mainWindow.BackBuffer->resize(newSize, ::gpk::bgra{0, 0, 0, 0}, 0xFFFFFFFF));
 #endif
 	mainWindow.Resized		= false;
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	processScreenEvent		(::SApplication & app, const ::gpk::SEventView<::gpk::EVENT_SCREEN> & screenEvent) { 
+sttc	::gpk::err_t	processScreenEvent		(::SApplication & app, cnst ::gpk::SEventView<::gpk::EVENT_SCREEN> & screenEvent) { 
 	switch(screenEvent.Type) {
-	default: break;
+	dflt: break;
 	case ::gpk::EVENT_SCREEN_Create:
 #if !defined(DISABLE_D3D11)
 		gpk_necs(app.D3DApp.Initialize(app.Framework.RootWindow.PlatformDetail.WindowHandle, app.D1.MainGame.Pool.Engine.Scene->Graphics));
@@ -56,12 +56,12 @@ static	::gpk::error_t	processScreenEvent		(::SApplication & app, const ::gpk::SE
 		gpk_necs(::updateSizeDependentResources(app));
 		break;
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	processKeyboardEvent	(::SApplication & app, const ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { 
+sttc	::gpk::err_t	processKeyboardEvent	(::SApplication & app, cnst ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { 
 	switch(screenEvent.Type) {
-	default: break;
+	dflt: break;
 	case ::gpk::EVENT_KEYBOARD_Down:
 	case ::gpk::EVENT_KEYBOARD_SysDown:
 		switch(screenEvent.Data[0]) {
@@ -72,18 +72,18 @@ static	::gpk::error_t	processKeyboardEvent	(::SApplication & app, const ::gpk::S
 		}
 		break;
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEventSystem & sysEvent) { 
+sttc	::gpk::err_t	processSystemEvent	(::SApplication & app, cnst ::gpk::SEventSystem & sysEvent) { 
 	switch(sysEvent.Type) {
-	default: break;
-	case ::gpk::SYSTEM_EVENT_Screen		: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_SCREEN  >(sysEvent, [&app](const ::gpk::SScreenEventView & screenEvent) { return ::processScreenEvent  (app, screenEvent); })); break;
-	case ::gpk::SYSTEM_EVENT_Keyboard	: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_KEYBOARD>(sysEvent, [&app](const ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { return ::processKeyboardEvent(app, screenEvent); })); break;
+	dflt: break;
+	case ::gpk::SYSTEM_EVENT_Screen		: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_SCREEN  >(sysEvent, [&app](cnst ::gpk::SScreenEventView & screenEvent) { rtrn ::processScreenEvent  (app, screenEvent); })); break;
+	case ::gpk::SYSTEM_EVENT_Keyboard	: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_KEYBOARD>(sysEvent, [&app](cnst ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { rtrn ::processKeyboardEvent(app, screenEvent); })); break;
 	}
-	return 0;
+	rtrn 0;
 }
-::gpk::error_t			setup					(::SApplication& app)											{
+::gpk::err_t			setup					(::SApplication& app)											{
 #if !defined(DISABLE_D3D11)
 	CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 #endif
@@ -92,22 +92,22 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 	mainWindow.Size			= {1280, 720};
 	gpk_necs(::gpk::mainWindowCreate(mainWindow, framework.RuntimeValues.PlatformDetail, mainWindow.Input));
 
-	gpk_necs(mainWindow.EventQueue.for_each([&app](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { return ::processSystemEvent(app, *sysEvent); }));
+	gpk_necs(mainWindow.EventQueue.for_each([&app](cnst ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { rtrn ::processSystemEvent(app, *sysEvent); }));
 
 	rvis_if(::gpk::APPLICATION_STATE_EXIT, ::d1::APP_STATE_Quit == ::d1::d1Update(app.D1, 0, mainWindow.Input, mainWindow.EventQueue));
 
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			update					(::SApplication& app, ::gpk::b8_t systemRequestedExit)					{
+::gpk::err_t			update					(::SApplication& app, ::gpk::b8_t systemRequestedExit)					{
 	::gpk::SFramework			& framework				= app.Framework;
-	::gpk::error_t				frameworkResult			= ::gpk::updateFramework(framework);
+	::gpk::err_t				frameworkResult			= ::gpk::updateFramework(framework);
 	gpk_necs(frameworkResult);
 	rvis_if(::gpk::APPLICATION_STATE_EXIT, frameworkResult == ::gpk::APPLICATION_STATE_EXIT);
 
 	::gpk::SWindow				& mainWindow			= app.Framework.RootWindow;
 
-	gpk_necs(mainWindow.EventQueue.for_each([&app](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { return ::processSystemEvent(app, *sysEvent); }));
+	gpk_necs(mainWindow.EventQueue.for_each([&app](cnst ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { rtrn ::processSystemEvent(app, *sysEvent); }));
 
 	::gpk::SFrameInfo			& frameInfo				= framework.FrameInfo;
 	{
@@ -135,19 +135,19 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 	::HWND						windowHandle			= mainWindow.PlatformDetail.WindowHandle;
 	SetWindowTextA(windowHandle, buffer);
 	
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			draw					(::SApplication& app)											{	// --- This function will draw some coloured symbols in each cell of the ASCII screen.
+::gpk::err_t			draw					(::SApplication& app)											{	// --- This function will draw some coloured symbols in each cell of the ASCII screen.
 #if !defined(DISABLE_D3D11) 
 	memset(app.D3DApp.GUIStuff.RenderTarget.begin(), 0, app.D3DApp.GUIStuff.RenderTarget.byte_count());
 	
 	gpk_necs(::gpk::guiDraw(*app.D1.AppUI.Dialog.GUI, app.D3DApp.GUIStuff.RenderTarget));
 
-	const ::d1::SCamera			& cameraSelected		= app.D1.MainGame.CameraSelected();
-	const ::gpk::SEngineScene	& engineScene			= *app.D1.MainGame.Pool.Engine.Scene;
-	const ::gpk::rgbaf			clearColor				= app.D1.AppUI.ClearColor;
-	const ::gpk::n3f2_t			& lightPos				= app.D1.MainGame.LightPos;
+	cnst ::d1::SCamera			& cameraSelected		= app.D1.MainGame.CameraSelected();
+	cnst ::gpk::SEngineScene	& engineScene			= *app.D1.MainGame.Pool.Engine.Scene;
+	cnst ::gpk::rgbaf			clearColor				= app.D1.AppUI.ClearColor;
+	cnst ::gpk::n3f2_t			& lightPos				= app.D1.MainGame.LightPos;
 
 	gpk_necs(::gpk::d3dAppDraw(app.D3DApp, engineScene, clearColor, lightPos, cameraSelected.Position, cameraSelected.Target, {.01f, 100.f}));
 #else 
@@ -159,5 +159,5 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 	//::gpk::grid_mirror_y(framework.RootWindow.BackBuffer->Color.View, backBuffer->Color.View);
 	//framework.RootWindow.BackBuffer		= backBuffer;
 #endif
-	return 0;
+	rtrn 0;
 }

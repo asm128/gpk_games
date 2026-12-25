@@ -1,6 +1,6 @@
 #include "yce_ide_event_args.h"
 
-::gpk::error_t			ssg::printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, ::gpk::b8_t debugOutput) {
+::gpk::err_t			ssg::printArgsEvent		(cnst ::ssg::SArgsEvent & eventArgs, ::gpk::b8_t debugOutput) {
 	if(debugOutput)
 		info_printf(
 			"\nCoordSource  : " N3_F32
@@ -35,10 +35,10 @@
 			, eventArgs.Value.AsFloat	
 			, eventArgs.Id	
 			);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			ssg::printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, ::gpk::achar & output) {
+::gpk::err_t			ssg::printArgsEvent		(cnst ::ssg::SArgsEvent & eventArgs, ::gpk::achar & output) {
 	sc_t						temp	[1024]				= {};
 	sprintf_s(temp, 
 		"\nCoordSource  : " N3_F32
@@ -57,5 +57,5 @@
 		, eventArgs.Id	
 		);
 	gpk_necs(output.append_string(temp));
-	return 0;
+	rtrn 0;
 }

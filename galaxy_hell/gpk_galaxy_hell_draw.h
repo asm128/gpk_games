@@ -4,19 +4,19 @@
 #ifndef GPK_GALAXY_HELL_DRAW_H_293874239874
 #define GPK_GALAXY_HELL_DRAW_H_293874239874
 
-namespace ghg
+nmsp ghg
 {
 
-	typedef ::gpk::rtbgra8d32			TRenderTarget;
+	tydf ::gpk::rtbgra8d32			TRenderTarget;
 
-	static constexpr ::gpk::bgra		DEBRIS_COLORS[]			=
+	stxp ::gpk::bgra		DEBRIS_COLORS[]			=
 		{ {0x80, 0xAF, 0xFF, }
 		, {0x40, 0x80, 0xFF, }
 		, {0x20, 0x80, 0xFF, }
 		, {0x00, 0x00, 0xFF, }
 		};
 
-	struct SGalaxyHellDrawCache {
+	stct SGalaxyHellDrawCache {
 		// Used when rastering triangles
 		::gpk::apod<::gpk::n2s1_t>			PixelCoords				;
 		::gpk::apod<::gpk::trif32>			PixelVertexWeights		;
@@ -31,7 +31,7 @@ namespace ghg
 		::gpk::n2u1_t						RenderTargetMetrics		= {1280, 720};
 		::gpk::pobj<::ghg::TRenderTarget>	RenderTarget			= {};
 
-		::gpk::error_t						Clear					() {
+		::gpk::err_t						Clear					() {
 			::gpk::clear
 				( PixelCoords
 				, PixelVertexWeights		
@@ -40,7 +40,7 @@ namespace ghg
 				, LightPointsModel		
 				, LightColorsModel				
 				);
-			return 0;
+			rtrn 0;
 		}
 	};
 } // namespace 

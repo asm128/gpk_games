@@ -13,12 +13,12 @@
 #ifndef SSIEGE_H_23701
 #define SSIEGE_H_23701
 
-namespace ssg
+nmsp ssg
 {
 
 	enum SAVE_MODE { SAVE_MODE_AUTO, SAVE_MODE_QUICK, SAVE_MODE_STAGE, SAVE_MODE_USER };
 
-	struct SFileStrings {
+	stct SFileStrings {
 		::gpk::vcsc_t				SavegameFolder				= GPK_CXS(".");
 		::gpk::vcsc_t				ExtensionImages				= GPK_CXS(".png");
 		::gpk::vcsc_t				ExtensionProfile			= GPK_CXS(".ssg");
@@ -29,17 +29,17 @@ namespace ssg
 		::gpk::vcsc_t				ExtensionSaveStage			= GPK_CXS(".stage.ssgz");
 		::gpk::vcsc_t				ExtensionSaveQuick			= GPK_CXS(".quick.ssgz");
 
-		::gpk::error_t			GetSaveGameExtension		(SAVE_MODE saveMode, ::gpk::vcsc_t & extension)	const	{
+		::gpk::err_t			GetSaveGameExtension		(SAVE_MODE saveMode, ::gpk::vcsc_t & extension)	cnst	{
 			switch(saveMode) {
 			case SAVE_MODE_USER		: extension = ExtensionSaveUser	; break;
 			case SAVE_MODE_STAGE	: extension = ExtensionSaveStage; break;
 			case SAVE_MODE_QUICK	: extension = ExtensionSaveQuick; break;
 			case SAVE_MODE_AUTO		: extension = ExtensionSaveAuto	; break;
 			}
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t			GetPlayerFilePath			(const ::gpk::u3_t time, const ::gpk::vcsc_t & playerName, ::gpk::asc_t & playerFilePath)	const	{
+		::gpk::err_t			GetPlayerFilePath			(cnst ::gpk::u3_t time, cnst ::gpk::vcsc_t & playerName, ::gpk::asc_t & playerFilePath)	cnst	{
 			::gpk::au0_t					b64PlayerName				= {};
 			gpk_necs(::gpk::base64Encode(playerName, b64PlayerName));
 			gpk_necs(playerFilePath.append(SavegameFolder));
@@ -48,11 +48,11 @@ namespace ssg
 
 			sc_t						postfix[64]					= {};
 			sprintf_s(postfix, "%llu%s", time, ExtensionProfile.begin());
-			return playerFilePath.append_string(postfix);
+			rtrn playerFilePath.append_string(postfix);
 		}
 	};
 
-	struct SSiegeUI {
+	stct SSiegeUI {
 		::gpk::cid_t			Root				= ::gpk::CID_INVALID;
 		::gpk::SInputBox		UserInput			= {};
 		::gpk::acid				RootPerState		= {};
@@ -60,7 +60,7 @@ namespace ssg
 		::gpk::apachar			InputQueue			= {};
 	};
 
-	::gpk::error_t			setupSSiegeUI			(::gpk::SGUI & gui, ::ssg::SSiegeUI & ssiegeUI);
+	::gpk::err_t			setupSSiegeUI			(::gpk::SGUI & gui, ::ssg::SSiegeUI & ssiegeUI);
 
 
 	GDEFINE_ENUM_TYPE(APP_STATE, ::gpk::u0_t);
@@ -79,17 +79,17 @@ namespace ssg
 	GDEFINE_ENUM_VALUE(APP_STATE, Settings	, 12);
 	GDEFINE_ENUM_VALUE(APP_STATE, Quit		, 13);
 
-	struct SPlayer {
+	stct SPlayer {
 		ssiegeid_t					Id					= SSIEGEID_INVALID;
 		::gpk::vcsc_t				User				= {};
 		::gpk::vcsc_t				Name				= {};
 	};
 
-	struct SPlayerState {
+	stct SPlayerState {
 		::gpk::u2_t				Stage				= 0;
 	};
 
-	struct SSiegeApp {
+	stct SSiegeApp {
 		APP_STATE				ActiveState			= {};
 
 		::ssg::SSiegeGame		Game;
@@ -106,34 +106,34 @@ namespace ssg
 		::gpk::prtbgra8d32		RenderTargetWorld;
 		::gpk::prtbgra8d32		RenderTargetUI;
 
-		::gpk::error_t			StateSwitch			(APP_STATE newState);
+		::gpk::err_t			StateSwitch			(APP_STATE newState);
 
-		::gpk::error_t			Save				()	const	{
+		::gpk::err_t			Save				()	cnst	{
 			rni_if(Game.Controlled >= Game.Engine.Entities.size(), "No active player character! %i >= %i", Game.Controlled, Game.Engine.Entities.size());
 				
 			::gpk::asc_t				playerPath;
 			gpk_necs(FileStrings.GetPlayerFilePath(::gpk::timeCurrent(), Game.Players[0].Name, playerPath));
-			return Save(playerPath);
+			rtrn Save(playerPath);
 		}
 
-		::gpk::error_t			Save				(::gpk::vcsc_t fileName)	const	{
+		::gpk::err_t			Save				(::gpk::vcsc_t fileName)	cnst	{
 			::gpk::au0_t					serialized;
 			gpk_necs(Game.World.Save(serialized));
-			return ::gpk::deflateFromMemory(fileName, serialized);
+			rtrn ::gpk::deflateFromMemory(fileName, serialized);
 		}
 
-		::gpk::error_t			Load				(::gpk::vcsc_t filename)			{
+		::gpk::err_t			Load				(::gpk::vcsc_t filename)			{
 			::gpk::au0_t					serialized;
 			gpk_necs(::gpk::inflateToMemory(filename, serialized));
 			::gpk::vcu0_t					viewSerialized		= serialized;
-			return Game.World.Load(viewSerialized);
+			rtrn Game.World.Load(viewSerialized);
 		}
 	};
 
-	::gpk::error_t			ssiegeUpdate		(::ssg::SSiegeApp & ssiege, ::gpk::f3_t lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEvents
+	::gpk::err_t			ssiegeUpdate		(::ssg::SSiegeApp & ssiege, ::gpk::f3_t lastTimeSeconds, cnst ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEvents
 		, ::gpk::FBool<::gpk::pobj<::ssg::EventSSiege> &, ::gpk::apobj<::ssg::EventSSiege> &> funcHandleEvent
 		);
-	::gpk::error_t			ssiegeDraw			(::ssg::SSiegeApp & ssiege, ::gpk::rtbgra8d32 & backBuffer, ::gpk::b8_t onlyGUI);
+	::gpk::err_t			ssiegeDraw			(::ssg::SSiegeApp & ssiege, ::gpk::rtbgra8d32 & backBuffer, ::gpk::b8_t onlyGUI);
 } // namespace ssg
 
 #endif // SSIEGE_H_23701

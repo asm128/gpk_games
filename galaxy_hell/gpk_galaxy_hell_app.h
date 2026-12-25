@@ -7,7 +7,7 @@
 #include "gpk_gui_inputbox.h"
 #include "gpk_chrono.h"
 
-namespace ghg
+nmsp ghg
 {
 	GDEFINE_ENUM_TYPE (UI_HOME, ::gpk::u0_t);
 	GDEFINE_ENUM_VALUE(UI_HOME, Continue		, 0);
@@ -86,30 +86,30 @@ namespace ghg
 	GDEFINE_ENUM_TYPE(UI_STORE, ::gpk::u0_t);
 	GDEFINE_ENUM_TYPE(UI_SCORE, ::gpk::u0_t);
 
-	struct SUIRadialGauge {
+	stct SUIRadialGauge {
 		::gpk::apod<::gpk::n3f2_t>		Vertices				= {};
 		::gpk::apod<::gpk::trii16>		Indices					= {};
 		::gpk::s1_t							CurrentValue			= 0;
 		::gpk::s1_t							MaxValue				= 64;
 		::gpk::img<::gpk::bgra>			Image					= {};
 
-		stacxpr	::gpk::rgbaf			COLOR_MIN_DEFAULT		= ::gpk::GREEN;
-		stacxpr	::gpk::rgbaf			COLOR_MID_DEFAULT		= ::gpk::ORANGE;
-		stacxpr	::gpk::rgbaf			COLOR_MAX_DEFAULT		= ::gpk::RED;
-		stacxpr	::gpk::rgbaf			COLOR_BKG_DEFAULT		= ::gpk::BROWN * .5 + ::gpk::DARKBLUE * .5;
+		stxp	::gpk::rgbaf			COLOR_MIN_DEFAULT		= ::gpk::GREEN;
+		stxp	::gpk::rgbaf			COLOR_MID_DEFAULT		= ::gpk::ORANGE;
+		stxp	::gpk::rgbaf			COLOR_MAX_DEFAULT		= ::gpk::RED;
+		stxp	::gpk::rgbaf			COLOR_BKG_DEFAULT		= ::gpk::BROWN * .5 + ::gpk::DARKBLUE * .5;
 		
-		inline	::gpk::s1_t					SetValue				(::gpk::f2_t weight)							noexcept	{ return CurrentValue = ::gpk::s1_t(weight * MaxValue); }
-				::gpk::s1_t					SetValue				(::gpk::f2_t currentValue, ::gpk::u2_t maxValue)	noexcept	{ return SetValue(currentValue / maxValue); }
+		inln	::gpk::s1_t					SetValue				(::gpk::f2_t weight)							nxpt	{ rtrn CurrentValue = ::gpk::s1_t(weight * MaxValue); }
+				::gpk::s1_t					SetValue				(::gpk::f2_t currentValue, ::gpk::u2_t maxValue)	nxpt	{ rtrn SetValue(currentValue / maxValue); }
 	};
 
-			::gpk::error_t			gaugeBuildRadial		(::ghg::SUIRadialGauge & gauge, const ::gpk::circlef32 & gaugeMetrics, ::gpk::s1_t resolution, ::gpk::s1_t width);
-			::gpk::error_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::g8bgra target, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, ::gpk::b8_t radialColor = false);
-	inline	::gpk::error_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, ::gpk::b8_t radialColor = false) {
+			::gpk::err_t			gaugeBuildRadial		(::ghg::SUIRadialGauge & gauge, cnst ::gpk::circlef32 & gaugeMetrics, ::gpk::s1_t resolution, ::gpk::s1_t width);
+			::gpk::err_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::g8bgra target, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, ::gpk::b8_t radialColor = false);
+	inln	::gpk::err_t			gaugeImageUpdate		(::ghg::SUIRadialGauge & gauge, ::gpk::rgbaf colorMin = ::ghg::SUIRadialGauge::COLOR_MIN_DEFAULT, ::gpk::rgbaf colorMid = ::ghg::SUIRadialGauge::COLOR_MID_DEFAULT, ::gpk::rgbaf colorMax = ::ghg::SUIRadialGauge::COLOR_MAX_DEFAULT, ::gpk::bgra colorEmpty = ::ghg::SUIRadialGauge::COLOR_BKG_DEFAULT, ::gpk::b8_t radialColor = false) {
 		//gauge.Image.Texels.fill({0, 0, 0, 0});
-		return ::ghg::gaugeImageUpdate(gauge, gauge.Image, colorMin, colorMid, colorMax, colorEmpty, radialColor);
+		rtrn ::ghg::gaugeImageUpdate(gauge, gauge.Image, colorMin, colorMid, colorMax, colorEmpty, radialColor);
 	}
 
-	struct SUIPlayShipPartViewport {
+	stct SUIPlayShipPartViewport {
 		::gpk::cid_t					Viewport		;
 		::gpk::SCameraPoints			Camera			;
 		SUIRadialGauge					GaugeLife		;
@@ -129,7 +129,7 @@ namespace ghg
 	GDEFINE_ENUM_VALUE(SHIP_CONTROLLER, Right	, 0x04);
 	GDEFINE_ENUM_VALUE(SHIP_CONTROLLER, Turbo	, 0x05);
 
-	struct SUIPlayer {
+	stct SUIPlayer {
 		::gpk::apobj<::ghg::SUIPlayShipPartViewport>	
 								ModuleViewports			= {};
 		::gpk::SDialog			DialogPlay				= {};
@@ -152,7 +152,7 @@ namespace ghg
 		::gpk::astc<128>		TextKilledOrbiters		= {};
 	};
 
-	struct SUIPlay {
+	stct SUIPlay {
 		::gpk::aobj<::ghg::SUIPlayer>	PlayerUI				= {};
 		::ghg::SGalaxyHellDrawCache		DrawCache				= {};
 
@@ -163,26 +163,26 @@ namespace ghg
 	};
 
 
-	struct SPlayerShip { 
+	stct SPlayerShip { 
 		::gpk::SSpaceshipCore			Core;
 		::gpk::SSpaceshipScore			Score;
 		::gpk::au2_t						Parts;
 		::gpk::au2_t						Weapons;
 
-		::gpk::error_t					Save					(::gpk::au0_t & output) const {
+		::gpk::err_t					Save					(::gpk::au0_t & output) cnst {
 			gpk_necs(::gpk::savePOD (output, Core	));
 			gpk_necs(::gpk::savePOD (output, Score	));
 			gpk_necs(::gpk::saveView(output, Parts	));
 			gpk_necs(::gpk::saveView(output, Weapons));
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t					Load					(::gpk::vcu0_t & input) {
+		::gpk::err_t					Load					(::gpk::vcu0_t & input) {
 			gpk_necs(::gpk::loadPOD	(input, Core	));
 			gpk_necs(::gpk::loadPOD	(input, Score	));
 			gpk_necs(::gpk::loadView(input, Parts	));
 			gpk_necs(::gpk::loadView(input, Weapons	));
-			return 0;
+			rtrn 0;
 		}
 	};
 
@@ -193,13 +193,13 @@ namespace ghg
 	GDEFINE_ENUM_VALUE(PLAYER_TYPE, AI		, 1);
 	GDEFINE_ENUM_VALUE(PLAYER_TYPE, Network	, 2);
 
-	struct SPlayerScore { 
+	stct SPlayerScore { 
 		::gpk::u3_t			TimePlayed;
 		::gpk::u3_t			TimeDead;
 		::gpk::u3_t			KeyPresses;
 	};
 
-	struct SPlayerState {
+	stct SPlayerState {
 		PLAYER_TYPE			Type;
 		::gpk::bgra			Color;
 		::gpk::s2_t				ShipSelected;
@@ -207,14 +207,14 @@ namespace ghg
 	};
 #pragma pack(pop)
 
-	struct SPlayer {
+	stct SPlayer {
 		::gpk::vcsc_t						Name			= {};
 		::ghg::SPlayerState				State			= {};
 		::gpk::apod<::gpk::SWeapon>		Weapons			= {};
 		::gpk::apod<::gpk::SSpaceshipOrbiter>	Orbiters		= {};
 		::gpk::aobj<::ghg::SPlayerShip>	Ships			= {};
 
-		::gpk::error_t					Save			(const ::gpk::vcsc_t & filename) const {
+		::gpk::err_t					Save			(cnst ::gpk::vcsc_t & filename) cnst {
 			::gpk::au0_t							serialized;
 			gpk_necs(Save(serialized));
 			::gpk::au0_t							deflated;
@@ -222,10 +222,10 @@ namespace ghg
 			info_printf("Player size in bytes: %u.", serialized.size());
 			info_printf("Player file size: %u.", deflated.size());
 			gpk_necall(::gpk::fileFromMemory({filename}, deflated), "fileName: %s", ::gpk::toString(filename).begin());
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t					Load			(const ::gpk::vcsc_t & filename) {
+		::gpk::err_t					Load			(cnst ::gpk::vcsc_t & filename) {
 			::gpk::au0_t							serialized;
 			gpk_necall(::gpk::fileToMemory({filename}, serialized), "fileName: %s", ::gpk::toString(filename).begin());
 			::gpk::au0_t							inflated;
@@ -233,22 +233,22 @@ namespace ghg
 			info_printf("Player file size: %u.", inflated.size());
 			info_printf("Player size in bytes: %u.", serialized.size());
 			::gpk::vcu0_t							input		= inflated;
-			return Load(input);
+			rtrn Load(input);
 		}
 
-		::gpk::error_t					Save			(::gpk::au0_t & output) const {
+		::gpk::err_t					Save			(::gpk::au0_t & output) cnst {
 			gpk_necs(::gpk::saveView(output, Name));
 			gpk_necs(::gpk::savePOD(output, State));
 			gpk_necs(::gpk::saveView(output, Weapons));
 			gpk_necs(::gpk::saveView(output, Orbiters));
-			gpk_necs(output.append(::gpk::vcu0_t{(const ::gpk::u0_t*)&Ships.size(), 4}));
+			gpk_necs(output.append(::gpk::vcu0_t{(cnst ::gpk::u0_t*)&Ships.size(), 4}));
 			for(::gpk::u2_t iShip = 0; iShip < Ships.size(); ++iShip) {
 				gpk_necall(Ships[iShip].Save(output), "iShip: %u", iShip);
 			}
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t					Load			(::gpk::vcu0_t & input) {
+		::gpk::err_t					Load			(::gpk::vcu0_t & input) {
 			gpk_necs(::gpk::loadLabel	(input, Name	));
 			gpk_necs(::gpk::loadPOD		(input, State	));
 			gpk_necs(::gpk::loadView	(input, Weapons	));
@@ -258,15 +258,15 @@ namespace ghg
 			for(::gpk::u2_t iShip = 0; iShip < Ships.size(); ++iShip) {
 				gpk_necall(Ships[iShip].Load(input), "iShip: %u", iShip);
 			}
-			return 0;
+			rtrn 0;
 		}
 	};
 
-	struct SPlayerManager {
+	stct SPlayerManager {
 
 	};
 
-	struct SUserCredentials {
+	stct SUserCredentials {
 		::gpk::vcsc_t		Username;
 		::gpk::vcsc_t		Password;
 	};
@@ -291,7 +291,7 @@ namespace ghg
 	GDEFINE_ENUM_VALUE(APP_STATE, Quit		, 14);
 	GDEFINE_ENUM_VALUE(APP_STATE, COUNT		, 15);
 
-	struct SGalaxyHellApp {
+	stct SGalaxyHellApp {
 		::gpk::apobj<TRenderTarget>			RenderTargetPool			= {};
 		::gpk::apobj<TRenderTarget>			RenderTargetQueue			= {};
 		::std::mutex						RenderTargetLockPool		= {};
@@ -334,17 +334,17 @@ namespace ghg
 
 		::ghg::APP_STATE				ActiveState					= APP_STATE_Init;
 
-		::gpk::error_t					AddNewPlayer				(::gpk::vcsc_t playerName)			{
+		::gpk::err_t					AddNewPlayer				(::gpk::vcsc_t playerName)			{
 			::gpk::trim(playerName);
-			return Players.push_back({::gpk::label(::gpk::vcs{playerName})});
+			rtrn Players.push_back({::gpk::label(::gpk::vcs{playerName})});
 		}
 
-		::gpk::error_t					Save						(SAVE_MODE autosaveMode)				{
+		::gpk::err_t					Save						(SAVE_MODE autosaveMode)				{
 			sc_t								fileName[4096]				= {};
 			::gpk::au0_t							b64PlayerName				= {};
 			for(::gpk::u2_t iPlayer = 0; iPlayer < Players.size(); ++iPlayer) {
 				b64PlayerName.clear();
-				const ::ghg::SPlayer				& player					= Players[iPlayer];
+				cnst ::ghg::SPlayer				& player					= Players[iPlayer];
 				::gpk::base64Encode(player.Name, b64PlayerName);
 				sprintf_s(fileName, "%s/%s.%llu%s", SavegameFolder.begin(), b64PlayerName.begin(), 0ULL, ExtensionProfile.begin());
 				gpk_necall(player.Save(fileName), "iPlayer: %i", iPlayer);
@@ -357,24 +357,24 @@ namespace ghg
 			case SAVE_MODE_AUTO		: extension = ExtensionSaveAuto		; break;
 			}
 
-			const ::gpk::u3_t						timeCurrent					= (SAVE_MODE_USER != autosaveMode) ? 0 : ::gpk::timeCurrent();
-			const ::gpk::u3_t						timeStart					= (SAVE_MODE_AUTO == autosaveMode) ? 0 : Game.PlayState.GlobalState.UserTime.Started;
+			cnst ::gpk::u3_t						timeCurrent					= (SAVE_MODE_USER != autosaveMode) ? 0 : ::gpk::timeCurrent();
+			cnst ::gpk::u3_t						timeStart					= (SAVE_MODE_AUTO == autosaveMode) ? 0 : Game.PlayState.GlobalState.UserTime.Started;
 			sprintf_s(fileName, "%s/%llu.%llu%s", SavegameFolder.begin(), timeStart, timeCurrent, extension.begin());
 
-			const ::gpk::s2_t						totalHealth					= Game.ShipState.SpaceshipManager.GetTeamHealth(0);
+			cnst ::gpk::s2_t						totalHealth					= Game.ShipState.SpaceshipManager.GetTeamHealth(0);
 			if(totalHealth > 0) // Save only if a player is alive
-				return ::ghg::solarSystemSave(Game, fileName);
-			return 0;
+				rtrn ::ghg::solarSystemSave(Game, fileName);
+			rtrn 0;
 		}
 	};
 
-	::gpk::error_t	guiSetup			(::ghg::SGalaxyHellApp & gameui, const ::gpk::pobj<::gpk::SInput> & inputState);
-	::gpk::error_t	guiUpdate			(::ghg::SGalaxyHellApp & gameui, ::gpk::vpobj<::gpk::SEventSystem> sysEvents);
+	::gpk::err_t	guiSetup			(::ghg::SGalaxyHellApp & gameui, cnst ::gpk::pobj<::gpk::SInput> & inputState);
+	::gpk::err_t	guiUpdate			(::ghg::SGalaxyHellApp & gameui, ::gpk::vpobj<::gpk::SEventSystem> sysEvents);
 	
-	::gpk::error_t	galaxyHellUpdate	(::ghg::SGalaxyHellApp & app, ::gpk::f3_t lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew);
-	::gpk::error_t	galaxyHellDraw		(::ghg::SGalaxyHellApp & app, ::gpk::n2u1_t renderTargetSize);
+	::gpk::err_t	galaxyHellUpdate	(::ghg::SGalaxyHellApp & app, ::gpk::f3_t lastTimeSeconds, cnst ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew);
+	::gpk::err_t	galaxyHellDraw		(::ghg::SGalaxyHellApp & app, ::gpk::n2u1_t renderTargetSize);
 
-	::gpk::error_t	listFilesSavegame	(::ghg::SGalaxyHellApp & app, const ::gpk::vcsc_t & saveGameFolder, ::gpk::aobj<::gpk::vcsc_t> & savegameFilenames);
-	::gpk::error_t	listFilesProfile	(::ghg::SGalaxyHellApp & app, const ::gpk::vcsc_t & saveGameFolder, ::gpk::aobj<::gpk::vcsc_t> & savegameFilenames);
+	::gpk::err_t	listFilesSavegame	(::ghg::SGalaxyHellApp & app, cnst ::gpk::vcsc_t & saveGameFolder, ::gpk::aobj<::gpk::vcsc_t> & savegameFilenames);
+	::gpk::err_t	listFilesProfile	(::ghg::SGalaxyHellApp & app, cnst ::gpk::vcsc_t & saveGameFolder, ::gpk::aobj<::gpk::vcsc_t> & savegameFilenames);
 
 }

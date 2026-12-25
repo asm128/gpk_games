@@ -34,9 +34,9 @@
 
 GPK_DEFINE_APPLICATION_ENTRY_POINT(::SApplication, "Galaxy Hell v0.4");
 
-static	::gpk::error_t	processScreenEvent		(::SApplication & /*app*/, const ::gpk::SEventView<::gpk::EVENT_SCREEN> & screenEvent) { 
+sttc	::gpk::err_t	processScreenEvent		(::SApplication & /*app*/, cnst ::gpk::SEventView<::gpk::EVENT_SCREEN> & screenEvent) { 
 	switch(screenEvent.Type) {
-	default: break;
+	dflt: break;
 	case ::gpk::EVENT_SCREEN_Create:
 //#if !defined(DISABLE_D3D11)
 //		gpk_necs(app.D3DApp.Initialize(app.Framework.RootWindow.PlatformDetail.WindowHandle, app.Engine.Scene->Graphics));
@@ -45,12 +45,12 @@ static	::gpk::error_t	processScreenEvent		(::SApplication & /*app*/, const ::gpk
 		//gpk_necs(::updateSizeDependentResources(app));
 		break;
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	processKeyboardEvent	(::SApplication & app, const ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { 
+sttc	::gpk::err_t	processKeyboardEvent	(::SApplication & app, cnst ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { 
 	switch(screenEvent.Type) {
-	default: break;
+	dflt: break;
 	case ::gpk::EVENT_KEYBOARD_Down:
 	case ::gpk::EVENT_KEYBOARD_SysDown:
 		switch(screenEvent.Data[0]) {
@@ -61,19 +61,19 @@ static	::gpk::error_t	processKeyboardEvent	(::SApplication & app, const ::gpk::S
 		}
 		break;
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEventSystem & sysEvent) { 
+sttc	::gpk::err_t	processSystemEvent	(::SApplication & app, cnst ::gpk::SEventSystem & sysEvent) { 
 	switch(sysEvent.Type) {
-	default: break;
-	case ::gpk::SYSTEM_EVENT_Screen		: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_SCREEN  >(sysEvent, [&app](const ::gpk::SScreenEventView & screenEvent) { return ::processScreenEvent  (app, screenEvent); })); break;
-	case ::gpk::SYSTEM_EVENT_Keyboard	: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_KEYBOARD>(sysEvent, [&app](const ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { return ::processKeyboardEvent(app, screenEvent); })); break;
+	dflt: break;
+	case ::gpk::SYSTEM_EVENT_Screen		: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_SCREEN  >(sysEvent, [&app](cnst ::gpk::SScreenEventView & screenEvent) { rtrn ::processScreenEvent  (app, screenEvent); })); break;
+	case ::gpk::SYSTEM_EVENT_Keyboard	: gpk_necs(::gpk::eventExtractAndHandle<::gpk::EVENT_KEYBOARD>(sysEvent, [&app](cnst ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { rtrn ::processKeyboardEvent(app, screenEvent); })); break;
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			cleanup				(::SApplication & app)						{ 
+::gpk::err_t			cleanup				(::SApplication & app)						{ 
 	::gpk::SFramework			& framework			= app.Framework;
 	::gpk::SWindow				& mainWindow		= framework.RootWindow;
 	::ghg::galaxyHellUpdate(app.GalaxyHellApp, framework.FrameInfo.Seconds.LastFrame, framework.RootWindow.Input, mainWindow.EventQueue);
@@ -91,14 +91,14 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 #endif
 	//::gpk::clientDisconnect(app.Client);
 	//::gpk::tcpipShutdown();
-	return ::gpk::mainWindowDestroy(app.Framework.RootWindow); 
+	rtrn ::gpk::mainWindowDestroy(app.Framework.RootWindow); 
 }
 
 #ifdef USE_STEAM_CLIENT
 //-----------------------------------------------------------------------------
 // Purpose: callback hook for debug text emitted from the Steam API
 //-----------------------------------------------------------------------------
-extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t *pchDebugText ) {
+extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, cnst sc_t *pchDebugText ) {
 	// if you're running in the debugger, only warnings (nSeverity >= 1) will be sent
 	// if you add -debug_steamapi to the command-line, a lot of extra informational messages will also be sent
 	error_printf("%s", pchDebugText );
@@ -109,26 +109,26 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t
 }
 
 // Extracts some feature from the command line
-::gpk::b8_t ParseCommandLine( const sc_t *pchCmdLine, const sc_t **ppchServerAddress, const sc_t **ppchLobbyID ) {
+::gpk::b8_t ParseCommandLine( cnst sc_t *pchCmdLine, cnst sc_t **ppchServerAddress, cnst sc_t **ppchLobbyID ) {
 	// Look for the +connect ipaddress:port parameter in the command line, Steam will pass this when a user has used the Steam Server browser to find a server for our game and is trying to join it. 
-	const sc_t *pchConnectParam = "+connect ";
-	const sc_t *pchConnect = strstr( pchCmdLine, pchConnectParam );
+	cnst sc_t *pchConnectParam = "+connect ";
+	cnst sc_t *pchConnect = strstr( pchCmdLine, pchConnectParam );
 	*ppchServerAddress = NULL;
 	if ( pchConnect && strlen( pchCmdLine ) > (pchConnect - pchCmdLine) + strlen( pchConnectParam ) )
 		*ppchServerAddress = pchCmdLine + ( pchConnect - pchCmdLine ) + strlen( pchConnectParam );	// Address should be right after the +connect
 
 	// look for +connect_lobby lobbyid paramter on the command line. Steam will pass this in if a user taken up an invite to a lobby
-	const sc_t *pchConnectLobbyParam = "+connect_lobby ";
-	const sc_t *pchConnectLobby = strstr( pchCmdLine, pchConnectLobbyParam );
+	cnst sc_t *pchConnectLobbyParam = "+connect_lobby ";
+	cnst sc_t *pchConnectLobby = strstr( pchCmdLine, pchConnectLobbyParam );
 	*ppchLobbyID = NULL;
 	if ( pchConnectLobby && strlen( pchCmdLine ) > (pchConnectLobby - pchCmdLine) + strlen( pchConnectLobbyParam ) )
 		*ppchLobbyID = pchCmdLine + ( pchConnectLobby - pchCmdLine ) + strlen( pchConnectLobbyParam );	// lobby ID should be right after the +connect_lobby
 
-	return *ppchServerAddress || *ppchLobbyID;
+	rtrn *ppchServerAddress || *ppchLobbyID;
 }
 #endif
 
-::gpk::error_t			setup				(::SApplication & app)						{
+::gpk::err_t			setup				(::SApplication & app)						{
 #ifdef USE_STEAM_CLIENT
 	// if Steam is not running or the game wasn't started through Steam, SteamAPI_RestartAppIfNecessary starts the local Steam client and also launches this game again.
 	// Once you get a public Steam AppID assigned for this game, you need to replace k_uAppIdInvalid with it and removed steam_appid.txt from the game depot.
@@ -142,7 +142,7 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t
 	SteamClient()->SetWarningMessageHook( &SteamAPIDebugTextHook );	// set our debug handler
 	ree_if(!SteamUser()->BLoggedOn(), "%s", "Steam user is not logged in\n");	// Ensure that the user has logged into Steam. This will always return true if the game is launched from Steam, but if Steam is at the login prompt when you run your game from the debugger, it will return false.
 
-	const sc_t *pchServerAddress = 0, *pchLobbyID = 0;
+	cnst sc_t *pchServerAddress = 0, *pchLobbyID = 0;
 	if ( !ParseCommandLine( app.Framework.RuntimeValues.PlatformDetail.EntryPointArgsWin.lpCmdLine, &pchServerAddress, &pchLobbyID ) ) {
 		// no connect string on process command line. If app was launched via a Steam URL, the extra command line parameters in that URL get be retrieved with GetLaunchCommandLine. 
 		// This way an attacker can't put malicious parameters in the process command line which might allow much more functionality then indented.
@@ -178,7 +178,7 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t
 	mainWindow.Size			= {1280, 720};
 
 	es_if(::gpk::failed(::gpk::mainWindowCreate(mainWindow, framework.RuntimeValues.PlatformDetail, mainWindow.Input)));
-	gpk_necs(mainWindow.EventQueue.for_each([&app](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { return ::processSystemEvent(app, *sysEvent); }));
+	gpk_necs(mainWindow.EventQueue.for_each([&app](cnst ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { rtrn ::processSystemEvent(app, *sysEvent); }));
 
 	srand((::gpk::u2_t)time(0));
 
@@ -216,17 +216,17 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t
 	// call OpenGL APIs as desired ... 
  
 
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			update				(SApplication & app, ::gpk::b8_t exitSignal)	{
+::gpk::err_t			update				(SApplication & app, ::gpk::b8_t exitSignal)	{
 	rvis_if(::gpk::APPLICATION_STATE_EXIT, exitSignal);
 
 	::gpk::SFramework			& framework			= app.Framework;
 	::gpk::SWindow				& mainWindow		= framework.RootWindow;
 	//::gpk::STimer				timer;
 
-	gpk_necs(mainWindow.EventQueue.for_each([&app](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { return ::processSystemEvent(app, *sysEvent); }));
+	gpk_necs(mainWindow.EventQueue.for_each([&app](cnst ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { rtrn ::processSystemEvent(app, *sysEvent); }));
 
 	rvis_if(::gpk::APPLICATION_STATE_EXIT, 1 == ::ghg::galaxyHellUpdate(app.GalaxyHellApp, framework.FrameInfo.Seconds.LastFrame, mainWindow.Input, mainWindow.EventQueue));
 
@@ -292,10 +292,10 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t
 	//}
 	
 	//const GLubyte *	glGetString(GL_EXTENSIONS);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			draw					(SApplication & app) {
+::gpk::err_t			draw					(SApplication & app) {
     /* rotate a triangle around */
     //glClear(GL_COLOR_BUFFER_BIT);
     //glBegin(GL_TRIANGLES);
@@ -307,7 +307,7 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t
     //glVertex2i(1, -1);
     //glEnd();
     //glFlush();
-	return ::ghg::galaxyHellDraw(app.GalaxyHellApp, app.Framework.RootWindow.Size.u1_t());
+	rtrn ::ghg::galaxyHellDraw(app.GalaxyHellApp, app.Framework.RootWindow.Size.u1_t());
 }
 
 

@@ -6,7 +6,7 @@
 #ifndef GPK_POOL_GAME_EVENT_H_098273498237423
 #define GPK_POOL_GAME_EVENT_H_098273498237423
 
-namespace d1p
+nmsp d1p
 {
 #pragma pack(push, 1)
 	GDEFINE_ENUM_TYPE(BALL_EVENT, ::gpk::u0_t);
@@ -18,16 +18,16 @@ namespace d1p
 	GDEFINE_ENUM_VALUE(BALL_EVENT, Jump				, 5);
 	GDEFINE_ENUM_VALUE(BALL_EVENT, FirstContact		, 6);
 
-	typedef ::gpk::SEvent<BALL_EVENT>		SEventBall;
+	tydf ::gpk::SEvent<BALL_EVENT>		SEventBall;
 
-	struct SArgsBall {
-		struct SContactBall		{ ::gpk::u0_t BallA = 0; ::gpk::u0_t BallB		= 0; };
-		struct SContactPocket	{ ::gpk::u0_t Ball  = 0; ::gpk::u0_t Pocket		= 0; };
-		struct SContactCushion	{ ::gpk::u0_t Ball  = 0; ::gpk::u0_t Cushion	= 0; };
-		struct SPocketed		{ ::gpk::u0_t Ball  = 0; ::gpk::u0_t Pocket		= 0; };
-		struct SJump			{ ::gpk::u0_t Ball  = 0; };
-		struct SFall			{ ::gpk::u0_t Ball  = 0; };
-		struct SFirstContact	{ ::gpk::u0_t Ball  = 0; };
+	stct SArgsBall {
+		stct SContactBall		{ ::gpk::u0_t BallA = 0; ::gpk::u0_t BallB		= 0; };
+		stct SContactPocket	{ ::gpk::u0_t Ball  = 0; ::gpk::u0_t Pocket		= 0; };
+		stct SContactCushion	{ ::gpk::u0_t Ball  = 0; ::gpk::u0_t Cushion	= 0; };
+		stct SPocketed		{ ::gpk::u0_t Ball  = 0; ::gpk::u0_t Pocket		= 0; };
+		stct SJump			{ ::gpk::u0_t Ball  = 0; };
+		stct SFall			{ ::gpk::u0_t Ball  = 0; };
+		stct SFirstContact	{ ::gpk::u0_t Ball  = 0; };
 
 		::gpk::f3_t			Seconds				= 0;
 		::gpk::u1_t		Turn				;
@@ -48,13 +48,13 @@ namespace d1p
 	GDEFINE_ENUM_VALUE(PLAYER_INPUT, Turn		, 2);	
 	GDEFINE_ENUM_VALUE(PLAYER_INPUT, Force		, 3);	
 	GDEFINE_ENUM_VALUE(PLAYER_INPUT, Ball		, 4);	
-	typedef	::gpk::SEvent<PLAYER_INPUT>		SEventPlayer;
+	tydf	::gpk::SEvent<PLAYER_INPUT>		SEventPlayer;
 
-	struct SArgsPlayerInput	{ ::gpk::f2_t Value = 0; ::gpk::AXIS Direction = ::gpk::AXIS_ORIGIN; }; // I put the members in this order because of floating point variable alignment
+	stct SArgsPlayerInput	{ ::gpk::f2_t Value = 0; ::gpk::AXIS Direction = ::gpk::AXIS_ORIGIN; }; // I put the members in this order because of floating point variable alignment
 
 	GDEFINE_ENUM_TYPE(MATCH_CONTROL, ::gpk::u0_t);
 	GDEFINE_ENUM_VALUE(MATCH_CONTROL, Start, 0); // SEvent::Data contains a ::d1p::SMatchState structure containing the start state of the match.
-	typedef	::gpk::SEvent<MATCH_CONTROL>	SEventMatchControl;
+	tydf	::gpk::SEvent<MATCH_CONTROL>	SEventMatchControl;
 
 	// 20. LOSS OF GAME.
 	// A player loses the game if he commits any of the following infractions:
@@ -83,9 +83,9 @@ namespace d1p
 	GDEFINE_ENUM_VALUE(MATCH_EVENT, Lost			, 5); // 
 	GDEFINE_ENUM_VALUE(MATCH_EVENT, Won				, 6); // 
 	GDEFINE_ENUM_VALUE(MATCH_EVENT, StrippedAssigned, 7);
-	typedef	::gpk::SEvent<MATCH_EVENT>		SEventMatchEvent;
+	tydf	::gpk::SEvent<MATCH_EVENT>		SEventMatchEvent;
 
-	struct SArgsMatchEvent {
+	stct SArgsMatchEvent {
 		SArgsBall		ArgsBall;
 		MATCH_RESULT	Reason	;
 	};
@@ -119,7 +119,7 @@ namespace d1p
 	GDEFINE_ENUM_VALUE(FOUL, Slow_play								, 16);	// If the referee feels that a player is playing too slowly, he may advise that player to speed up his play. If the player does not speed up, the referee may impose a shot clock on that match that applies to both players. If the shooter exceeds the time limit specified for the tournament, a standard foul will be called and the incoming player is rewarded according to the rules applicable to the game being played. (Rule 6.16 Unsportsmanlike Conduct may also apply.)
 	GDEFINE_ENUM_VALUE(FOUL, Unsportsmanlike_conduct				, 17);	// The normal penalty for unsportsmanlike conduct is the same as for a serious foul, but the referee may impose a penalty depending on his judgment of the conduct. Among other penalties possible are a warning; a standard-foul penalty, which will count as part of a three-foul sequence if applicable; a serious-foul penalty; loss of a rack, set or match; ejection from the competition possibly with forfeiture of all prizes, trophies and standings points.
 	GDEFINE_ENUM_VALUE(FOUL, Eight_ball_scratch						, 18);	// The normal penalty for unsportsmanlike conduct is the same as for a serious foul, but the referee may impose a penalty depending on his judgment of the conduct. Among other penalties possible are a warning; a standard-foul penalty, which will count as part of a three-foul sequence if applicable; a serious-foul penalty; loss of a rack, set or match; ejection from the competition possibly with forfeiture of all prizes, trophies and standings points.
-	typedef	::gpk::SEvent<FOUL>				SEventFoul;
+	tydf	::gpk::SEvent<FOUL>				SEventFoul;
 
 	GDEFINE_ENUM_TYPE (POOL_EVENT, ::gpk::u0_t);
 	GDEFINE_ENUM_VALUE(POOL_EVENT, PLAYER_INPUT	, 0);	// SEvent<>::Data contains a serialized SEvent<PLAYER_INPUT>   structure that requires to be loaded with SEvent<PLAYER_INPUT>  ::Load().
@@ -127,12 +127,12 @@ namespace d1p
 	GDEFINE_ENUM_VALUE(POOL_EVENT, MATCH_EVENT	, 2);	// SEvent<>::Data contains a serialized SEvent<MATCH_EVENT>   structure that requires to be loaded with SEvent<MATCH_EVENT>  ::Load().
 	GDEFINE_ENUM_VALUE(POOL_EVENT, BALL_EVENT	, 3);	// SEvent<>::Data contains a serialized SEvent<BALL_EVENT>    structure that requires to be loaded with SEvent<BALL_EVENT>   ::Load().
 	GDEFINE_ENUM_VALUE(POOL_EVENT, FOUL			, 4);	// SEvent<>::Data contains a serialized SEvent<FOUL>          structure that requires to be loaded with SEvent<FOUL>         ::Load().
-	typedef	::gpk::SEvent<POOL_EVENT>		SEventPool;
+	tydf	::gpk::SEvent<POOL_EVENT>		SEventPool;
 #pragma pack(pop)
 
 	tplt<tpnm _tChildEvent>
-	stainli	::gpk::error_t		eventExtractAndHandle		(const ::gpk::SEvent<::d1p::POOL_EVENT> & parentEvent, const ::std::function<::gpk::error_t (const ::gpk::SEventView<_tChildEvent> &)> & funcHandleChild) {
-		return ::gpk::eventExtractAndHandle<_tChildEvent>(parentEvent, funcHandleChild);
+	stin	::gpk::err_t		eventExtractAndHandle		(cnst ::gpk::SEvent<::d1p::POOL_EVENT> & parentEvent, cnst ::std::function<::gpk::err_t (cnst ::gpk::SEventView<_tChildEvent> &)> & funcHandleChild) {
+		rtrn ::gpk::eventExtractAndHandle<_tChildEvent>(parentEvent, funcHandleChild);
 	}
 
 } // namespace

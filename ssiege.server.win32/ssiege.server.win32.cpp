@@ -15,14 +15,14 @@
 
 GPK_DEFINE_APPLICATION_ENTRY_POINT(::SApplication, "SSiege Server v0.1");
 
-static	::gpk::error_t	loadNetworkConfig		(const ::gpk::SJSONReader & jsonConfig, ::gpk::vcsc_t & port, ::gpk::vcsc_t & adapter) {
-	::gpk::error_t				appNodeIndex;
+sttc	::gpk::err_t	loadNetworkConfig		(cnst ::gpk::SJSONReader & jsonConfig, ::gpk::vcsc_t & port, ::gpk::vcsc_t & adapter) {
+	::gpk::err_t				appNodeIndex;
 	gpk_necs(appNodeIndex = ::gpk::jsonExpressionResolve(::gpk::vcs{"application.test_udp_server"}, jsonConfig, 0));
-	return ::gpk::loadServerConfig(jsonConfig, appNodeIndex, port, adapter);
+	rtrn ::gpk::loadServerConfig(jsonConfig, appNodeIndex, port, adapter);
 }
 
 // --- Cleanup application resources.
-::gpk::error_t			cleanup					(::SApplication & app)											{
+::gpk::err_t			cleanup					(::SApplication & app)											{
 	::gpk::SFramework			& framework				= app.Framework;
 	::gpk::SWindow				& mainWindow			= framework.RootWindow;
 	ws_if_failed(::ssg::ssiegeUpdate(app.SSiegeApp, 0, mainWindow.Input, mainWindow.EventQueue, {}));
@@ -35,12 +35,12 @@ static	::gpk::error_t	loadNetworkConfig		(const ::gpk::SJSONReader & jsonConfig,
 	ws_if_failed(::gpk::mainWindowDestroy(mainWindow));
 	ws_if_failed(::ssg::ssiegeUpdate(app.SSiegeApp, 0, mainWindow.Input, mainWindow.EventQueue, {}));
 	ws_if_failed(::gpk::tcpipShutdown());
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	updateSizeDependentResources(::SApplication & app)											{
+sttc	::gpk::err_t	updateSizeDependentResources(::SApplication & app)											{
 	::gpk::SWindow				& mainWindow			= app.Framework.RootWindow;
-	const ::gpk::n2u1_t			newSize					= mainWindow.Size;
+	cnst ::gpk::n2u1_t			newSize					= mainWindow.Size;
 #if !defined(DISABLE_D3D11)
 	mainWindow.BackBuffer	= {};
 	gpk_necs(app.D3DApp.SetWindowSize(newSize));
@@ -49,12 +49,12 @@ static	::gpk::error_t	updateSizeDependentResources(::SApplication & app)								
 #endif
 	mainWindow.Resized		= false;
 
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	processScreenEvent		(::SApplication & app, const ::gpk::SEventView<::gpk::EVENT_SCREEN> & screenEvent) { 
+sttc	::gpk::err_t	processScreenEvent		(::SApplication & app, cnst ::gpk::SEventView<::gpk::EVENT_SCREEN> & screenEvent) { 
 	switch(screenEvent.Type) {
-	default: break;
+	dflt: break;
 	case ::gpk::EVENT_SCREEN_Create:
 #if !defined(DISABLE_D3D11)
 		gpk_necs(app.D3DApp.Initialize(app.Framework.RootWindow.PlatformDetail.WindowHandle, app.SSiegeApp.Game.Engine.Scene->Graphics));
@@ -63,19 +63,19 @@ static	::gpk::error_t	processScreenEvent		(::SApplication & app, const ::gpk::SE
 		gpk_necs(::updateSizeDependentResources(app));
 		break;
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	processSystemEvent		(::SApplication & app, const ::gpk::SEventSystem & sysEvent) { 
+sttc	::gpk::err_t	processSystemEvent		(::SApplication & app, cnst ::gpk::SEventSystem & sysEvent) { 
 	switch(sysEvent.Type) {
-	default: break;
-	case ::gpk::SYSTEM_EVENT_Screen	: return ::gpk::eventExtractAndHandle<::gpk::EVENT_SCREEN		>(sysEvent, [&app](const ::gpk::SEventView<::gpk::EVENT_SCREEN		> & screenEvent) { return processScreenEvent(app, screenEvent); }); 
-	case ::gpk::SYSTEM_EVENT_GUI	: return ::gpk::eventExtractAndHandle<::gpk::EVENT_GUI_CONTROL	>(sysEvent, [&app](const ::gpk::SEventView<::gpk::EVENT_GUI_CONTROL	> & screenEvent) { return ::gpk::processGUIEvent(*app.Server, *app.Framework.GUI, screenEvent); }); 
+	dflt: break;
+	case ::gpk::SYSTEM_EVENT_Screen	: rtrn ::gpk::eventExtractAndHandle<::gpk::EVENT_SCREEN		>(sysEvent, [&app](cnst ::gpk::SEventView<::gpk::EVENT_SCREEN		> & screenEvent) { rtrn processScreenEvent(app, screenEvent); }); 
+	case ::gpk::SYSTEM_EVENT_GUI	: rtrn ::gpk::eventExtractAndHandle<::gpk::EVENT_GUI_CONTROL	>(sysEvent, [&app](cnst ::gpk::SEventView<::gpk::EVENT_GUI_CONTROL	> & screenEvent) { rtrn ::gpk::processGUIEvent(*app.Server, *app.Framework.GUI, screenEvent); }); 
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			setup					(::SApplication& app)											{
+::gpk::err_t			setup					(::SApplication& app)											{
 #if !defined(DISABLE_D3D11)
 	CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 #endif
@@ -91,10 +91,10 @@ static	::gpk::error_t	processSystemEvent		(::SApplication & app, const ::gpk::SE
 	ws_if_failed(::loadNetworkConfig(framework.JSONConfig.Reader, app.Server->Port, app.Server->Adapter));
 	es_if_failed(::gpk::serverStart(*app.Server, *framework.GUI));
 
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			update					(::SApplication & app, ::gpk::b8_t systemRequestedExit) {
+::gpk::err_t			update					(::SApplication & app, ::gpk::b8_t systemRequestedExit) {
 	::gpk::SFramework			& framework				= app.Framework;
 	::gpk::SWindow				& mainWindow			= app.Framework.RootWindow;
 	::gpk::SGUI					& gui					= *framework.GUI;
@@ -103,12 +103,12 @@ static	::gpk::error_t	processSystemEvent		(::SApplication & app, const ::gpk::SE
 
 	::gpk::TQueueSystemEvent	eventsToProcess			= mainWindow.EventQueue;
 	gpk_necs(eventsToProcess.append(gui.Controls.EventQueue));
-	gpk_necs(eventsToProcess.for_each([&app, &systemExit](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { 
-		::gpk::error_t				result; 
+	gpk_necs(eventsToProcess.for_each([&app, &systemExit](cnst ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { 
+		::gpk::err_t				result; 
 		gpk_necs(result = ::processSystemEvent(app, *sysEvent)); 
 		if(result == 1) 
 			systemExit				= true; 
-		return result;
+		rtrn result;
 	}));
 
 	rvi_if(::gpk::APPLICATION_STATE_EXIT, systemExit || systemRequestedExit, "%s || %s", ::gpk::bool2char(systemExit), ::gpk::bool2char(systemRequestedExit));
@@ -128,14 +128,14 @@ static	::gpk::error_t	processSystemEvent		(::SApplication & app, const ::gpk::SE
 	app.Server->QueueReceived.for_each([&app](::gpk::TUDPQueue & messages) {
 		messages.enumerate([&app](::gpk::u2_t & index, ::gpk::pobj<::gpk::SUDPMessage> & message) {
 			if(!message)
-				return 0;
+				rtrn 0;
 
 			::gpk::vcu0_t						input					= message->Payload;
 			gpk::pobj<ssg::EventSSiege>	newEvent;
 			gpk_necs(newEvent->Load(input));
 			info_printf("Received '%s' from client %i: %s.", ::gpk::get_enum_namep(newEvent->Type), index, ::gpk::get_value_namep(newEvent->Type));
 			gpk_necs(app.SSiegeApp.EventsReceived.push_back(newEvent));
-			return 0;
+			rtrn 0;
 		});
 		messages.clear();
 	});
@@ -155,13 +155,13 @@ static	::gpk::error_t	processSystemEvent		(::SApplication & app, const ::gpk::SE
 	::HWND						windowHandle			= mainWindow.PlatformDetail.WindowHandle;
 	SetWindowTextA(windowHandle, buffer);
 	
-	return ::gpk::updateFramework(framework);
+	rtrn ::gpk::updateFramework(framework);
 }
 
-::gpk::error_t			draw					(::SApplication& app)											{	// --- This function will draw some coloured symbols in each cell of the ASCII screen.
-	const ::gpk::n3f2_t			sunlightPos				= {}; //::gpk::calcSunPosition();
+::gpk::err_t			draw					(::SApplication& app)											{	// --- This function will draw some coloured symbols in each cell of the ASCII screen.
+	cnst ::gpk::n3f2_t			sunlightPos				= {}; //::gpk::calcSunPosition();
 	//const double				sunlightFactor			= .1;//:::gpk::calcSunlightFactor(app.SSiegeApp.World.WorldState.DaylightRatioExtra, app.SSiegeApp.World.WorldState.DaylightOffsetMinutes);
-	const ::gpk::rgbaf			clearColor				= ::gpk::DARKBLUE * .0625;//::gpk::interpolate_linear(::gpk::DARKBLUE * .25, ::gpk::LIGHTBLUE * 1.1, sunlightFactor);
+	cnst ::gpk::rgbaf			clearColor				= ::gpk::DARKBLUE * .0625;//::gpk::interpolate_linear(::gpk::DARKBLUE * .25, ::gpk::LIGHTBLUE * 1.1, sunlightFactor);
 
 #if !defined(DISABLE_D3D11) 
 	memset(app.D3DApp.GUIStuff.RenderTarget.begin(), 0, app.D3DApp.GUIStuff.RenderTarget.byte_count());
@@ -170,8 +170,8 @@ static	::gpk::error_t	processSystemEvent		(::SApplication & app, const ::gpk::SE
 
 	app.D3DApp.Scene.ConstantBufferScene.Time	= (::gpk::f2_t)app.Framework.FrameInfo.Seconds.Total;
 
-	const ::gpk::SCamera		& cameraSelected		= app.SSiegeApp.Game.Camera;
-	const ::gpk::SEngineScene	& engineScene			= *app.SSiegeApp.Game.Engine.Scene;
+	cnst ::gpk::SCamera		& cameraSelected		= app.SSiegeApp.Game.Camera;
+	cnst ::gpk::SEngineScene	& engineScene			= *app.SSiegeApp.Game.Engine.Scene;
 	gpk_necs(::gpk::d3dAppDraw(app.D3DApp, engineScene, clearColor, sunlightPos, cameraSelected.Position, cameraSelected.Target, cameraSelected.NearFar));
 #else 
 	::gpk::SFramework			& framework				= app.Framework;
@@ -182,5 +182,5 @@ static	::gpk::error_t	processSystemEvent		(::SApplication & app, const ::gpk::SE
 	//::gpk::grid_mirror_y(framework.RootWindow.BackBuffer->Color.View, backBuffer->Color.View);
 	//framework.RootWindow.BackBuffer		= backBuffer;
 #endif
-	return 0;
+	rtrn 0;
 }

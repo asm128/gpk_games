@@ -18,7 +18,7 @@
 #ifndef THE_ONE_CHESS_WIN32_H
 #define THE_ONE_CHESS_WIN32_H
 
-struct SApplication {
+stct SApplication {
 	::gpk::SFramework		Framework	;
 #ifndef DISABLE_D3D11
 	::gpk::SD3DApplication	D3DApp			= {};
@@ -29,7 +29,7 @@ struct SApplication {
 
 	::gpk::SChessApp		ChessApp		= {};
 
-							SApplication	(::gpk::SRuntimeValues & runtimeValues)	noexcept	
+							SApplication	(::gpk::SRuntimeValues & runtimeValues)	nxpt	
 	: Framework(runtimeValues) { 
 		if(!Framework.GUI) 
 			Framework.GUI.create(); 

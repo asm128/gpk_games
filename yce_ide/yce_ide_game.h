@@ -7,7 +7,7 @@
 #ifndef SSIEGE_GAME_H
 #define SSIEGE_GAME_H
 
-namespace ssg
+nmsp ssg
 {
 #pragma pack(push, 1)
 #pragma pack(pop)
@@ -22,7 +22,7 @@ namespace ssg
 	//	int16_t							Owner				= -1;
 	//};
 
-	struct SSiegeGame {
+	stct SSiegeGame {
 		::gpk::SGame					Global				= {};
 		::gpk::SEnginePlanetarySystem	SolarSystem			= {};
 		::ssg::SWorldView			World				= {};
@@ -38,32 +38,32 @@ namespace ssg
 
 		::gpk::SEngine					Engine				= {};
 
-		::gpk::error_t					Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t					Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(Global.Save(output));
 			gpk_necs(SolarSystem.Save(output));
 			gpk_necs(World.Save(output));
 			gpk_necs(Engine.Save(output));
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t					Load				(::gpk::vcu0_t & input)	{ 
+		::gpk::err_t					Load				(::gpk::vcu0_t & input)	{ 
 			gpk_necs(Global.Load(input));
 			gpk_necs(SolarSystem.Load(input));
 			gpk_necs(World.Load(input));
 			gpk_necs(Engine.Load(input));
-			return 0;
+			rtrn 0;
 		}
 
 	};
 
-	::gpk::error_t					ssiegeGameSetup		(::ssg::SSiegeGame & world);
-	::gpk::error_t					ssiegeGameUpdate	(::ssg::SSiegeGame & world, ::gpk::vpobj<::ssg::EventSSiege> inputEvents, ::gpk::apobj<::ssg::EventSSiege> & outputEvents, ::gpk::f3_t secondsElapsed);
-	::gpk::error_t					ssiegeGameDraw		(::ssg::SSiegeGame & world
+	::gpk::err_t					ssiegeGameSetup		(::ssg::SSiegeGame & world);
+	::gpk::err_t					ssiegeGameUpdate	(::ssg::SSiegeGame & world, ::gpk::vpobj<::ssg::EventSSiege> inputEvents, ::gpk::apobj<::ssg::EventSSiege> & outputEvents, ::gpk::f3_t secondsElapsed);
+	::gpk::err_t					ssiegeGameDraw		(::ssg::SSiegeGame & world
 		, ::gpk::rtbgra8d32			& backBuffer
-		, const ::gpk::n3f2_t		& cameraPosition
-		, const ::gpk::n3f2_t		& cameraTarget
-		, const ::gpk::n3f2_t		& cameraUp = {0, 1, 0}
-		, const ::gpk::minmaxf2_t	& nearFar = {.1f, 10000.f}
+		, cnst ::gpk::n3f2_t		& cameraPosition
+		, cnst ::gpk::n3f2_t		& cameraTarget
+		, cnst ::gpk::n3f2_t		& cameraUp = {0, 1, 0}
+		, cnst ::gpk::minmaxf2_t	& nearFar = {.1f, 10000.f}
 		);
 } // namespace
 

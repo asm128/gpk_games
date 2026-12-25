@@ -12,7 +12,7 @@
 #ifndef APPLICATION_H_098273498237423
 #define APPLICATION_H_098273498237423
 
-struct SApplication {
+stct SApplication {
 	::gpk::SFramework		Framework	;
 	::d1::SD1				D1			= {};
 #ifndef DISABLE_D3D11
@@ -21,7 +21,7 @@ struct SApplication {
 #ifndef DISABLE_XAUDIO2
 	::gpk::AUDIO_STATE		AudioState;
 #endif
-							SApplication	(::gpk::SRuntimeValues & runtimeValues)	noexcept : Framework(runtimeValues) { D1.MainGame.Pool.Engine.Scene->Graphics.create(); }
+							SApplication	(::gpk::SRuntimeValues & runtimeValues)	nxpt : Framework(runtimeValues) { D1.MainGame.Pool.Engine.Scene->Graphics.create(); }
 };
 
 #endif // APPLICATION_H_098273498237423
