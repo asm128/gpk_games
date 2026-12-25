@@ -2,7 +2,7 @@
 
 GPK_USING_TYPEINT();
 
-stacxpr	bool			BACKGROUND_3D_ONLY			= true;
+stacxpr	::gpk::b8_t			BACKGROUND_3D_ONLY			= true;
 stacxpr	::gpk::n2u1_t	SHOOT_SLIDER_SIZE			= {24, 320};
 stacxpr	::gpk::n2u1_t	MODULE_VIEWPORT_SIZE		= {128, 64};
 stacxpr	::gpk::n2u1_t	WEAPON_BAR_SIZE				= {184, 24};
@@ -39,19 +39,19 @@ static	::gpk::error_t	guiContainerSetupDefaults	(::gpk::SGUI & gui, ::gpk::cid_t
 static	::gpk::error_t	guiSetupHome				(::d1::SD1UI & appUI, ::d1::SD1Game & appGame) { 
 	::gpk::SDialog				& dialog					= appUI.Dialog; 
 
-	cnstxpr	uint16_t			BUTTON_HEIGHT				= 24;
-	cnstxpr	uint16_t			BUTTON_WIDTH_SMALL			= 160;
-	cnstxpr	uint16_t			BUTTON_WIDTH_LARGE			= 184;
+	cnstxpr	::gpk::u1_t			BUTTON_HEIGHT				= 24;
+	cnstxpr	::gpk::u1_t			BUTTON_WIDTH_SMALL			= 160;
+	cnstxpr	::gpk::u1_t			BUTTON_WIDTH_LARGE			= 184;
 	::gpk::SGUI					& gui						= *dialog.GUI;
 	cnstxpr	::gpk::n2u1_t		buttonSize					= {BUTTON_WIDTH_SMALL, BUTTON_HEIGHT};
-	const ::gpk::n2s1_t			buttonOffset				= {0, int16_t(-BUTTON_HEIGHT * ::gpk::get_value_count<::d1::UI_HOME>() / 2)};
+	const ::gpk::n2s1_t			buttonOffset				= {0, ::gpk::s1_t(-BUTTON_HEIGHT * ::gpk::get_value_count<::d1::UI_HOME>() / 2)};
 	::gpk::cid_t				firstControlHome			= appUI.FirstControl[::d1::APP_STATE_Home] = ::gpk::guiCreateControlList<::d1::UI_HOME>(gui, appUI.DialogPerState[::d1::APP_STATE_Home], buttonSize, buttonOffset, ::gpk::ALIGN_CENTER, ::gpk::ALIGN_CENTER, appUI.DialogControls[::d1::APP_STATE_Home]);
 	gpk_necs(firstControlHome); 
-	for(uint32_t iButton = firstControlHome; iButton < firstControlHome + ::gpk::get_value_count<::d1::UI_HOME>(); ++iButton) {
+	for(::gpk::u2_t iButton = firstControlHome; iButton < firstControlHome + ::gpk::get_value_count<::d1::UI_HOME>(); ++iButton) {
 		gui.Controls.Placement[iButton].Area.Offset.y	+= 0;
 	}
 
-	for(uint32_t iButton = firstControlHome + ::d1::UI_HOME_Start; iButton < firstControlHome + ::gpk::get_value_count<::d1::UI_HOME>(); ++iButton) {
+	for(::gpk::u2_t iButton = firstControlHome + ::d1::UI_HOME_Start; iButton < firstControlHome + ::gpk::get_value_count<::d1::UI_HOME>(); ++iButton) {
 		gui.Controls.Placement[iButton].Area.Offset.y	+= 36 * 3;
 		gui.Controls.Placement[iButton].Area.Size.x		= BUTTON_WIDTH_LARGE;
 	}
@@ -62,14 +62,14 @@ static	::gpk::error_t	guiSetupHome				(::d1::SD1UI & appUI, ::d1::SD1Game & appG
 		gpk_necs(::gpk::tunerCreate(dialog, appUI.TunerTableSize));
 		gpk_necs(::gpk::controlSetParent(gui, appUI.TunerTableSize->IdGUIControl, appUI.DialogPerState[::d1::APP_STATE_Home]));
 		appUI.TunerTableSize->ValueLimits.Min	= 0;
-		appUI.TunerTableSize->ValueLimits.Max	= uint8_t(::gpk::get_value_count<::d1p::TABLE_SIZE>() - 1);
-		appUI.TunerTableSize->FuncValueFormat	= [&appGame, &appUI](::gpk::vcsc_t & string, uint8_t value, const ::gpk::minmax<uint8_t> &)			mutable { 
+		appUI.TunerTableSize->ValueLimits.Max	= ::gpk::u0_t(::gpk::get_value_count<::d1p::TABLE_SIZE>() - 1);
+		appUI.TunerTableSize->FuncValueFormat	= [&appGame, &appUI](::gpk::vcsc_t & string, ::gpk::u0_t value, const ::gpk::minmax<::gpk::u0_t> &)			mutable { 
 			appGame.StartState.StandardTableSize	= (::d1p::TABLE_SIZE)value;
 			string					= ::gpk::get_value_descv(appGame.StartState.StandardTableSize); 
 			return 0; 
 		};
-		appUI.TunerTableSize->FuncGetString		= [&appGame, &appUI](::gpk::vcsc_t & string, uint8_t, const ::gpk::minmax<uint8_t> &)	mutable { 
-			string		= {appUI.TunerTableSize->ValueString, (uint32_t)snprintf(appUI.TunerTableSize->ValueString, ::gpk::size(appUI.TunerTableSize->ValueString) - 2, "%s Table", ::gpk::toString(string).begin())}; 
+		appUI.TunerTableSize->FuncGetString		= [&appGame, &appUI](::gpk::vcsc_t & string, ::gpk::u0_t, const ::gpk::minmax<::gpk::u0_t> &)	mutable { 
+			string		= {appUI.TunerTableSize->ValueString, (::gpk::u2_t)snprintf(appUI.TunerTableSize->ValueString, ::gpk::size(appUI.TunerTableSize->ValueString) - 2, "%s Table", ::gpk::toString(string).begin())}; 
 			return 0; 
 		};
 
@@ -78,11 +78,11 @@ static	::gpk::error_t	guiSetupHome				(::d1::SD1UI & appUI, ::d1::SD1Game & appG
 		::gpk::SControlPlacement	& control					= dialog.GUI->Controls.Placement[appUI.TunerTableSize->IdGUIControl];
 		control.Area.Size.x		= BUTTON_WIDTH_LARGE;
 		control.Area.Size.y		= 24;
-		control.Area.Offset.y	= int16_t(dialog.GUI->Controls.Placement[firstControlHome + ::d1::UI_HOME_Start].Area.Offset.y - (dialog.GUI->Controls.Placement[firstControlHome + ::d1::UI_HOME_Start].Area.Size.y >> 1) - (control.Area.Size.y >> 1));
+		control.Area.Offset.y	= ::gpk::s1_t(dialog.GUI->Controls.Placement[firstControlHome + ::d1::UI_HOME_Start].Area.Offset.y - (dialog.GUI->Controls.Placement[firstControlHome + ::d1::UI_HOME_Start].Area.Size.y >> 1) - (control.Area.Size.y >> 1));
 		control.Align			= ::gpk::ALIGN_CENTER;
 	}
 
-	for(uint32_t iTeam = 0; iTeam < appUI.TeamUI.size(); ++iTeam) {
+	for(::gpk::u2_t iTeam = 0; iTeam < appUI.TeamUI.size(); ++iTeam) {
 		::gpk::cid_t					playerRoot					= appUI.TeamUI[iTeam].DialogPerState[::d1::APP_STATE_Home];
 		gui.Controls.Placement[playerRoot].Align	= iTeam ? ::gpk::ALIGN_LEFT : ::gpk::ALIGN_RIGHT;
 
@@ -114,11 +114,11 @@ static	::gpk::error_t	guiSetupTeamsUI				(::d1::SD1UI & appUI) {
 	return 0;
 }
 static	::gpk::error_t	guiSetupStickUI				(::d1::SD1UI & appUI) { 
-	cxpr int					BUTTON_HEIGHT				= 24;
+	cxpr ::gpk::s2_t					BUTTON_HEIGHT				= 24;
 	::gpk::SGUI					& gui						= *appUI.Dialog.GUI;
 	const ::gpk::cid_t			iDialog						= appUI.DialogPerState[::d1::APP_STATE_Play];
 	::gpk::cid_t				firstControl				= ::gpk::guiCreateControlList<::d1::UI_STICK>(gui, iDialog, {160 + 128 , BUTTON_HEIGHT - 4}, {0, 0}, ::gpk::ALIGN_CENTER_BOTTOM, ::gpk::ALIGN_CENTER, appUI.DialogControls[::d1::APP_STATE_Play]);
-	for(uint32_t iControl = 0; iControl < ::gpk::get_value_count<::d1::UI_STICK>(); ++iControl) {
+	for(::gpk::u2_t iControl = 0; iControl < ::gpk::get_value_count<::d1::UI_STICK>(); ++iControl) {
 		gui.Controls.Placement	[firstControl + iControl].Align = ::gpk::ALIGN_BOTTOM_LEFT;
 		gui.Controls.Text		[firstControl + iControl].Align = ::gpk::ALIGN_CENTER_LEFT;
 	}
@@ -128,11 +128,11 @@ static	::gpk::error_t	guiSetupStickUI				(::d1::SD1UI & appUI) {
 	return 0;
 }
 static	::gpk::error_t	guiSetupHelpUI				(::d1::SD1UI & appUI) { 
-	cxpr int					BUTTON_HEIGHT				= 24;
+	cxpr ::gpk::s2_t					BUTTON_HEIGHT				= 24;
 	::gpk::SGUI					& gui						= *appUI.Dialog.GUI;
 	const ::gpk::cid_t			iDialog						= appUI.DialogPerState[::d1::APP_STATE_Play];
 	::gpk::cid_t firstControl			= ::gpk::guiCreateControlList<::d1::UI_HELP>(gui, iDialog, {160 + 128 , BUTTON_HEIGHT - 4}, {0, 0}, ::gpk::ALIGN_CENTER_BOTTOM, ::gpk::ALIGN_CENTER, appUI.DialogControls[::d1::APP_STATE_Play]);
-	for(uint32_t iControl = 0; iControl < ::gpk::get_value_count<::d1::UI_HELP>(); ++iControl) {
+	for(::gpk::u2_t iControl = 0; iControl < ::gpk::get_value_count<::d1::UI_HELP>(); ++iControl) {
 		gui.Controls.Placement	[firstControl + iControl].Align = ::gpk::ALIGN_BOTTOM_RIGHT;
 		gui.Controls.Text		[firstControl + iControl].Align = ::gpk::ALIGN_CENTER_LEFT;
 	}
@@ -142,14 +142,14 @@ static	::gpk::error_t	guiSetupHelpUI				(::d1::SD1UI & appUI) {
 	return 0;
 }
 static	::gpk::error_t	guiSetupPlay				(::d1::SD1UI & appUI, ::d1::SD1Game & appGame) { 
-	cnstxpr int					BUTTON_HEIGHT				= 24;
+	cnstxpr ::gpk::s2_t					BUTTON_HEIGHT				= 24;
 	::gpk::SDialog				& dialog					= appUI.Dialog; 
 	::gpk::SGUI					& gui						= *dialog.GUI;
 	const ::gpk::cid_t			iDialog						= appUI.DialogPerState[::d1::APP_STATE_Play];
 	::gpk::cid_t				firstControl;
 	gpk_necs(firstControl = appUI.FirstControl[d1::APP_STATE_Play] = ::gpk::guiCreateControlList<::d1::UI_PLAY>(gui, iDialog, {160, BUTTON_HEIGHT}, {0, 0}, ::gpk::ALIGN_CENTER_BOTTOM, ::gpk::ALIGN_CENTER, appUI.DialogControls[::d1::APP_STATE_Play]));
 
-	cnstxpr uint16_t			offsetX						= 8;
+	cnstxpr ::gpk::u1_t			offsetX						= 8;
 	gui.Controls.Placement[firstControl + ::d1::UI_PLAY_Shoot].Align			= ::gpk::ALIGN_CENTER_RIGHT;
 	gui.Controls.Placement[firstControl + ::d1::UI_PLAY_Shoot].Area.Offset.x	= offsetX;
 	gui.Controls.Placement[firstControl + ::d1::UI_PLAY_Shoot].Area.Offset.y	= SHOOT_SLIDER_SIZE.y / 2 + 16;
@@ -172,31 +172,31 @@ static	::gpk::error_t	guiSetupPlay				(::d1::SD1UI & appUI, ::d1::SD1Game & appG
 	cnstxpr ::gpk::rgbaf		min							= ::gpk::GREEN;
 	cnstxpr ::gpk::rgbaf		mid							= ::gpk::YELLOW;
 	cnstxpr ::gpk::rgbaf		max							= ::gpk::RED;
-	float						colorScale					= 1.0f / (appUI.ForceSliderRenderTarget.metrics().y / 2);
-	const uint32_t				halfHeight					= appUI.ForceSliderRenderTarget.metrics().y / 2;
-	const uint32_t				lastRow						= appUI.ForceSliderRenderTarget.metrics().y - 1;
-	for(uint32_t y = 0; y < halfHeight; ++y)
-		for(uint32_t x = 0; x < appUI.ForceSliderRenderTarget.metrics().x; ++x)
+	::gpk::f2_t						colorScale					= 1.0f / (appUI.ForceSliderRenderTarget.metrics().y / 2);
+	const ::gpk::u2_t				halfHeight					= appUI.ForceSliderRenderTarget.metrics().y / 2;
+	const ::gpk::u2_t				lastRow						= appUI.ForceSliderRenderTarget.metrics().y - 1;
+	for(::gpk::u2_t y = 0; y < halfHeight; ++y)
+		for(::gpk::u2_t x = 0; x < appUI.ForceSliderRenderTarget.metrics().x; ++x)
 			appUI.ForceSliderRenderTarget.Color[lastRow - y][x] = ::gpk::interpolate_linear(min, mid, colorScale * y);
 
-	for(uint32_t y = 0; y < halfHeight; ++y)
-		for(uint32_t x = 0; x < appUI.ForceSliderRenderTarget.metrics().x; ++x)
+	for(::gpk::u2_t y = 0; y < halfHeight; ++y)
+		for(::gpk::u2_t x = 0; x < appUI.ForceSliderRenderTarget.metrics().x; ++x)
 			appUI.ForceSliderRenderTarget.Color[lastRow - (y + halfHeight)][x] = ::gpk::interpolate_linear(mid, max, colorScale * y);
 
 	gui.Controls.Images[appUI.ForceSlider->IdGUIControl].Image = appUI.ForceSliderRenderTarget.Color;
 
 	static sc_t					velocityString[32]			= {};
-	appUI.ForceSlider->FuncValueFormat	= [&appGame](::gpk::vcsc_t & string, int64_t value, const ::gpk::minmax<int64_t> & limits) mutable { 
-		const float					newVelocity					= ::d1p::MAX_SHOOT_VELOCITY / limits.Max * (limits.Max - value);
-		const float					currentVelocity				= appGame.Pool.ActiveStick().Velocity;
+	appUI.ForceSlider->FuncValueFormat	= [&appGame](::gpk::vcsc_t & string, ::gpk::s3_t value, const ::gpk::minmax<::gpk::s3_t> & limits) mutable { 
+		const ::gpk::f2_t					newVelocity					= ::d1p::MAX_SHOOT_VELOCITY / limits.Max * (limits.Max - value);
+		const ::gpk::f2_t					currentVelocity				= appGame.Pool.ActiveStick().Velocity;
 		if(newVelocity != currentVelocity) { // only generate the event if the value actually changed. this is because this may be called randomly to ensure the right value is in sync with the server.
 			const ::d1p::SArgsPlayerInput	eventData					= {newVelocity, ::gpk::AXIS_ORIGIN};
-			appGame.QueueStick.push_back({::d1p::PLAYER_INPUT_Force, ::gpk::vcu0_t{(const uint8_t*)&eventData, sizeof(eventData)}});
+			appGame.QueueStick.push_back({::d1p::PLAYER_INPUT_Force, ::gpk::vcu0_t{(const ::gpk::u0_t*)&eventData, sizeof(eventData)}});
 		}
-		string					= ::gpk::vcsc_t{(uint32_t)sprintf_s(velocityString, "%.02f m/s", newVelocity), velocityString}; 
+		string					= ::gpk::vcsc_t{(::gpk::u2_t)sprintf_s(velocityString, "%.02f m/s", newVelocity), velocityString}; 
 		return 0; 
 	};
-	gpk_necs(::gpk::sliderSetValue(*appUI.ForceSlider, int64_t(appUI.ForceSlider->ValueLimits.Max - appGame.Pool.ActiveStick().Velocity * (appUI.ForceSlider->ValueLimits.Max / ::d1p::MAX_SHOOT_VELOCITY))));
+	gpk_necs(::gpk::sliderSetValue(*appUI.ForceSlider, ::gpk::s3_t(appUI.ForceSlider->ValueLimits.Max - appGame.Pool.ActiveStick().Velocity * (appUI.ForceSlider->ValueLimits.Max / ::d1p::MAX_SHOOT_VELOCITY))));
 
 	if_fail_fe(::guiSetupStickUI(appUI));
 	if_fail_fe(::guiSetupHelpUI(appUI));
@@ -209,13 +209,13 @@ static	::gpk::error_t	guiSetupPlay				(::d1::SD1UI & appUI, ::d1::SD1Game & appG
 	gpk_necs(::guiContainerSetupDefaults(*appUI.Dialog.GUI, 0, (::gpk::cid_t)-1));
 
 	::gpk::SGUI					& gui						= *appUI.Dialog.GUI;
-	for(uint32_t iState = 0; iState < appUI.DialogPerState.size(); ++iState) {
+	for(::gpk::u2_t iState = 0; iState < appUI.DialogPerState.size(); ++iState) {
 		if(iState == ::d1::APP_STATE_Home || iState == ::d1::APP_STATE_Play) {
 			::gpk::cid_t					iControl;
 			gpk_necs(iControl = appUI.DialogPerState[iState] = ::gpk::controlCreate(gui));
 			gpk_necs(guiContainerSetupDefaults(gui, iControl, appUI.Dialog.Root));
 			gui.Controls.SetHidden(iControl, true);
-			for(uint32_t iTeam = 0; iTeam < appUI.TeamUI.size(); ++iTeam)
+			for(::gpk::u2_t iTeam = 0; iTeam < appUI.TeamUI.size(); ++iTeam)
 				gpk_necs(::guiContainerSetupDefaults(gui, appUI.TeamUI[iTeam].DialogPerState[iState] = ::gpk::controlCreate(gui), appUI.Dialog.Root));
 		}
 	}
@@ -239,8 +239,8 @@ static	::gpk::error_t	guiHandlePlay				(::d1::SD1 & app, ::gpk::SGUI & gui, ::gp
 	return appState; 
 }
 
-static	::gpk::error_t	guiHandleHome				(::d1::SD1 & app, ::gpk::SGUI & gui, uint32_t idControl, d1::APP_STATE appState) { 
-	uint32_t					idDialog					= app.AppUI.DialogPerState[appState];
+static	::gpk::error_t	guiHandleHome				(::d1::SD1 & app, ::gpk::SGUI & gui, ::gpk::u2_t idControl, d1::APP_STATE appState) { 
+	::gpk::u2_t					idDialog					= app.AppUI.DialogPerState[appState];
 	const ::gpk::acid			& children					= gui.Controls.Children[idDialog];
 	idControl				= idControl - children[0];
 	switch((::d1::UI_HOME)idControl) {
@@ -271,7 +271,7 @@ static	::gpk::error_t	guiHandleHome				(::d1::SD1 & app, ::gpk::SGUI & gui, uint
 	app.AppUI.NameEditBox.Update(gui, app.AppUI.NameEditBox.VirtualKeyboard, sysEvents, controlsToProcess);
 	::d1::APP_STATE				appState					= app.ActiveState; 
 	::gpk::guiProcessControls(gui, [&app, &gui, &controlsToProcess, &appState](::gpk::cid_t idControl) {
-		bool						handled						= false;
+		::gpk::b8_t						handled						= false;
 		switch(appState) {
 		case ::d1::APP_STATE_Home		: appState = (::d1::APP_STATE)::guiHandleHome		(app, gui, idControl, appState);	handled = true; break;
 		case ::d1::APP_STATE_Play		: appState = (::d1::APP_STATE)::guiHandlePlay		(app, gui, idControl, appState);	handled = true; break;
@@ -287,17 +287,17 @@ static	::gpk::error_t	guiHandleHome				(::d1::SD1 & app, ::gpk::SGUI & gui, uint
 
 	::d1p::SPoolGame			& poolGame					= app.MainGame.Pool;
 	{ // update match time
-		const double				seconds						= poolGame.MatchState.TotalSeconds;
-		const int					minutes						= int(seconds / 60);
-		const int					hours						= int(minutes / 60);
-		sprintf_s(app.AppUI.secdsbuffer.Storage, "%.2i:%.2i:%05.2f", hours % 24, minutes % 60, (int(seconds) % 60) + (seconds - int(seconds)));
+		const ::gpk::f3_t				seconds						= poolGame.MatchState.TotalSeconds;
+		const ::gpk::s2_t					minutes						= ::gpk::s2_t(seconds / 60);
+		const ::gpk::s2_t					hours						= ::gpk::s2_t(minutes / 60);
+		sprintf_s(app.AppUI.secdsbuffer.Storage, "%.2i:%.2i:%05.2f", hours % 24, minutes % 60, (::gpk::s2_t(seconds) % 60) + (seconds - ::gpk::s2_t(seconds)));
 		::gpk::controlTextSet(*app.AppUI.Dialog.GUI, app.AppUI.FirstControl[::d1::APP_STATE_Play] + ::d1::UI_PLAY_Time, app.AppUI.secdsbuffer.Storage);
 	} // update turn time
 	if(poolGame.TurnHistory.size()) {
-		const double				seconds						= poolGame.ActiveTurn().Time.SecondsActive + poolGame.ActiveTurn().Time.SecondsAiming;
-		const int					minutes						= int(seconds / 60);
-		const int					hours						= int(minutes / 60);
-		sprintf_s(app.AppUI.turnsbuffer.Storage, "%.2i:%.2i:%05.2f", hours % 24, minutes % 60, (int(seconds) % 60) + (seconds - int(seconds)));
+		const ::gpk::f3_t				seconds						= poolGame.ActiveTurn().Time.SecondsActive + poolGame.ActiveTurn().Time.SecondsAiming;
+		const ::gpk::s2_t					minutes						= ::gpk::s2_t(seconds / 60);
+		const ::gpk::s2_t					hours						= ::gpk::s2_t(minutes / 60);
+		sprintf_s(app.AppUI.turnsbuffer.Storage, "%.2i:%.2i:%05.2f", hours % 24, minutes % 60, (::gpk::s2_t(seconds) % 60) + (seconds - ::gpk::s2_t(seconds)));
 		::gpk::controlTextSet(*app.AppUI.Dialog.GUI, app.AppUI.FirstControl[::d1::APP_STATE_Play] + ::d1::UI_PLAY_Turn, app.AppUI.turnsbuffer.Storage);
 	}
 	return appState;

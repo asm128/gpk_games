@@ -13,8 +13,8 @@
 		++matchFlags.TeamActive;
 	}
 	gpk_necs(Engine.SetHidden(ActiveStickEntity(), false));
-	::d1p::STurnInfo							newTurn					= {{(uint64_t)::gpk::timeCurrentInMs()}, 0, ActivePlayer(), ActiveTeam()};
-	const ::d1p::SArgsMatchEvent				argsMatch				= {MatchState.TotalSeconds, (uint16_t)TurnHistory.push_back(newTurn)};
+	::d1p::STurnInfo							newTurn					= {{(::gpk::u3_t)::gpk::timeCurrentInMs()}, 0, ActivePlayer(), ActiveTeam()};
+	const ::d1p::SArgsMatchEvent				argsMatch				= {MatchState.TotalSeconds, (::gpk::u1_t)TurnHistory.push_back(newTurn)};
 	return ::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_MATCH_EVENT, ::d1p::MATCH_EVENT_TurnStart, argsMatch);	// Report turn start for player
 }
 
@@ -38,20 +38,20 @@
 	return Engine.Load(bytes);
 }
 
-static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, double secondsElapsed) {
-	for(uint8_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
-		const uint32_t			lastDelta				= pool.PositionDeltas[iBall].push_back({});
+static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::f3_t secondsElapsed) {
+	for(::gpk::u0_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
+		const ::gpk::u2_t			lastDelta				= pool.PositionDeltas[iBall].push_back({});
 		pool.GetBallPosition(iBall, pool.PositionDeltas[iBall][lastDelta].A);
 	}
 
 	gpk_necs(::d1p::poolGamePhysicsUpdate(pool, outputEvents, secondsElapsed));
 
-	const float				radius					= pool.MatchState.Board.BallRadius;
-	const float				diameter				= radius * 2;
+	const ::gpk::f2_t				radius					= pool.MatchState.Board.BallRadius;
+	const ::gpk::f2_t				diameter				= radius * 2;
 	::gpk::SEngine			& engine				= pool.Engine;
-	for(uint8_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
+	for(::gpk::u0_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
 		if(engine.IsPhysicsActive(pool.Entities.Balls[iBall])) {
-			const uint32_t			lastDelta				= pool.PositionDeltas[iBall].size() - 1;
+			const ::gpk::u2_t			lastDelta				= pool.PositionDeltas[iBall].size() - 1;
 			::gpk::line3f32			& delta					= pool.PositionDeltas[iBall][lastDelta];
 			pool.GetBallPosition(iBall, delta.B);
 			::gpk::SBodyForces		& forces				= engine.Integrator.Forces[engine.GetRigidBody(pool.BallToEntity(iBall))];
@@ -59,7 +59,7 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 			forces.Rotation		+= {rotationResult.z, 0, -rotationResult.x};
 		}
 		if(pool.PositionDeltas[iBall].size() > 10) {
-			for(uint32_t iDelta = 0; iDelta < pool.PositionDeltas[iBall].size(); ++iDelta) {
+			for(::gpk::u2_t iDelta = 0; iDelta < pool.PositionDeltas[iBall].size(); ++iDelta) {
 				if(false == engine.IsPhysicsActive(pool.BallToEntity(iBall)))
 					pool.PositionDeltas[iBall].remove_unordered(iDelta--);
 			}
@@ -67,11 +67,11 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 	}
 	return 0;
 }
-::gpk::error_t			d1p::poolGameUpdate		(::d1p::SPoolGame & pool, ::gpk::view<const ::d1p::SEventPlayer> inputEvents, ::gpk::apobj<::d1p::SEventPool> & outputEvents, double secondsElapsed) {
+::gpk::error_t			d1p::poolGameUpdate		(::d1p::SPoolGame & pool, ::gpk::view<const ::d1p::SEventPlayer> inputEvents, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::f3_t secondsElapsed) {
 	pool.LastFrameContactsBall		.clear();
 	pool.LastFrameContactsCushion	.clear();
 
-	const uint32_t			eventOffset				= outputEvents.size();
+	const ::gpk::u2_t			eventOffset				= outputEvents.size();
 
 	::gpk::SEngine			& engine				= pool.Engine;
 	if(pool.MatchState.Flags.PhysicsActive) {
@@ -107,14 +107,14 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 		"\nNotInHand     : %i"
 		"\nInHandAnywhere: %i"
 		"\nUnusedBit     : %i"
-		, (int)matchFlags.TeamActive			
-		, (int)matchFlags.TeamStripped		
-		, (int)matchFlags.StrippedChosen		
-		, (int)matchFlags.PhysicsActive		
-		, (int)matchFlags.GameOver			
-		, (int)matchFlags.NotInHand			
-		, (int)matchFlags.InHandAnywhere		
-		, (int)matchFlags.UnusedBit				
+		, (::gpk::s2_t)matchFlags.TeamActive			
+		, (::gpk::s2_t)matchFlags.TeamStripped		
+		, (::gpk::s2_t)matchFlags.StrippedChosen		
+		, (::gpk::s2_t)matchFlags.PhysicsActive		
+		, (::gpk::s2_t)matchFlags.GameOver			
+		, (::gpk::s2_t)matchFlags.NotInHand			
+		, (::gpk::s2_t)matchFlags.InHandAnywhere		
+		, (::gpk::s2_t)matchFlags.UnusedBit				
 		);
 	return 0;
 }
@@ -130,11 +130,11 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 		"\nLastPocketTeam1: %u"
 		, matchState.Seed
 		, matchState.TimeStart
-		, (float)matchState.TotalSeconds
+		, (::gpk::f2_t)matchState.TotalSeconds
 		, ::gpk::get_value_namep(matchState.Mode)
 		, matchState.CountBalls
-		, (int)matchState.TeamInfo.LastPocketTeam0
-		, (int)matchState.TeamInfo.LastPocketTeam1
+		, (::gpk::s2_t)matchState.TeamInfo.LastPocketTeam0
+		, (::gpk::s2_t)matchState.TeamInfo.LastPocketTeam1
 		);
 	::debugPrintMatchFlags(matchState.Flags);
 	return 0;
@@ -169,12 +169,12 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 		, turnInfo.Time.Start
 		, turnInfo.Time.Shoot
 		, turnInfo.Time.Ended
-		, (int)turnInfo.FirstContact
-		, (int)turnInfo.Player
-		, (int)turnInfo.Team
-		, (int)turnInfo.Continues
-		, (int)turnInfo.Reverse
-		, (int)turnInfo.Foul
+		, (::gpk::s2_t)turnInfo.FirstContact
+		, (::gpk::s2_t)turnInfo.Player
+		, (::gpk::s2_t)turnInfo.Team
+		, (::gpk::s2_t)turnInfo.Continues
+		, (::gpk::s2_t)turnInfo.Reverse
+		, (::gpk::s2_t)turnInfo.Foul
 		//, gpk_xyzw(turnInfo.Orientation)
 		);
 	::d1p::debugPrintStickControl(turnInfo.StickControl);

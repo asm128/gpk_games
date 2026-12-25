@@ -98,18 +98,18 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 //-----------------------------------------------------------------------------
 // Purpose: callback hook for debug text emitted from the Steam API
 //-----------------------------------------------------------------------------
-extern "C" void __cdecl SteamAPIDebugTextHook( int nSeverity, const sc_t *pchDebugText ) {
+extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, const sc_t *pchDebugText ) {
 	// if you're running in the debugger, only warnings (nSeverity >= 1) will be sent
 	// if you add -debug_steamapi to the command-line, a lot of extra informational messages will also be sent
 	error_printf("%s", pchDebugText );
 	if ( nSeverity >= 1 ) {
-		int x = 3;	// place to set a breakpoint for catching API errors
+		::gpk::s2_t x = 3;	// place to set a breakpoint for catching API errors
 		(void)x;
 	}
 }
 
 // Extracts some feature from the command line
-bool ParseCommandLine( const sc_t *pchCmdLine, const sc_t **ppchServerAddress, const sc_t **ppchLobbyID ) {
+::gpk::b8_t ParseCommandLine( const sc_t *pchCmdLine, const sc_t **ppchServerAddress, const sc_t **ppchLobbyID ) {
 	// Look for the +connect ipaddress:port parameter in the command line, Steam will pass this when a user has used the Steam Server browser to find a server for our game and is trying to join it. 
 	const sc_t *pchConnectParam = "+connect ";
 	const sc_t *pchConnect = strstr( pchCmdLine, pchConnectParam );
@@ -180,7 +180,7 @@ bool ParseCommandLine( const sc_t *pchCmdLine, const sc_t **ppchServerAddress, c
 	es_if(::gpk::failed(::gpk::mainWindowCreate(mainWindow, framework.RuntimeValues.PlatformDetail, mainWindow.Input)));
 	gpk_necs(mainWindow.EventQueue.for_each([&app](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { return ::processSystemEvent(app, *sysEvent); }));
 
-	srand((uint32_t)time(0));
+	srand((::gpk::u2_t)time(0));
 
 	::ghg::SGalaxyHellDrawCache	& drawCache			= app.GalaxyHellApp.Game.DrawCache;
 	::gpk::resize(4096 * 1024, drawCache.PixelCoords, drawCache.PixelVertexWeights, drawCache.LightColorsModel, drawCache.LightColorsWorld, drawCache.LightPointsModel, drawCache.LightPointsWorld);
@@ -219,7 +219,7 @@ bool ParseCommandLine( const sc_t *pchCmdLine, const sc_t **ppchServerAddress, c
 	return 0;
 }
 
-::gpk::error_t			update				(SApplication & app, bool exitSignal)	{
+::gpk::error_t			update				(SApplication & app, ::gpk::b8_t exitSignal)	{
 	rvis_if(::gpk::APPLICATION_STATE_EXIT, exitSignal);
 
 	::gpk::SFramework			& framework			= app.Framework;
@@ -238,7 +238,7 @@ bool ParseCommandLine( const sc_t *pchCmdLine, const sc_t **ppchServerAddress, c
 			app.GalaxyHellApp.RenderTargetPool.push_back(app.Framework.RootWindow.BackBuffer);
 			app.Framework.RootWindow.BackBuffer		= app.GalaxyHellApp.RenderTargetQueue[app.GalaxyHellApp.RenderTargetQueue.size() - 1];
 			app.GalaxyHellApp.RenderTargetQueue.pop_back();
-			for(uint32_t iRT = 0; iRT < app.GalaxyHellApp.RenderTargetQueue.size(); ++iRT) {
+			for(::gpk::u2_t iRT = 0; iRT < app.GalaxyHellApp.RenderTargetQueue.size(); ++iRT) {
 				app.GalaxyHellApp.RenderTargetPool.push_back(app.GalaxyHellApp.RenderTargetQueue[iRT]);
 			}
 			app.GalaxyHellApp.RenderTargetQueue.clear();
@@ -259,7 +259,7 @@ bool ParseCommandLine( const sc_t *pchCmdLine, const sc_t **ppchServerAddress, c
 	}
 
 	app.AudioState.emitter.DopplerScaler	= 6.0f; //float(app.GalaxyHellApp.World.PlayState.TimeScale);
-	app.AudioState.FrequencyRatio			= (float)app.GalaxyHellApp.Game.PlayState.SimulatedTime.Scale;
+	app.AudioState.FrequencyRatio			= (::gpk::f2_t)app.GalaxyHellApp.Game.PlayState.SimulatedTime.Scale;
 
 	if(app.GalaxyHellApp.ActiveState == ::ghg::APP_STATE_Play && false == app.GalaxyHellApp.Game.PlayState.GlobalState.Paused) {
 		app.AudioState.PauseAudio(true);

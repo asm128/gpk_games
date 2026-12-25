@@ -8,12 +8,12 @@ thread_local const val document = val::global("document");
 
 // …
 //val canvas = val::global("document").call<val>("createElement", val("canvas"));
-int main() {
+::gpk::s2_t main() {
   val canvas = document.call<val>("getElementById", val("canvas"));
   val ctx = canvas.call<val>("getContext", val("2d"));
   ctx.set("fillStyle", "green");
-  int startX = 0;
-  int startY = 0;
+  ::gpk::s2_t startX = 0;
+  ::gpk::s2_t startY = 0;
   while(true) {
 	  startX += 1;
 	  startY += 2;

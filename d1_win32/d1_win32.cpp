@@ -99,7 +99,7 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 	return 0;
 }
 
-::gpk::error_t			update					(::SApplication& app, bool systemRequestedExit)					{
+::gpk::error_t			update					(::SApplication& app, ::gpk::b8_t systemRequestedExit)					{
 	::gpk::SFramework			& framework				= app.Framework;
 	::gpk::error_t				frameworkResult			= ::gpk::updateFramework(framework);
 	gpk_necs(frameworkResult);
@@ -125,7 +125,7 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 		//gpk_necs(app.D3DApp.CreateDeviceDependentEngineResources(app.D3DApp.DeviceResources->GetD3DDevice(), *app.D1.MainGame.Pool.Engine.Scene->Graphics));
 		gpk_necs(app.D3DApp.CreateDeviceResources(*app.D1.MainGame.Pool.Engine.Scene->Graphics));
 	}
-	app.D3DApp.Text.Update(frameInfo.Seconds.LastFrame, frameInfo.Seconds.Total, (uint32_t)frameInfo.FrameMeter.FramesPerSecond);
+	app.D3DApp.Text.Update(frameInfo.Seconds.LastFrame, frameInfo.Seconds.Total, (::gpk::u2_t)frameInfo.FrameMeter.FramesPerSecond);
 #endif
 
 	//-----------------------------
@@ -153,7 +153,7 @@ static	::gpk::error_t	processSystemEvent	(::SApplication & app, const ::gpk::SEv
 #else 
 	::gpk::SFramework			& framework				= app.Framework;
 	::gpk::prtbgra8d32			backBuffer				= framework.RootWindow.BackBuffer;
-	backBuffer->resize(backBuffer->Color.metrics(), 0xFF000030, (uint32_t)-1);
+	backBuffer->resize(backBuffer->Color.metrics(), 0xFF000030, (::gpk::u2_t)-1);
 	gpk_necs(::d1::d1Draw(app.D1.AppUI, app.D1.MainGame, *backBuffer, framework.FrameInfo.Seconds.Total));
 	memcpy(backBuffer->Color.View.begin(), backBuffer->Color.View.begin(), backBuffer->Color.View.byte_count());
 	//::gpk::grid_mirror_y(framework.RootWindow.BackBuffer->Color.View, backBuffer->Color.View);

@@ -39,7 +39,7 @@ namespace ssg
 			return 0;
 		}
 
-		::gpk::error_t			GetPlayerFilePath			(const uint64_t time, const ::gpk::vcsc_t & playerName, ::gpk::asc_t & playerFilePath)	const	{
+		::gpk::error_t			GetPlayerFilePath			(const ::gpk::u3_t time, const ::gpk::vcsc_t & playerName, ::gpk::asc_t & playerFilePath)	const	{
 			::gpk::au0_t					b64PlayerName				= {};
 			gpk_necs(::gpk::base64Encode(playerName, b64PlayerName));
 			gpk_necs(playerFilePath.append(SavegameFolder));
@@ -63,7 +63,7 @@ namespace ssg
 	::gpk::error_t			setupSSiegeUI			(::gpk::SGUI & gui, ::ssg::SSiegeUI & ssiegeUI);
 
 
-	GDEFINE_ENUM_TYPE(APP_STATE, uint8_t);
+	GDEFINE_ENUM_TYPE(APP_STATE, ::gpk::u0_t);
 	GDEFINE_ENUM_VALUE(APP_STATE, Init		,  0);
 	GDEFINE_ENUM_VALUE(APP_STATE, Welcome	,  1);
 	GDEFINE_ENUM_VALUE(APP_STATE, Home		,  2);
@@ -86,7 +86,7 @@ namespace ssg
 	};
 
 	struct SPlayerState {
-		uint32_t				Stage				= 0;
+		::gpk::u2_t				Stage				= 0;
 	};
 
 	struct SSiegeApp {
@@ -130,10 +130,10 @@ namespace ssg
 		}
 	};
 
-	::gpk::error_t			ssiegeUpdate		(::ssg::SSiegeApp & ssiege, double lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEvents
+	::gpk::error_t			ssiegeUpdate		(::ssg::SSiegeApp & ssiege, ::gpk::f3_t lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEvents
 		, ::gpk::FBool<::gpk::pobj<::ssg::EventSSiege> &, ::gpk::apobj<::ssg::EventSSiege> &> funcHandleEvent
 		);
-	::gpk::error_t			ssiegeDraw			(::ssg::SSiegeApp & ssiege, ::gpk::rtbgra8d32 & backBuffer, bool onlyGUI);
+	::gpk::error_t			ssiegeDraw			(::ssg::SSiegeApp & ssiege, ::gpk::rtbgra8d32 & backBuffer, ::gpk::b8_t onlyGUI);
 } // namespace ssg
 
 #endif // SSIEGE_H_23701

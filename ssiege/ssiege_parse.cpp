@@ -188,7 +188,7 @@ static	::gpk::error_t	parseCommand		(::gpk::apobj<::ssg::EventSSiege> & queue, :
 	::gpk::vcsc_t					commandName, commandArgs;
 	gpk_necs(inputLine.slice(inputLine, 1));
 	if_if(failed(::gpk::split(::gpk::vcs{" "}, inputLine, commandName, commandArgs)), "No arguments provided for command %s.", ::gpk::toString(commandArgs).begin());
-	bool						failed
+	::gpk::b8_t						failed
 		=  -1 == ::parseCommand<::ssg::WORLD_ADMIN>(queue, commandName, commandArgs)
 		&& -1 == ::parseCommand<::ssg::WORLD_EVENT>(queue, commandName, commandArgs)
 		&& -1 == ::parseCommand<::ssg::WORLD_SETUP>(queue, commandName, commandArgs)
