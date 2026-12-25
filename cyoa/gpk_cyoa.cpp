@@ -3,15 +3,15 @@
 
 #define superp(format, ...) printf(format "\n", __VA_ARGS__)
 
-static	::gpk::error_t	fileSize		(FILE* fp) {
+sttc	::gpk::err_t	fileSize		(FILE* fp) {
 	::gpk::u2_t					position		= (::gpk::u2_t)ftell(fp);
 	fseek(fp, 0, SEEK_END);
 	::gpk::u2_t					lastPosition	= (::gpk::u2_t)ftell(fp);
 	fseek(fp, position, SEEK_SET);
-	return (::gpk::s2_t)lastPosition;
+	rtrn (::gpk::s2_t)lastPosition;
 }
 
-static	::gpk::error_t	splitLines		(const ::gpk::asc_t & pageBytes, ::gpk::aobj<::gpk::asc_t> & pageLines) {
+sttc	::gpk::err_t	splitLines		(cnst ::gpk::asc_t & pageBytes, ::gpk::aobj<::gpk::asc_t> & pageLines) {
 	pageLines.clear();
 	::gpk::u2_t					lastOffset		= 0;
 	for(::gpk::u2_t iOffset = 0; iOffset < pageBytes.size(); ++iOffset) {
@@ -30,20 +30,20 @@ static	::gpk::error_t	splitLines		(const ::gpk::asc_t & pageBytes, ::gpk::aobj<:
 		lineToPush.append_string("\n");
 		pageLines.push_back(lineToPush);
 	}
-	return 0;
+	rtrn 0;
 }
 
 tplt <tpnm _tCell>
-static	::gpk::error_t	reverse			(_tCell* elements, ::gpk::u2_t elementCount)	 {
+sttc	::gpk::err_t	reverse			(_tCell* elements, ::gpk::u2_t elementCount)	 {
 	for(::gpk::u2_t i = 0, swapCount = elementCount / 2; i < swapCount; ++i) {
 		_tCell						old				= elements[i];
 		elements[i]				= elements[elementCount - 1 - i];
 		elements[elementCount - 1 - i]	= old;
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	loadLines		(::gpkg::SPage & page, const ::gpk::aachar & pageLines) {
+sttc	::gpk::err_t	loadLines		(::gpkg::SPage & page, cnst ::gpk::aachar & pageLines) {
 	page.TextLines			= pageLines;
 	page.PageJumps			= {};
 	for(::gpk::s2_t iLine = (::gpk::s2_t)page.TextLines.size() - 1; iLine >= 0; --iLine) {
@@ -66,15 +66,15 @@ static	::gpk::error_t	loadLines		(::gpkg::SPage & page, const ::gpk::aachar & pa
 
 
 	::reverse(&page.PageJumps[0], (::gpk::u2_t)page.PageJumps.size());
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			gpkg::loadPage	(const sc_t* folderName, gpkg::SPage & page, ::gpk::u2_t pageIndex) {
+::gpk::err_t			gpkg::loadPage	(cnst sc_t* folderName, gpkg::SPage & page, ::gpk::u2_t pageIndex) {
 	sc_t						fileName[4096]	= {};
 	sprintf_s(fileName, "%s/%u.txt", folderName, pageIndex);
 	FILE						* fp			= 0;
 	if(::gpk::fopen_s(&fp, fileName, "rb")) {
-		return -1;
+		rtrn -1;
 	}
 
 	::gpk::s2_t							textSize		= fileSize(fp);
@@ -86,14 +86,14 @@ static	::gpk::error_t	loadLines		(::gpkg::SPage & page, const ::gpk::aachar & pa
 	::gpk::aachar				pageLines;
 	::splitLines(pageBytes, pageLines);
 	::loadLines(page, pageLines);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::s2_t						gpkg::validJump	(const ::gpk::aobj<gpkg::SJump> & jumps, ::gpk::u2_t indexToTest) {
+::gpk::s2_t						gpkg::validJump	(cnst ::gpk::aobj<gpkg::SJump> & jumps, ::gpk::u2_t indexToTest) {
 	for(::gpk::u2_t iJump = 0; iJump < jumps.size(); ++iJump) {
 		if(jumps[iJump].Jump == indexToTest)
-			return iJump;
+			rtrn iJump;
 	}
-	return -1;
+	rtrn -1;
 }
 

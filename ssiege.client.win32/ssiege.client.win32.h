@@ -16,7 +16,7 @@
 #define SSIEGE_CLIENT_WIN32_H_23701
 
 
-struct SApplication {
+stct SApplication {
 	::gpk::SFramework		Framework	;
 #ifndef DISABLE_D3D11
 	::gpk::SD3DApplication	D3DApp			= {};
@@ -28,7 +28,7 @@ struct SApplication {
 
 	::ssg::SSiegeClient	SSiegeApp			= {};
 
-							SApplication	(::gpk::SRuntimeValues & runtimeValues)	noexcept
+							SApplication	(::gpk::SRuntimeValues & runtimeValues)	nxpt
 	: Framework(runtimeValues) { 
 		if(!Framework.GUI) 
 			Framework.GUI.create(); 

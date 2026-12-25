@@ -14,7 +14,7 @@
 #ifndef GPK_CHESS_H
 #define GPK_CHESS_H
 
-namespace gpk
+nmsp gpk
 {
 	GDEFINE_ENUM_TYPE (CHESS_PIECE, u0_t);
 	GDEFINE_ENUM_VALUE(CHESS_PIECE, None	, 0);
@@ -25,11 +25,11 @@ namespace gpk
 	GDEFINE_ENUM_VALUE(CHESS_PIECE, Bishop	, 5);
 	GDEFINE_ENUM_VALUE(CHESS_PIECE, Pawn	, 6);
 
-	struct SChessBoard {
+	stct SChessBoard {
 		::gpk::img<u0_t>	Cells;
 	};
 
-	struct SChessApp {
+	stct SChessApp {
 		SChessBoard			Board;
 	};
 

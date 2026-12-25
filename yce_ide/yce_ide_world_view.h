@@ -32,7 +32,7 @@
 #ifndef SSIEGE_WORLD_H_23701
 #define SSIEGE_WORLD_H_23701
 
-namespace ssg
+nmsp ssg
 {
 	GDEFINE_ENUM_TYPE (TERRAIN_TYPE, ::gpk::u0_t);
 	GDEFINE_ENUM_VALUE(TERRAIN_TYPE, Soil		, 0);
@@ -143,95 +143,95 @@ namespace ssg
 	GDEFINE_ENUM_VALUE(WEAR_LOCATION, Mouth		,11);
 	GDEFINE_ENUM_VALUE(WEAR_LOCATION, Lips		,12);
  
-	struct SWearable	{ ::gpk::u2_t Color; };
-	struct SDrink		{ ::gpk::u2_t Color; };
-	struct SFood		{ ::gpk::u2_t Color; };
-	struct SPet			{ ::gpk::u2_t Color; };
-	struct STree		{ ::gpk::u2_t Color; };
-	struct STool		{ ::gpk::u2_t Color; };
-	struct SRiver		{ ::gpk::u2_t Color; };
-	struct SBridge		{ ::gpk::u2_t Color; };
-	struct SVehicle		{ ::gpk::u2_t Color; };
-	struct SWeapon		{ ::gpk::u2_t Color; };
-	struct SChest		{ ::gpk::u2_t Color; };
-	struct SBox			{ ::gpk::u2_t Color; };
+	stct SWearable	{ ::gpk::u2_t Color; };
+	stct SDrink		{ ::gpk::u2_t Color; };
+	stct SFood		{ ::gpk::u2_t Color; };
+	stct SPet			{ ::gpk::u2_t Color; };
+	stct STree		{ ::gpk::u2_t Color; };
+	stct STool		{ ::gpk::u2_t Color; };
+	stct SRiver		{ ::gpk::u2_t Color; };
+	stct SBridge		{ ::gpk::u2_t Color; };
+	stct SVehicle		{ ::gpk::u2_t Color; };
+	stct SWeapon		{ ::gpk::u2_t Color; };
+	stct SChest		{ ::gpk::u2_t Color; };
+	stct SBox			{ ::gpk::u2_t Color; };
 
-	struct STown {
+	stct STown {
 		::gpk::vcc				Name;
 		::gpk::u2_t				Country;
 
-		::gpk::error_t			Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t			Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(::gpk::saveView(output, Name)); 
 			gpk_necs(::gpk::savePOD (output, Country)); 
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t			Load				(::gpk::vcu0_t & input)	{ 
+		::gpk::err_t			Load				(::gpk::vcu0_t & input)	{ 
 			gpk_necs(::gpk::loadLabel(input, Name)); 
 			gpk_necs(::gpk::loadPOD  (input, Country)); 
-			return 0;
+			rtrn 0;
 		}
 	};
 
-	struct SMiniMe {
+	stct SMiniMe {
 		::gpk::vcc				Name;
 		::gpk::u2_t				Hangar;
 
-		::gpk::error_t			Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t			Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(::gpk::saveView(output, Name)); 
 			gpk_necs(::gpk::savePOD (output, Hangar)); 
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t			Load				(::gpk::vcu0_t & input)	{ 
+		::gpk::err_t			Load				(::gpk::vcu0_t & input)	{ 
 			gpk_necs(::gpk::loadLabel(input, Name)); 
 			gpk_necs(::gpk::loadPOD  (input, Hangar)); 
-			return 0;
+			rtrn 0;
 		}
 	};
 
-	struct SHangar {
+	stct SHangar {
 		::gpk::n2u1_t			Size;
 		assiegeid				Furniture;
 
-		::gpk::error_t			Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t			Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(::gpk::savePOD (output, Size)); 
 			gpk_necs(::gpk::saveView(output, Furniture)); 
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t			Load				(::gpk::vcu0_t & input)	{ 
+		::gpk::err_t			Load				(::gpk::vcu0_t & input)	{ 
 			gpk_necs(::gpk::loadPOD (input, Size)); 
 			gpk_necs(::gpk::loadView(input, Furniture)); 
-			return 0;
+			rtrn 0;
 		}
 	};
 
-	struct SWorldArea {
+	stct SWorldArea {
 		::gpk::n2u2_t			Offset;
 		::gpk::au2_t				Hangars;
 		::gpk::au2_t				Characters;
 
-		::gpk::error_t			Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t			Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(::gpk::savePOD (output, Offset)); 
 			gpk_necs(::gpk::saveView(output, Hangars)); 
 			gpk_necs(::gpk::saveView(output, Characters)); 
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t			Load				(::gpk::vcu0_t & input)	{ 
+		::gpk::err_t			Load				(::gpk::vcu0_t & input)	{ 
 			gpk_necs(::gpk::loadPOD (input, Offset)); 
 			gpk_necs(::gpk::loadView(input, Hangars)); 
 			gpk_necs(::gpk::loadView(input, Characters)); 
-			return 0;
+			rtrn 0;
 		}
 	};
 
-	struct SWorldTiles {
+	stct SWorldTiles {
 		gpk::apimg8bgra			Values;
 		gpk::apobj<SWorldArea>	Blocks;
 
-		::gpk::error_t			Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t			Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(::gpk::savePOD(output, Values.size())); 
 			for(::gpk::u2_t iValueMap = 0; iValueMap < Values.size(); ++iValueMap)
 				gpk_necall(::gpk::saveImage<::gpk::bgra>(output, Values[iValueMap]->View), "Failed to load tile map %i", iValueMap);
@@ -240,9 +240,9 @@ namespace ssg
 			for(::gpk::u2_t iBlock = 0; iBlock < Blocks.size(); ++iBlock)
 				gpk_necall(Blocks[iBlock]->Save(output), "Failed to load world area %i", iBlock);
 
-			return 0; 
+			rtrn 0; 
 		}
-		::gpk::error_t			Load				(::gpk::vcu0_t & input) { 
+		::gpk::err_t			Load				(::gpk::vcu0_t & input) { 
 			::gpk::u2_t					valuesSize;
 			gpk_necs(::gpk::loadPOD(input, valuesSize)); 
 			gpk_necs(Values.reserve(valuesSize));
@@ -260,18 +260,18 @@ namespace ssg
 				gpk_necall(block->Load(input), "Failed to load world area block %i", iBlock);
 				gpk_necs(Blocks.push_back(block));
 			}
-			return 0; 
+			rtrn 0; 
 		}
 	};
 
 #pragma pack(push, 1)
-	struct SWorldConfig {
+	stct SWorldConfig {
 		::gpk::u3_t				Seed					= ::gpk::noise1DBase(::gpk::timeCurrentInUs());
 		::gpk::n2u0_t				BlockSize				= {255, 255};
 		::gpk::n2u2_t			WorldSizeInBlocks		= {};	// in blocks
 	};
 
-	struct SWorldState {
+	stct SWorldState {
 		::gpk::u3_t				TimeCreated				= (::gpk::u3_t)::gpk::timeCurrentInMs();
 		::gpk::u3_t				TimeOffset				= {};
 		::gpk::u2_t				DaylightOffsetMinutes	= 90;
@@ -281,14 +281,14 @@ namespace ssg
 	};
 #pragma pack(pop)
 
-	struct SWorldView {
+	stct SWorldView {
 		SWorldState				WorldState;
 		SWorldConfig			WorldConfig;
 		::gpk::apod<SHangar>	Hangars;
 		::gpk::aobj<SMiniMe>	Characters;
 		SWorldTiles				Tiles;
 
-		::gpk::error_t			Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t			Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(::gpk::savePOD(output, WorldConfig)); 
 			gpk_necs(::gpk::savePOD(output, WorldState)); 
 			gpk_necs(::gpk::saveView(output, Hangars));
@@ -297,10 +297,10 @@ namespace ssg
 				gpk_necall(Characters[iCharacter].Save(output), "Failed to save character %i", iCharacter);
 
 			gpk_necs(Tiles.Save(output));
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::error_t			Load				(::gpk::vcu0_t & input)	{ 
+		::gpk::err_t			Load				(::gpk::vcu0_t & input)	{ 
 			gpk_necs(::gpk::loadPOD(input, WorldConfig)); 
 			gpk_necs(::gpk::loadPOD(input, WorldState)); 
 			gpk_necs(::gpk::loadView(input, Hangars));
@@ -313,7 +313,7 @@ namespace ssg
 			}
 
 			gpk_necs(Tiles.Load(input));
-			return 0;
+			rtrn 0;
 		}
 	};
 } // namespace ssg

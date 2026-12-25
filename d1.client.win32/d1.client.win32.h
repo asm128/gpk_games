@@ -1,7 +1,8 @@
+#include "../../gpk/llc/gpk_platform_globals.h"
 #ifndef D1_CLIENT_WIN32_H
 #define D1_CLIENT_WIN32_H
 
-namespace d1 
+nmsp d1 
 {
 }
 

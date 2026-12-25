@@ -9,7 +9,7 @@
 #ifndef CED_DEMO_08_H_298837492837
 #define CED_DEMO_08_H_298837492837
 
-struct SApplication {
+stct SApplication {
 	::gpk::SFramework		Framework;
 
 	::std::mutex			LockGUI;

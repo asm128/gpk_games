@@ -1,12 +1,12 @@
 #include "yce_ide_handle.h"
 #include "yce_ide_event_args.h"
 
-::gpk::error_t	ssg::handleACTION_CHAR		(::ssg::SSiegeApp & app, const ::ssg::EViewMe & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
+::gpk::err_t	ssg::handleACTION_CHAR		(::ssg::SSiegeApp & app, cnst ::ssg::EViewMe & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
 	(void)outputEvents; (void)app; 
-	const ::ssg::SArgsEvent	& eventArgs				= *(const ::ssg::SArgsEvent*)gameEvent.Data.begin();
+	cnst ::ssg::SArgsEvent	& eventArgs				= *(cnst ::ssg::SArgsEvent*)gameEvent.Data.begin();
 	::ssg::printArgsEvent(eventArgs);
 	switch(gameEvent.Type) { 
-	default: gpk_warning_unhandled_event(gameEvent); break; 
+	dflt: gpk_warning_unhandled_event(gameEvent); break; 
 	case ::ssg::ACTION_CHAR_Walk	: gpk_warning_not_implemented(gameEvent); break;
 	case ::ssg::ACTION_CHAR_Turn	: gpk_warning_not_implemented(gameEvent); break;
 	case ::ssg::ACTION_CHAR_Rush	: gpk_warning_not_implemented(gameEvent); break;
@@ -24,15 +24,15 @@
 	case ::ssg::ACTION_CHAR_Throw	: gpk_warning_not_implemented(gameEvent); break;
 	case ::ssg::ACTION_CHAR_Sleep	: gpk_warning_not_implemented(gameEvent); break;
 	} 
-	return 0; 
+	rtrn 0; 
 }
 
-::gpk::error_t	ssg::handleWORLD_ADMIN		(::ssg::SSiegeApp & app, const ::ssg::EViewAdminWorld & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
+::gpk::err_t	ssg::handleWORLD_ADMIN		(::ssg::SSiegeApp & app, cnst ::ssg::EViewAdminWorld & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
 	(void)outputEvents; (void)app; 
-	const ::ssg::SArgsEvent	& eventArgs				= *(const ::ssg::SArgsEvent*)gameEvent.Data.begin();
+	cnst ::ssg::SArgsEvent	& eventArgs				= *(cnst ::ssg::SArgsEvent*)gameEvent.Data.begin();
 	::ssg::printArgsEvent(eventArgs);
 	switch(gameEvent.Type) { 
-	default: gpk_warning_unhandled_event(gameEvent); break; 
+	dflt: gpk_warning_unhandled_event(gameEvent); break; 
 	case ::ssg::WORLD_ADMIN_Create		: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_ADMIN_Rename		: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_ADMIN_Delete		: gpk_warning_not_implemented(gameEvent); break; 
@@ -45,15 +45,15 @@
 	case ::ssg::WORLD_ADMIN_Initialize	: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_ADMIN_Reset		: gpk_warning_not_implemented(gameEvent); break; 
 	} 
-	return 0; 
+	rtrn 0; 
 }
 
-::gpk::error_t	ssg::handleWORLD_EVENT		(::ssg::SSiegeApp & app, const ::ssg::EViewWorld & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
+::gpk::err_t	ssg::handleWORLD_EVENT		(::ssg::SSiegeApp & app, cnst ::ssg::EViewWorld & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
 	(void)outputEvents; (void)app; 
-	const ::ssg::SArgsEvent	& eventArgs				= *(const ::ssg::SArgsEvent*)gameEvent.Data.begin();
+	cnst ::ssg::SArgsEvent	& eventArgs				= *(cnst ::ssg::SArgsEvent*)gameEvent.Data.begin();
 	::ssg::printArgsEvent(eventArgs);
 	switch(gameEvent.Type) { 
-	default: gpk_warning_unhandled_event(gameEvent); break; 
+	dflt: gpk_warning_unhandled_event(gameEvent); break; 
 	case ::ssg::WORLD_EVENT_Tick			: 
 		//gpk_warning_not_implemented(gameEvent); 
 		break;
@@ -66,34 +66,34 @@
 	case ::ssg::WORLD_EVENT_Wildfire		: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_EVENT_Flood			: gpk_warning_not_implemented(gameEvent); break; 
 	} 
-	return 0; 
+	rtrn 0; 
 }
 
-::gpk::error_t	ssg::handleCLIENT_ASKS		(::ssg::SSiegeApp & app, const ::ssg::EViewClient & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
+::gpk::err_t	ssg::handleCLIENT_ASKS		(::ssg::SSiegeApp & app, cnst ::ssg::EViewClient & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
 	(void)outputEvents; (void)app; 
 	switch(gameEvent.Type) { 
-	default: gpk_warning_unhandled_event(gameEvent); break; 
+	dflt: gpk_warning_unhandled_event(gameEvent); break; 
 	case ::ssg::CLIENT_ASKS_Join: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::CLIENT_ASKS_Quit: gpk_warning_not_implemented(gameEvent); break; 
 	} 
-	return 0; 
+	rtrn 0; 
 }
 
-::gpk::error_t	ssg::handleWORLD_SETUP		(::ssg::SSiegeApp & world, const ::ssg::EViewWorldSetup & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
+::gpk::err_t	ssg::handleWORLD_SETUP		(::ssg::SSiegeApp & world, cnst ::ssg::EViewWorldSetup & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
 	(void)outputEvents; (void)world; 
 	switch(gameEvent.Type) { 
-	default: gpk_warning_unhandled_event(gameEvent); break; 
+	dflt: gpk_warning_unhandled_event(gameEvent); break; 
 	case ::ssg::WORLD_SETUP_Seed		: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_SETUP_MaxPlayers	: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_SETUP_BlockSize	: gpk_warning_not_implemented(gameEvent); break; 
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t	ssg::handleWORLD_VALUE		(::ssg::SSiegeApp & world, const ::ssg::EViewWorldValue & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
+::gpk::err_t	ssg::handleWORLD_VALUE		(::ssg::SSiegeApp & world, cnst ::ssg::EViewWorldValue & gameEvent, ::gpk::apobj<::ssg::EventSSiege> & outputEvents) { 
 	(void)outputEvents; (void)world; 
 	switch(gameEvent.Type) { 
-	default: gpk_warning_unhandled_event(gameEvent); break; 
+	dflt: gpk_warning_unhandled_event(gameEvent); break; 
 	case ::ssg::WORLD_VALUE_TimeCreated				: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_VALUE_TimeOffset				: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_VALUE_DaylightOffsetMinutes	: gpk_warning_not_implemented(gameEvent); break; 
@@ -102,5 +102,5 @@
 	case ::ssg::WORLD_VALUE_WorldSize				: gpk_warning_not_implemented(gameEvent); break; 
 	case ::ssg::WORLD_VALUE_TimeScale				: gpk_warning_not_implemented(gameEvent); break; 
 	}
-	return 0;
+	rtrn 0;
 }

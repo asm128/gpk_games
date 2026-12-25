@@ -1,9 +1,9 @@
 #include "gpk_pool_game_update.h"
 
-::gpk::error_t		d1p::SPoolGame::AdvanceTurn	(::gpk::apobj<::d1p::SEventPool> & outputEvents) { 
+::gpk::err_t		d1p::SPoolGame::AdvanceTurn	(::gpk::apobj<::d1p::SEventPool> & outputEvents) { 
 	::d1p::SMatchFlags		& matchFlags				= MatchState.Flags;
 	if(matchFlags.GameOver)
-		return 0;
+		rtrn 0;
 
 	if(ActiveTurn().Continues) 
 		ActiveTurn().Continues	= false;
@@ -14,48 +14,48 @@
 	}
 	gpk_necs(Engine.SetHidden(ActiveStickEntity(), false));
 	::d1p::STurnInfo							newTurn					= {{(::gpk::u3_t)::gpk::timeCurrentInMs()}, 0, ActivePlayer(), ActiveTeam()};
-	const ::d1p::SArgsMatchEvent				argsMatch				= {MatchState.TotalSeconds, (::gpk::u1_t)TurnHistory.push_back(newTurn)};
-	return ::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_MATCH_EVENT, ::d1p::MATCH_EVENT_TurnStart, argsMatch);	// Report turn start for player
+	cnst ::d1p::SArgsMatchEvent				argsMatch				= {MatchState.TotalSeconds, (::gpk::u1_t)TurnHistory.push_back(newTurn)};
+	rtrn ::gpk::eventEnqueueChild(outputEvents, ::d1p::POOL_EVENT_MATCH_EVENT, ::d1p::MATCH_EVENT_TurnStart, argsMatch);	// Report turn start for player
 }
 
-::gpk::error_t		d1p::SPoolGame::Save						(::gpk::au0_t & bytes)	const	{
+::gpk::err_t		d1p::SPoolGame::Save						(::gpk::au0_t & bytes)	cnst	{
 	gpk_necs(::gpk::savePOD (bytes, MatchState		));
-	gpk_necs(::gpk::saveView(bytes, ::gpk::view<const ::d1p::SPoolTeam	>{Teams		}));
-	gpk_necs(::gpk::saveView(bytes, ::gpk::view<const ::gpk::bgra		>{BallColors}));
+	gpk_necs(::gpk::saveView(bytes, ::gpk::view<cnst ::d1p::SPoolTeam	>{Teams		}));
+	gpk_necs(::gpk::saveView(bytes, ::gpk::view<cnst ::gpk::bgra		>{BallColors}));
 	gpk_necs(::gpk::savePOD (bytes, Entities		));
 	gpk_necs(::gpk::saveView(bytes, TurnHistory		));
 	gpk_necs(::gpk::saveView(bytes, BallEventHistory));
-	return Engine.Save(bytes);
+	rtrn Engine.Save(bytes);
 }
 
-::gpk::error_t		d1p::SPoolGame::Load						(::gpk::vcu0_t & bytes)			{
+::gpk::err_t		d1p::SPoolGame::Load						(::gpk::vcu0_t & bytes)			{
 	gpk_necs(::gpk::loadPOD (bytes, MatchState		));
 	gpk_necs(::gpk::loadView(bytes, Teams			));
 	gpk_necs(::gpk::loadView(bytes, BallColors		));
 	gpk_necs(::gpk::loadPOD (bytes, Entities		));
 	gpk_necs(::gpk::loadView(bytes, TurnHistory		));
 	gpk_necs(::gpk::loadView(bytes, BallEventHistory));
-	return Engine.Load(bytes);
+	rtrn Engine.Load(bytes);
 }
 
-static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::f3_t secondsElapsed) {
+sttc	::gpk::err_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::f3_t secondsElapsed) {
 	for(::gpk::u0_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
-		const ::gpk::u2_t			lastDelta				= pool.PositionDeltas[iBall].push_back({});
+		cnst ::gpk::u2_t			lastDelta				= pool.PositionDeltas[iBall].push_back({});
 		pool.GetBallPosition(iBall, pool.PositionDeltas[iBall][lastDelta].A);
 	}
 
 	gpk_necs(::d1p::poolGamePhysicsUpdate(pool, outputEvents, secondsElapsed));
 
-	const ::gpk::f2_t				radius					= pool.MatchState.Board.BallRadius;
-	const ::gpk::f2_t				diameter				= radius * 2;
+	cnst ::gpk::f2_t				radius					= pool.MatchState.Board.BallRadius;
+	cnst ::gpk::f2_t				diameter				= radius * 2;
 	::gpk::SEngine			& engine				= pool.Engine;
 	for(::gpk::u0_t iBall = 0; iBall < pool.MatchState.CountBalls; ++iBall) {
 		if(engine.IsPhysicsActive(pool.Entities.Balls[iBall])) {
-			const ::gpk::u2_t			lastDelta				= pool.PositionDeltas[iBall].size() - 1;
+			cnst ::gpk::u2_t			lastDelta				= pool.PositionDeltas[iBall].size() - 1;
 			::gpk::line3f32			& delta					= pool.PositionDeltas[iBall][lastDelta];
 			pool.GetBallPosition(iBall, delta.B);
 			::gpk::SBodyForces		& forces				= engine.Integrator.Forces[engine.GetRigidBody(pool.BallToEntity(iBall))];
-			const ::gpk::n3f2_t		rotationResult			= (delta.B - delta.A) / diameter * ::gpk::math_2pi;
+			cnst ::gpk::n3f2_t		rotationResult			= (delta.B - delta.A) / diameter * ::gpk::math_2pi;
 			forces.Rotation		+= {rotationResult.z, 0, -rotationResult.x};
 		}
 		if(pool.PositionDeltas[iBall].size() > 10) {
@@ -65,13 +65,13 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 			}
 		}
 	}
-	return 0;
+	rtrn 0;
 }
-::gpk::error_t			d1p::poolGameUpdate		(::d1p::SPoolGame & pool, ::gpk::view<const ::d1p::SEventPlayer> inputEvents, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::f3_t secondsElapsed) {
+::gpk::err_t			d1p::poolGameUpdate		(::d1p::SPoolGame & pool, ::gpk::view<cnst ::d1p::SEventPlayer> inputEvents, ::gpk::apobj<::d1p::SEventPool> & outputEvents, ::gpk::f3_t secondsElapsed) {
 	pool.LastFrameContactsBall		.clear();
 	pool.LastFrameContactsCushion	.clear();
 
-	const ::gpk::u2_t			eventOffset				= outputEvents.size();
+	cnst ::gpk::u2_t			eventOffset				= outputEvents.size();
 
 	::gpk::SEngine			& engine				= pool.Engine;
 	if(pool.MatchState.Flags.PhysicsActive) {
@@ -93,11 +93,11 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 
 	gpk_necs(::d1p::evaluateTurnProgress(pool, outputEvents, eventOffset));
 
-	return 0;
+	rtrn 0;
 }
 
 
-::gpk::error_t	debugPrintMatchFlags	(const ::d1p::SMatchFlags & matchFlags) { 
+::gpk::err_t	debugPrintMatchFlags	(cnst ::d1p::SMatchFlags & matchFlags) { 
 	info_printf("Match flags:"
 		"\nTeamActive    : %i"
 		"\nTeamStripped  : %i"
@@ -116,10 +116,10 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 		, (::gpk::s2_t)matchFlags.InHandAnywhere		
 		, (::gpk::s2_t)matchFlags.UnusedBit				
 		);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t	d1p::debugPrintMatchState	(const ::d1p::SMatchState & matchState) { 
+::gpk::err_t	d1p::debugPrintMatchState	(cnst ::d1p::SMatchState & matchState) { 
 	info_printf("Match state:"
 		"\nSeed         : %llu"
 		"\nTimeStart    : %llu"
@@ -137,10 +137,10 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 		, (::gpk::s2_t)matchState.TeamInfo.LastPocketTeam1
 		);
 	::debugPrintMatchFlags(matchState.Flags);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t	d1p::debugPrintStickControl	(const ::d1p::SStickControl & stickControl) { 
+::gpk::err_t	d1p::debugPrintStickControl	(cnst ::d1p::SStickControl & stickControl) { 
 	info_printf("Stick control:"
 		"\nShift     : {%f, %f}"
 		"\nAngle     : %f"
@@ -151,10 +151,10 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 		, stickControl.Pitch		
 		, stickControl.Velocity	
 		);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t	d1p::debugPrintTurnInfo		(const ::d1p::STurnInfo & turnInfo) { 
+::gpk::err_t	d1p::debugPrintTurnInfo		(cnst ::d1p::STurnInfo & turnInfo) { 
 	info_printf("Turn info:"
 		"\nTimeStart   : %lli"
 		"\nTimeShoot   : %lli"
@@ -178,5 +178,5 @@ static	::gpk::error_t	poolGameUpdateShot		(::d1p::SPoolGame & pool, ::gpk::apobj
 		//, gpk_xyzw(turnInfo.Orientation)
 		);
 	::d1p::debugPrintStickControl(turnInfo.StickControl);
-	return 0;
+	rtrn 0;
 }
