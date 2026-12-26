@@ -12,7 +12,9 @@
 #include "gpk_app_impl.h"
 #include "gpk_bitmap_target.h"
 
+#if !defined(DISABLE_D3D11)
 #include <DirectXColors.h>
+#endif
 
 GPK_DEFINE_APPLICATION_ENTRY_POINT(::SApplication, "SSiege Client v0.1");
 
@@ -151,11 +153,13 @@ sttc	::gpk::err_t	processSystemEvent	(::SApplication & app, cnst ::gpk::SEventSy
 #endif
 
 	//-----------------------------
+#if defined(GPK_WINDOWS)
 	::gpk::STimer				& timer					= app.Framework.Timer;
 	sc_t						buffer	[256]			= {};
 	sprintf_s(buffer, "[%u x %u]. FPS: %g. Last frame seconds: %g.", mainWindow.Size.x, mainWindow.Size.y, 1 / timer.LastTimeSeconds, timer.LastTimeSeconds);
 	::HWND						windowHandle			= mainWindow.PlatformDetail.WindowHandle;
 	SetWindowTextA(windowHandle, buffer);
+#endif
 	
 	rtrn ::gpk::updateFramework(framework);
 }

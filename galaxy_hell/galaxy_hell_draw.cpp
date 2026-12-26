@@ -133,7 +133,7 @@ sttc	::gpk::err_t	drawScoreParticles
 		::gpk::apod<::gpk::n2u1_t>	dstCoords;
 
 		sc_t						textToShow[64]		= {};
-		sprintf_s(textToShow, "%i", particle.Score);
+		::gpk::sprintf_s(textToShow, "%i", particle.Score);
 		cnst ::gpk::vcs			finalText			= textToShow;
 		::gpk::rect2i16				rectText			= {{}, {::gpk::s1_t(font.CharSize.x * finalText.size()), font.CharSize.y}};
 		rectText.Offset = (pixelCoord - ::gpk::n2s1_t{::gpk::s1_t(rectText.Size.x >> 1), ::gpk::s1_t(rectText.Size.y >> 1)});

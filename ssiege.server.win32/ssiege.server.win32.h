@@ -2,8 +2,10 @@
 #include "gpk_server_app.h"
 #include "gpk_framework.h"
 
-//#define DISABLE_D3D11
-//#define DISABLE_XAUDIO2
+#if !defined(GPK_WINDOWS)
+#define DISABLE_D3D11
+#define DISABLE_XAUDIO2
+#endif
 
 #ifndef DISABLE_D3D11
 #	include "gpk_engine_d3d_app.h"

@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.13.12514.329 stable
@@ -13,10 +13,6 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "galaxy_hell", "galaxy_hell\galaxy_hell.vcxproj", "{6BCC32C5-95C9-4D90-8CB9-E29B2DA2BFC2}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "llc", "..\gpk\llc\llc.vcxproj", "{830AB681-B788-47D4-9767-BA4E0792F682}"
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cyoa", "cyoa\cyoa.vcxproj", "{A2D22139-F3C5-4810-B9DE-D9972028C92B}"
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "cyoa_console", "cyoa_console\cyoa_console.vcxproj", "{EB10A092-61B3-4D6E-881C-EAA7D965A115}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "mine_hell", "mine_hell\mine_hell.vcxproj", "{BCF04439-8A24-4F59-A4DC-CF9E5DAA9217}"
 EndProject
@@ -105,18 +101,6 @@ Global
 		{830AB681-B788-47D4-9767-BA4E0792F682}.Release|x64.Build.0 = Release|x64
 		{830AB681-B788-47D4-9767-BA4E0792F682}.ReleaseWithoutAsm|x64.ActiveCfg = Release|x64
 		{830AB681-B788-47D4-9767-BA4E0792F682}.ReleaseWithoutAsm|x64.Build.0 = Release|x64
-		{A2D22139-F3C5-4810-B9DE-D9972028C92B}.Debug|x64.ActiveCfg = Debug|x64
-		{A2D22139-F3C5-4810-B9DE-D9972028C92B}.Debug|x64.Build.0 = Debug|x64
-		{A2D22139-F3C5-4810-B9DE-D9972028C92B}.Release|x64.ActiveCfg = Release|x64
-		{A2D22139-F3C5-4810-B9DE-D9972028C92B}.Release|x64.Build.0 = Release|x64
-		{A2D22139-F3C5-4810-B9DE-D9972028C92B}.ReleaseWithoutAsm|x64.ActiveCfg = Release|x64
-		{A2D22139-F3C5-4810-B9DE-D9972028C92B}.ReleaseWithoutAsm|x64.Build.0 = Release|x64
-		{EB10A092-61B3-4D6E-881C-EAA7D965A115}.Debug|x64.ActiveCfg = Debug|x64
-		{EB10A092-61B3-4D6E-881C-EAA7D965A115}.Debug|x64.Build.0 = Debug|x64
-		{EB10A092-61B3-4D6E-881C-EAA7D965A115}.Release|x64.ActiveCfg = Release|x64
-		{EB10A092-61B3-4D6E-881C-EAA7D965A115}.Release|x64.Build.0 = Release|x64
-		{EB10A092-61B3-4D6E-881C-EAA7D965A115}.ReleaseWithoutAsm|x64.ActiveCfg = Release|x64
-		{EB10A092-61B3-4D6E-881C-EAA7D965A115}.ReleaseWithoutAsm|x64.Build.0 = Release|x64
 		{BCF04439-8A24-4F59-A4DC-CF9E5DAA9217}.Debug|x64.ActiveCfg = Debug|x64
 		{BCF04439-8A24-4F59-A4DC-CF9E5DAA9217}.Debug|x64.Build.0 = Debug|x64
 		{BCF04439-8A24-4F59-A4DC-CF9E5DAA9217}.Release|x64.ActiveCfg = Release|x64

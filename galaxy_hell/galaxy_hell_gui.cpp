@@ -374,7 +374,7 @@ sttc	::gpk::err_t	guiHandleHome		(::ghg::SGalaxyHellApp & app, ::gpk::SGUI & /*g
 		game.PlayState.Constants.Players = (::gpk::u2_t)app.TunerPlayerCount->ValueCurrent;
 		for(::gpk::u2_t iPlayer = app.Players.size(); iPlayer < app.Game.PlayState.Constants.Players; ++iPlayer) {
 			sc_t				text [64]			= {};
-			sprintf_s(text, "Player %i", app.Players.size() + 1);
+			::gpk::sprintf_s(text, "Player %i", app.Players.size() + 1);
 			app.AddNewPlayer(text);
 		}
 		for(::gpk::u2_t iPlayer = 0; iPlayer < app.Players.size(); ++iPlayer) {
@@ -462,13 +462,13 @@ sttc	::gpk::err_t	sprintfTime			(cnst sc_t *prefix, sc_t (&dest)[_nStorageSize],
 	::gpk::u2_t					timeMinutes			= (::gpk::s2_t)seconds / 60 % 60;
 	::gpk::u2_t					timeSeconds			= (::gpk::s2_t)seconds % 60;
 	::gpk::u2_t					timeCents			= ::gpk::s2_t (seconds * 10) % 10;
-	sprintf_s(dest, "%s%i:%.2i:%.2i.%.2i", prefix, timeHours, timeMinutes, timeSeconds, timeCents);
+	::gpk::sprintf_s(dest, "%s%i:%.2i:%.2i.%.2i", prefix, timeHours, timeMinutes, timeSeconds, timeCents);
 	rtrn 0;
 }
 
 tplt<::gpk::uP_t _bufSize>
 sttc	::gpk::err_t	sprintfScore		(sc_t (&buffer)[_bufSize], cnst ::gpk::SSpaceshipScore & shipScore, cnst ::gpk::f3_t nitro) { 
-	rtrn sprintf_s(buffer, "%c %llu  %c %llu  %c %llu  %c %llu  %c %.2f", 4, shipScore.Score, 94, shipScore.Shots, 1, (::gpk::u3_t)shipScore.KilledShips, 2, (::gpk::u3_t)shipScore.KilledOrbiters, 24, nitro);
+	rtrn ::gpk::sprintf_s(buffer, "%c %llu  %c %llu  %c %llu  %c %llu  %c %.2f", 4, shipScore.Score, 94, shipScore.Shots, 1, (::gpk::u3_t)shipScore.KilledShips, 2, (::gpk::u3_t)shipScore.KilledOrbiters, 24, nitro);
 }
 
 sttc	::gpk::err_t	uiPlayerUpdateHome	(::ghg::SUIPlayer & uiPlayer, ::gpk::u1_t iPlayer, cnst ::gpk::vcsc_t playerName, cnst ::gpk::bgra & shipColor, cnst ::gpk::SSpaceshipScore & shipScore, cnst ::gpk::f3_t nitro) { 
@@ -607,7 +607,7 @@ sttc	::gpk::err_t	guiUpdatePlay		(::ghg::SGalaxyHellApp & app) {
 	::gpk::SDialog				& dialog			= app.DialogPerState[::ghg::APP_STATE_Play];
 	::gpk::SGUI					& gui				= *dialog.GUI;
 
-	sprintf_s(app.UIPlay.TextLevel.Storage, "Level: %i", game.PlayState.GlobalState.Stage);
+	::gpk::sprintf_s(app.UIPlay.TextLevel.Storage, "Level: %i", game.PlayState.GlobalState.Stage);
 	sprintfTime("Total Time: "	, app.UIPlay.TextTimeReal	.Storage, game.PlayState.GlobalState.UserTime.Played);
 	sprintfTime("Stage Time: "	, app.UIPlay.TextTimeStage	.Storage, game.PlayState.TimeRealStage);
 	::gpk::controlTextSet(gui, 1 + ::ghg::UI_PLAY_Level		, ::gpk::vcs{app.UIPlay.TextLevel		.Storage});
@@ -649,7 +649,7 @@ sttc	::gpk::err_t	guiUpdateHome				(::ghg::SGalaxyHellApp & app, ::gpk::vpobj<::
 		if(app.Players.size() <= iPlayer) {
 			::std::lock_guard			lock						(app.Game.LockUpdate);
 			sc_t text [64] = {};
-			sprintf_s(text, "Player %i", app.Players.size() + 1);
+			::gpk::sprintf_s(text, "Player %i", app.Players.size() + 1);
 			app.AddNewPlayer(text);
 		}
 

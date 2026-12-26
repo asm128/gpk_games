@@ -12,7 +12,9 @@
 #include "gpk_app_impl.h"
 #include "gpk_bitmap_target.h"
 
+#if !defined(DISABLE_D3D11)
 #include <DirectXColors.h>
+#endif
 
 usng ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
 GPK_USING_TYPEINT();
@@ -127,11 +129,13 @@ sttc	::gpk::err_t	processSystemEvent		(::SApplication & app, cnst ::gpk::SEventS
 #endif
 
 	//-----------------------------
+#if defined(GPK_WINDOWS)
 	::gpk::STimer				& timer					= app.Framework.Timer;
 	sc_t						buffer	[256]			= {};
 	sprintf_s(buffer, "[%u x %u]. FPS: %g. Last frame seconds: %g.", mainWindow.Size.x, mainWindow.Size.y, 1 / timer.LastTimeSeconds, timer.LastTimeSeconds);
 	::HWND						windowHandle			= mainWindow.PlatformDetail.WindowHandle;
 	SetWindowTextA(windowHandle, buffer);
+#endif
 	
 	rtrn ::gpk::updateFramework(framework);
 }

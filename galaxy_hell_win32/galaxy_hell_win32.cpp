@@ -3,9 +3,12 @@
 #include "gpk_png.h"
 #include "gpk_grid_copy.h"
 #include "gpk_raster_lh.h"
+#include "gpk_system_key.h"
 
 #include <time.h>
+#if defined(GPK_WINDOWS)
 #include <direct.h>
+#endif
 
 //#include <joystickapi.h>
 
@@ -51,12 +54,10 @@ sttc	::gpk::err_t	processScreenEvent		(::SApplication & /*app*/, cnst ::gpk::SEv
 sttc	::gpk::err_t	processKeyboardEvent	(::SApplication & app, cnst ::gpk::SEventView<::gpk::EVENT_KEYBOARD> & screenEvent) { 
 	switch(screenEvent.Type) {
 	dflt: break;
-	case ::gpk::EVENT_KEYBOARD_Down:
 	case ::gpk::EVENT_KEYBOARD_SysDown:
 		switch(screenEvent.Data[0]) {
-		case VK_RETURN:
-			if(GetAsyncKeyState(VK_MENU) & 0xFFF0)
-				gpk_necs(::gpk::fullScreenToggle(app.Framework.RootWindow));
+		case ::gpk::SYSTEM_KEY_Enter:
+			gpk_necs(::gpk::fullScreenToggle(app.Framework.RootWindow));
 			break;
 		}
 		break;
@@ -77,6 +78,7 @@ sttc	::gpk::err_t	processSystemEvent	(::SApplication & app, cnst ::gpk::SEventSy
 	::gpk::SFramework			& framework			= app.Framework;
 	::gpk::SWindow				& mainWindow		= framework.RootWindow;
 	::ghg::galaxyHellUpdate(app.GalaxyHellApp, framework.FrameInfo.Seconds.LastFrame, framework.RootWindow.Input, mainWindow.EventQueue);
+#if defined(GPK_WINDOWS)
 	app.AudioState.CleanupAudio(); 
 
 	// --- when the rendering context is no longer needed ...   
@@ -85,6 +87,7 @@ sttc	::gpk::err_t	processSystemEvent	(::SApplication & app, cnst ::gpk::SEventSy
 		wglMakeCurrent		(NULL, NULL) ; 
 		wglDeleteContext	(app.GLRenderContext);	// delete the rendering context  
 	}
+#endif
 #ifdef USE_STEAM_CLIENT
 	SteamAPI_Shutdown();
 	Steamworks_TermCEGLibrary();
@@ -184,9 +187,11 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, cnst sc_t 
 
 	::ghg::SGalaxyHellDrawCache	& drawCache			= app.GalaxyHellApp.Game.DrawCache;
 	::gpk::resize(4096 * 1024, drawCache.PixelCoords, drawCache.PixelVertexWeights, drawCache.LightColorsModel, drawCache.LightColorsWorld, drawCache.LightPointsModel, drawCache.LightPointsWorld);
+#if defined(GPK_WINDOWS)
 
 	app.AudioState.InitAudio();
 	app.AudioState.PrepareAudio("./../gpk_data/sounds/thrust.wav");
+#endif
 
 	//app.Client.AddressConnect	= {};
 	//::gpk::tcpipAddress(9898, 0, ::gpk::TRANSPORT_PROTOCOL_UDP, app.Client.AddressConnect);	// If loading the remote IP from the json fails, we fall back to the local address.
@@ -204,6 +209,7 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, cnst sc_t 
 	framework.RootWindow.Input->JoystickCurrent.resize(4, {});
 	//for(uint32_t i = 0; i < 4; ++i) 
 	//	app.GamePad.Resume();
+#if defined(GPK_WINDOWS)
 
 
 	// create a rendering context  
@@ -212,6 +218,7 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, cnst sc_t 
  
 	// make it the calling thread's current rendering context 
 	wglMakeCurrent (app.DrawingContext, app.GLRenderContext);
+#endif
  
 	// call OpenGL APIs as desired ... 
  
@@ -244,6 +251,7 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, cnst sc_t 
 			app.GalaxyHellApp.RenderTargetQueue.clear();
 		}
 	}
+#if defined(GPK_WINDOWS)
 	app.AudioState.vListenerPos			= app.GalaxyHellApp.Game.ShipState.Scene.Global.Camera[app.GalaxyHellApp.Game.ShipState.Scene.Global.CameraMode].Position; 
 	app.AudioState.listener.OrientTop	= {0, 1, 0}; 
 	app.AudioState.listener.OrientFront	= {1, 0, 0};  
@@ -271,6 +279,7 @@ extern "C" void __cdecl SteamAPIDebugTextHook( ::gpk::s2_t nSeverity, cnst sc_t 
 	}
 
 	app.AudioState.UpdateAudio(framework.FrameInfo.Seconds.LastFrame);// / (app.GalaxyHellApp.World.ShipState.Ships.size() - 1));
+#endif
 #if defined(USE_STEAM_CLIENT)
 	SteamAPI_RunCallbacks();
 #endif

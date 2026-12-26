@@ -47,7 +47,7 @@ nmsp ssg
 			gpk_necs(playerFilePath.append(b64PlayerName.cc()));
 
 			sc_t						postfix[64]					= {};
-			sprintf_s(postfix, "%llu%s", time, ExtensionProfile.begin());
+			::gpk::sprintf_s(postfix, "%llu%s", time, ExtensionProfile.begin());
 			rtrn playerFilePath.append_string(postfix);
 		}
 	};

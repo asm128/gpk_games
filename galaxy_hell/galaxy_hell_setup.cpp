@@ -7,9 +7,12 @@
 #include "gpk_deflate.h"
 #include "gpk_engine_orbit.h"
 #include "gpk_chrono.h"
+#include "gpk_string_compose.h"
 
+#if defined(GPK_WINDOWS)
 #include <windows.h>
 #include <mmsystem.h>
+#endif
 
 usng ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
 GPK_USING_TYPEINT();
@@ -306,9 +309,9 @@ sttc	::gpk::err_t	modelsSetup			(::gpk::SEngine & engine)			{
 		solarSystem.PlayState.GlobalState.UserTime.Started = solarSystem.PlayState.GlobalState.UserTime.Loaded = ::gpk::timeCurrent();
 		memset(solarSystem.ShipState.SpaceshipManager.ShipScores.begin(), 0, solarSystem.ShipState.SpaceshipManager.ShipScores.byte_count());
 		while(solarSystem.Pilots.size() < solarSystem.PlayState.Constants.Players) {
-			sc_t						text [64]				= {};
-			sprintf_s(text, "Player %i", solarSystem.Pilots.size() + 1);
-			solarSystem.Pilots.push_back({::gpk::label(text), PLAYER_COLORS[solarSystem.Pilots.size() % ::gpk::size(PLAYER_COLORS)]});
+			::gpk::asc_t						text				= {};
+			gpk_necs(::gpk::append_strings(text, "Player ", ::gpk::str((::gpk::s2_t)(solarSystem.Pilots.size() + 1))));
+			solarSystem.Pilots.push_back({::gpk::label(text.cc()), PLAYER_COLORS[solarSystem.Pilots.size() % ::gpk::size(PLAYER_COLORS)]});
 		}
 		solarSystem.ShipControllers.resize(solarSystem.PlayState.Constants.Players);
 	}
@@ -333,7 +336,7 @@ sttc	::gpk::err_t	modelsSetup			(::gpk::SEngine & engine)			{
 #pragma pack(pop)
 
 	::gpk::SJSONFile			stageFile					= {};
-	sc_t						stageFileName		[256]	= "./%s.json";
+	::gpk::asc_t						stageFileName		= {};
 	stxp SShipOrbiterSetup	weaponDefinitions	[]		=
 		{ {::gpk::SHIP_PART_TYPE_Gun			, 128, ::gpk::WEAPON_TYPE_Gun		, .08, 0.975, ::gpk::WEAPON_LOAD_Bullet		,  256,    20, 1,   0,0.00,  1.5, ::gpk::DAMAGE_TYPE_Pierce	}
 		, {::gpk::SHIP_PART_TYPE_Shotgun		, 128, ::gpk::WEAPON_TYPE_Shotgun	, .16, 0.925, ::gpk::WEAPON_LOAD_Bullet		,  160,    10, 6,   0,0.00,  1.5, ::gpk::DAMAGE_TYPE_Impact	}
@@ -350,10 +353,10 @@ sttc	::gpk::err_t	modelsSetup			(::gpk::SEngine & engine)			{
 		, {::gpk::SHIP_PART_TYPE_Gun			, 128, ::gpk::WEAPON_TYPE_Gun		, .12, 0.50, ::gpk::WEAPON_LOAD_Missile		,  160,   112, 1,   1,0.25,  5, ::gpk::DAMAGE_TYPE_Burn | ::gpk::DAMAGE_TYPE_Wave }
 		};
 
-	sprintf_s(stageFileName, "./levels/%u.json", solarSystem.PlayState.GlobalState.Stage + solarSystem.PlayState.PlaySetup.OffsetStage);
-	if(0 <= ::gpk::fileToMemory(stageFileName, stageFile.Bytes) && stageFile.Bytes.size()) {
+	gpk_necs(::gpk::append_strings(stageFileName, "./levels/", ::gpk::str((::gpk::u2_t)(solarSystem.PlayState.GlobalState.Stage + solarSystem.PlayState.PlaySetup.OffsetStage)), ".json"));
+	if(0 <= ::gpk::fileToMemory(stageFileName.cc(), stageFile.Bytes) && stageFile.Bytes.size()) {
 		::std::lock_guard			lock	(solarSystem.LockUpdate);
-		gpk_necall(-1 == ::gpk::jsonParse(stageFile.Reader, stageFile.Bytes), "%s", stageFileName);
+		gpk_necall(-1 == ::gpk::jsonParse(stageFile.Reader, stageFile.Bytes), "%s", stageFileName.begin());
 	} 
 	else {
 		::std::lock_guard			lock	(solarSystem.LockUpdate);

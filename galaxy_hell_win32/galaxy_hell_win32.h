@@ -1,8 +1,9 @@
+#include "gpk_framework.h"
+#if defined(GPK_WINDOWS)
 #include "gpk_xaudio2.h"
+#endif
 
 #include "gpk_galaxy_hell_app.h"
-
-#include "gpk_framework.h"
 
 //#include "gpk_udp_client_app.h"
 
@@ -14,13 +15,17 @@ stct SApplication {
 
 	::std::mutex			LockGUI;
 	::std::mutex			LockRender;
+#if defined(GPK_WINDOWS)
 
 	::gpk::AUDIO_STATE		AudioState;
+#endif
 
 	::ghg::SGalaxyHellApp	GalaxyHellApp;
+#if defined(GPK_WINDOWS)
 
 	HDC						DrawingContext		= {};
 	HGLRC					GLRenderContext	= {}; 
+#endif
  
 	//::gpk::SClient		Client;
 
