@@ -8,12 +8,12 @@
 #include "gpk_label.h"
 #include "gpk_slice.h"
 
-using ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
+usng ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
 GPK_USING_TYPEINT();
 
 stxp	u2_t			MAX_LIGHT_RANGE		= 10;
 
-static	::gpk::error_t	drawStars			(const ::ghg::SStars & stars, ::gpk::g8bgra targetPixels)	{
+sttc	::gpk::err_t	drawStars			(cnst ::ghg::SStars & stars, ::gpk::g8bgra targetPixels)	{
 	::gpk::bgra					colors[]			=
 		{ {0xfF, 0xfF, 0xfF, }
 		, {0xC0, 0xC0, 0xfF, }
@@ -24,13 +24,13 @@ static	::gpk::error_t	drawStars			(const ::ghg::SStars & stars, ::gpk::g8bgra ta
 		::gpk::n2f2_t				starPos				= stars.Position[iStar];
 		::gpk::bgra					starFinalColor		= colors[iStar % ::gpk::size(colors)] * stars.Brightness[iStar];
 		::gpk::setPixel(targetPixels, starPos.s1_t(), starFinalColor);
-		const	::gpk::s2_t					brightRadius		= 1 + (iStar % 3) + (rand() % 2);
-		const	::gpk::f3_t					brightRadiusSquared	= brightRadius * (::gpk::f3_t)brightRadius;
+		cnst	::gpk::s2_t					brightRadius		= 1 + (iStar % 3) + (rand() % 2);
+		cnst	::gpk::f3_t					brightRadiusSquared	= brightRadius * (::gpk::f3_t)brightRadius;
 		::gpk::f3_t							brightUnit			= 1.0 / brightRadiusSquared;
 		for(::gpk::s2_t y = -brightRadius; y < brightRadius; ++y)
 		for(::gpk::s2_t x = -brightRadius; x < brightRadius; ++x) {
 			::gpk::n2f2_t					brightPos			= {(::gpk::f2_t)x, (::gpk::f2_t)y};
-			const ::gpk::f3_t					brightDistance		= brightPos.LengthSquared();
+			cnst ::gpk::f3_t					brightDistance		= brightPos.LengthSquared();
 			if(brightDistance <= brightRadiusSquared) {
 				::gpk::n2s1_t				pixelPos			= (starPos + brightPos).s1_t();
 				if( pixelPos.y >= 0 && pixelPos.y < (::gpk::s2_t)targetPixels.metrics().y
@@ -40,25 +40,25 @@ static	::gpk::error_t	drawStars			(const ::ghg::SStars & stars, ::gpk::g8bgra ta
 			}
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	drawDebris
+sttc	::gpk::err_t	drawDebris
 	( ::gpk::g8bgra			targetPixels
-	, const ::ghg::SDebris					& debris
-	, const ::gpk::m4f32					& matrixVPV
+	, cnst ::ghg::SDebris					& debris
+	, cnst ::gpk::m4f32					& matrixVPV
 	, ::gpk::grid<::gpk::u2_t>				depthBuffer
-	, const ::gpk::view<const ::gpk::bgra>	& debrisColors
+	, cnst ::gpk::view<cnst ::gpk::bgra>	& debrisColors
 	)	{
 
 	::gpk::f2_t prebrightness = 2.5f * (1.0f / debris.Brightness.size());
 	for(::gpk::u2_t iParticle = 0; iParticle < debris.Brightness.size(); ++iParticle) {
-		const ::gpk::rgbaf			& colorShot			= debrisColors[iParticle % debrisColors.size()];
+		cnst ::gpk::rgbaf			& colorShot			= debrisColors[iParticle % debrisColors.size()];
 		::gpk::n3f2_t				starPos				= debris.Particles.Position[iParticle];
 		starPos					= matrixVPV.Transform(starPos);
 		if(starPos.z > 1 || starPos.z < 0)
 			continue;
-		const ::gpk::n2s2_t			pixelCoord			= {(::gpk::s2_t)starPos.x, (::gpk::s2_t)starPos.y};
+		cnst ::gpk::n2s2_t			pixelCoord			= {(::gpk::s2_t)starPos.x, (::gpk::s2_t)starPos.y};
 		if( pixelCoord.y < 0 || pixelCoord.y >= (::gpk::s2_t)targetPixels.metrics().y
 		 || pixelCoord.x < 0 || pixelCoord.x >= (::gpk::s2_t)targetPixels.metrics().x
 		)
@@ -71,14 +71,14 @@ static	::gpk::error_t	drawDebris
 		starFinalColor.g		= ::gpk::max(0.0f, starFinalColor.g - (1.0f - ::gpk::min(1.0f, brightness * prebrightness * (iParticle * 2))));
 		starFinalColor.b		= ::gpk::max(0.0f, starFinalColor.b - (1.0f - ::gpk::min(1.0f, brightness * prebrightness * (iParticle * 1))));
 		//::gpk::setPixel(targetPixels, pixelCoord, starFinalColor);
-		stacxpr	 ::gpk::f3_t				brightRadius		= 1.5;
-		stacxpr	 ::gpk::f3_t				brightRadiusSquared	= brightRadius * brightRadius;
-		stacxpr	 ::gpk::f3_t				brightUnit			= 1.0 / brightRadiusSquared;
+		stxp	 ::gpk::f3_t				brightRadius		= 1.5;
+		stxp	 ::gpk::f3_t				brightRadiusSquared	= brightRadius * brightRadius;
+		stxp	 ::gpk::f3_t				brightUnit			= 1.0 / brightRadiusSquared;
 
 		for(::gpk::s2_t y = (::gpk::s2_t)-brightRadius - 1, yStop = (::gpk::s2_t)brightRadius + 1; y < yStop; ++y)
 		for(::gpk::s2_t x = (::gpk::s2_t)-brightRadius - 1; x < yStop; ++x) {
 			::gpk::n2f2_t				brightPos			= {(::gpk::f2_t)x, (::gpk::f2_t)y};
-			const ::gpk::f3_t				brightDistance		= brightPos.LengthSquared();
+			cnst ::gpk::f3_t				brightDistance		= brightPos.LengthSquared();
 			if(brightDistance <= brightRadiusSquared) {
 				::gpk::n2s2_t				blendPos			= pixelCoord + (brightPos).s2_t();
 				if( blendPos.y < 0 || blendPos.y >= (::gpk::s2_t)targetPixels.metrics().y
@@ -95,26 +95,26 @@ static	::gpk::error_t	drawDebris
 			}
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	drawScoreParticles
+sttc	::gpk::err_t	drawScoreParticles
 	( ::gpk::g8bgra	targetPixels
-	, const ::ghg::SScoreParticles	& debris
-	, const ::gpk::m4f32			& matrixVPV
+	, cnst ::ghg::SScoreParticles	& debris
+	, cnst ::gpk::m4f32			& matrixVPV
 	, ::gpk::grid<::gpk::u2_t>		depthBuffer
-	, const ::gpk::SRasterFont		& font
+	, cnst ::gpk::SRasterFont		& font
 	)	{
 
-	stacxpr	::gpk::f3_t				brightRadius		= 1.5;
-	stacxpr	::gpk::f3_t				brightRadiusSquared	= brightRadius * brightRadius;
-	stacxpr	::gpk::f3_t				brightUnit			= 1.0 / brightRadiusSquared;
+	stxp	::gpk::f3_t				brightRadius		= 1.5;
+	stxp	::gpk::f3_t				brightRadiusSquared	= brightRadius * brightRadius;
+	stxp	::gpk::f3_t				brightUnit			= 1.0 / brightRadiusSquared;
 	for(::gpk::u2_t iParticle = 0; iParticle < debris.Scores.size(); ++iParticle) {
 		::gpk::n3f2_t				starPos				= debris.Particles.Position[iParticle];
 		starPos					= matrixVPV.Transform(starPos);
 		if(starPos.z > 1 || starPos.z < 0)
 			continue;
-		const ::gpk::n2s1_t			pixelCoord			= {(::gpk::s1_t)starPos.x, (::gpk::s1_t)starPos.y};
+		cnst ::gpk::n2s1_t			pixelCoord			= {(::gpk::s1_t)starPos.x, (::gpk::s1_t)starPos.y};
 		if( pixelCoord.y < 0 || pixelCoord.y >= (::gpk::s2_t)targetPixels.metrics().y
 		 || pixelCoord.x < 0 || pixelCoord.x >= (::gpk::s2_t)targetPixels.metrics().x
 		)
@@ -134,7 +134,7 @@ static	::gpk::error_t	drawScoreParticles
 
 		sc_t						textToShow[64]		= {};
 		sprintf_s(textToShow, "%i", particle.Score);
-		const ::gpk::vcs			finalText			= textToShow;
+		cnst ::gpk::vcs			finalText			= textToShow;
 		::gpk::rect2i16				rectText			= {{}, {::gpk::s1_t(font.CharSize.x * finalText.size()), font.CharSize.y}};
 		rectText.Offset = (pixelCoord - ::gpk::n2s1_t{::gpk::s1_t(rectText.Size.x >> 1), ::gpk::s1_t(rectText.Size.y >> 1)});
 
@@ -143,19 +143,19 @@ static	::gpk::error_t	drawScoreParticles
 			::gpk::pixelBlend(targetPixels, dstCoords[iCoord].s1_t(), starFinalColor);
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-typedef ::gpk::error_t (FSetPixel)	(::gpk::g8bgra targetPixels, const ::gpk::n2s1_t & pixelCoord, const ::gpk::bgra & color);
+tydf ::gpk::err_t (FSetPixel)	(::gpk::g8bgra targetPixels, cnst ::gpk::n2s1_t & pixelCoord, cnst ::gpk::bgra & color);
 
-static	::gpk::error_t	drawCannonball
-	( const ::ghg::SShipManager		& shipState
-	, const ::gpk::n3f2_t			& position
-	, const ::gpk::n3f2_t			& prevPosition
-	, const ::gpk::n3f2_t			& _direction
-	, const ::gpk::rgbaf			& bulletColor
-	, const ::gpk::f2_t					animationTime
-	, const ::gpk::m4f32			& matrixVP
+sttc	::gpk::err_t	drawCannonball
+	( cnst ::ghg::SShipManager		& shipState
+	, cnst ::gpk::n3f2_t			& position
+	, cnst ::gpk::n3f2_t			& prevPosition
+	, cnst ::gpk::n3f2_t			& _direction
+	, cnst ::gpk::rgbaf			& bulletColor
+	, cnst ::gpk::f2_t					animationTime
+	, cnst ::gpk::m4f32			& matrixVP
 	, ::gpk::g8bgra					& targetPixels
 	, ::gpk::gu32					depthBuffer
 	, ::ghg::SGalaxyHellDrawCache	& drawCache
@@ -170,14 +170,14 @@ static	::gpk::error_t	drawCannonball
 	{
 		::gpk::m4f32				matrixTransformVP			= matrixTransform * matrixVP;
 		::ghg::getLightArrays(matrixTransform.GetTranslation(), drawCache.LightPointsWorld, drawCache.LightColorsWorld, drawCache.LightPointsModel, drawCache.LightColorsModel);
-		const ::gpk::SGeometryQuads	& mesh						= shipState.Scene.Geometry[::gpk::SHIP_GEOMETRY_Sphere];
+		cnst ::gpk::SGeometryQuads	& mesh						= shipState.Scene.Geometry[::gpk::SHIP_GEOMETRY_Sphere];
 
 		for(::gpk::u2_t iTriangle = 0; iTriangle < mesh.Triangles.size(); ++iTriangle) {
 			::gpk::clear(drawCache.PixelCoords, drawCache.PixelVertexWeights);
 			pixelsDrawn += ::gpk::drawQuadTriangle(targetPixels, mesh, iTriangle, matrixTransform, matrixTransformVP, shipState.Scene.Global.LightVector, drawCache.PixelCoords, drawCache.PixelVertexWeights, image, drawCache.LightPointsModel, drawCache.LightColorsModel, depthBuffer
-				, [bulletColor, absanim](::gpk::g8bgra targetPixels, const ::gpk::n2s1_t & pixelCoord, const ::gpk::bgra & color) {
+				, [bulletColor, absanim](::gpk::g8bgra targetPixels, cnst ::gpk::n2s1_t & pixelCoord, cnst ::gpk::bgra & color) {
 					targetPixels[pixelCoord.y][pixelCoord.x] = ::gpk::interpolate_linear(::gpk::rgbaf(color), bulletColor, absanim).Clamp(); 
-					return 0;
+					rtrn 0;
 			});
 		}
 	}
@@ -209,29 +209,29 @@ static	::gpk::error_t	drawCannonball
 		mRP.SetOrientation(qry);
 		matrixTransform			= mS * mRY * mRP;
 		matrixTransform.SetTranslation(position, false);
-		const ::gpk::m4f32			matrixTransformVP			= matrixTransform * matrixVP;
+		cnst ::gpk::m4f32			matrixTransformVP			= matrixTransform * matrixVP;
 		::gpk::clear(drawCache.LightPointsModel, drawCache.LightColorsModel);
-		const ::gpk::SGeometryQuads	& mesh						= shipState.Scene.Geometry[::gpk::SHIP_GEOMETRY_Cylinder];
+		cnst ::gpk::SGeometryQuads	& mesh						= shipState.Scene.Geometry[::gpk::SHIP_GEOMETRY_Cylinder];
 		for(::gpk::u2_t iTriangle = 0; iTriangle < mesh.Triangles.size(); ++iTriangle) {
 			::gpk::clear(drawCache.PixelCoords, drawCache.PixelVertexWeights);
 			pixelsDrawn += ::gpk::drawQuadTriangle(targetPixels, mesh, iTriangle, matrixTransform, matrixTransformVP, shipState.Scene.Global.LightVector, drawCache.PixelCoords, drawCache.PixelVertexWeights, image, drawCache.LightPointsModel, drawCache.LightColorsModel, depthBuffer
-				, [](::gpk::g8bgra targetPixels, const ::gpk::n2s1_t & pixelCoord, const ::gpk::bgra & color) {
+				, [](::gpk::g8bgra targetPixels, cnst ::gpk::n2s1_t & pixelCoord, cnst ::gpk::bgra & color) {
 					::gpk::bgra			& tp						= targetPixels[pixelCoord.y][pixelCoord.x];
 					tp				= ::gpk::interpolate_linear(color, tp, color.a / 255.0f); 
-					return 0;
+					rtrn 0;
 			});
 		}
 	}
-	return pixelsDrawn;
+	rtrn pixelsDrawn;
 }
 
-static	::gpk::error_t	drawShots			(::gpk::g8bgra targetPixels
-	, const ::ghg::SShipManager		& shipState
-	, const ::gpk::SShots			& shots
-	, const ::gpk::m4f32			& matrixVPV
+sttc	::gpk::err_t	drawShots			(::gpk::g8bgra targetPixels
+	, cnst ::ghg::SShipManager		& shipState
+	, cnst ::gpk::SShots			& shots
+	, cnst ::gpk::m4f32			& matrixVPV
 	, ::gpk::f2_t							animationTime
-	, const ::gpk::SSpaceshipCore		& shipCore
-	, const ::gpk::SWeapon			& weapon
+	, cnst ::gpk::SSpaceshipCore		& shipCore
+	, cnst ::gpk::SWeapon			& weapon
 	, ::gpk::grid<::gpk::u2_t>		depthBuffer
 	, ::gpk::apod<::gpk::n3f2_t>		pixelCoordsCache
 	, ::ghg::SGalaxyHellDrawCache	& drawCache
@@ -268,12 +268,12 @@ static	::gpk::error_t	drawShots			(::gpk::g8bgra targetPixels
 			line					= false;
 		}
 	}
-	const ::gpk::n2s2_t			targetMetrics			= targetPixels.metrics().s2_t();
+	cnst ::gpk::n2s2_t			targetMetrics			= targetPixels.metrics().s2_t();
 	for(::gpk::u2_t iShot = 0; iShot < shots.Brightness.size(); ++iShot) {
 		::gpk::f2_t						brightness				= shots.Brightness[iShot];
 		pixelCoordsCache.clear();
-		const ::gpk::n3f2_t			& starPosPrev			= shots.PositionDraw[iShot];
-		const ::gpk::n3f2_t			& starPos				= shots.Particles.Position[iShot];
+		cnst ::gpk::n3f2_t			& starPosPrev			= shots.PositionDraw[iShot];
+		cnst ::gpk::n3f2_t			& starPos				= shots.Particles.Position[iShot];
 		//::gpk::line3<float>		raySegment				= {starPosPrev, starPos};
 
 		::gpk::line3f32				raySegment				= {starPos, starPosPrev}; //raySegmentWorld;
@@ -288,9 +288,9 @@ static	::gpk::error_t	drawShots			(::gpk::g8bgra targetPixels
 			//pixelCoordsCache.push_back(raySegment.B);
 			::drawCannonball(shipState, starPos, starPosPrev, shots.Particles.Direction[iShot], colorShot, animationTime, matrixVPV, targetPixels, depthBuffer, drawCache);
 		}
-		const ::gpk::f3_t			pixelCoordUnit		= 1.0 / (pixelCoordsCache.size());
+		cnst ::gpk::f3_t			pixelCoordUnit		= 1.0 / (pixelCoordsCache.size());
 		for(::gpk::u2_t iPixelCoord = 0, countPixelCoords = pixelCoordsCache.size(); iPixelCoord < countPixelCoords; ++iPixelCoord) {
-			const ::gpk::n3f2_t		& pixelCoord		= pixelCoordsCache[iPixelCoord];
+			cnst ::gpk::n3f2_t		& pixelCoord		= pixelCoordsCache[iPixelCoord];
 			if(pixelCoord.z < 0 || pixelCoord.z > 1)
 				continue;
 			if( pixelCoord.y < 0 || pixelCoord.y >= targetMetrics.y
@@ -298,13 +298,13 @@ static	::gpk::error_t	drawShots			(::gpk::g8bgra targetPixels
 			)
 				continue;
 			targetPixels[(::gpk::u2_t)pixelCoord.y][(::gpk::u2_t)pixelCoord.x]	= colorShot;
-			const ::gpk::u2_t			depth				= ::gpk::u2_t(pixelCoord.z * 0xFFFFFFFFU);
-			const ::gpk::f3_t			brightRadiusSquared	= brightRadius * brightRadius;
+			cnst ::gpk::u2_t			depth				= ::gpk::u2_t(pixelCoord.z * 0xFFFFFFFFU);
+			cnst ::gpk::f3_t			brightRadiusSquared	= brightRadius * brightRadius;
 			::gpk::f3_t					brightUnit			= 1.0 / brightRadiusSquared * brightness;
 			for(::gpk::s2_t y = (::gpk::s2_t)-brightRadius, brightCount = (::gpk::s2_t)brightRadius; y < brightCount; ++y)
 			for(::gpk::s2_t x = (::gpk::s2_t)-brightRadius; x < brightCount; ++x) {
 				::gpk::n2f2_t			brightPos			= {(::gpk::f2_t)x, (::gpk::f2_t)y};
-				const ::gpk::f3_t			brightDistance		= brightPos.LengthSquared();
+				cnst ::gpk::f3_t			brightDistance		= brightPos.LengthSquared();
 				if(brightDistance <= brightRadiusSquared) {
 					::gpk::n2s2_t			blendPos			= ::gpk::n2<::gpk::s2_t>{(::gpk::s2_t)pixelCoord.x, (::gpk::s2_t)pixelCoord.y} + (brightPos).s2_t();
 					if( blendPos.y < 0 || blendPos.y >= targetMetrics.y
@@ -327,38 +327,38 @@ static	::gpk::error_t	drawShots			(::gpk::g8bgra targetPixels
 		}
 
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			ghg::getLightArraysFromDebris
-	( const ::ghg::SDecoState								& decoState
+::gpk::err_t			ghg::getLightArraysFromDebris
+	( cnst ::ghg::SDecoState								& decoState
 	, ::gpk::an3f32			& lightPoints
 	, ::gpk::a8bgra			& lightColors
-	, const ::gpk::vc8bgra	& debrisColors
+	, cnst ::gpk::vc8bgra	& debrisColors
 	)						{
 	for(::gpk::u2_t iParticle = 0; iParticle < decoState.Debris.Particles.Position.size(); ++iParticle) {
 		lightPoints.push_back(decoState.Debris.Particles.Position[iParticle]);
 		::gpk::rgbaf										colorShot			= debrisColors[iParticle % debrisColors.size()];
 		lightColors.push_back(colorShot * decoState.Debris.Brightness[iParticle]);
 	}
-	return 0;
+	rtrn 0;
 }
 
 
-::gpk::error_t			ghg::getLightArraysFromShips
-	( const ::ghg::SShipManager	& shipState
+::gpk::err_t			ghg::getLightArraysFromShips
+	( cnst ::ghg::SShipManager	& shipState
 	, ::gpk::an3f32				& lightPoints
 	, ::gpk::a8bgra				& lightColors
 	) {
-	constexpr ::gpk::bgra		colorLightPlayer		= ::gpk::bgra{0xFF, 0x88, 0xFF};
-	constexpr ::gpk::bgra		colorLightEnemy			= ::gpk::bgra{0xFF, 0x88, 0x88};
+	cxpr ::gpk::bgra		colorLightPlayer		= ::gpk::bgra{0xFF, 0x88, 0xFF};
+	cxpr ::gpk::bgra		colorLightEnemy			= ::gpk::bgra{0xFF, 0x88, 0x88};
 	for(::gpk::u2_t iShip = 0; iShip < shipState.SpaceshipManager.ShipCores.size(); ++iShip) {
 		lightPoints.push_back(shipState.GetShipPosition(iShip));
-		const ::gpk::SSpaceshipCore	& ship					= shipState.SpaceshipManager.ShipCores[iShip];
+		cnst ::gpk::SSpaceshipCore	& ship					= shipState.SpaceshipManager.ShipCores[iShip];
 		lightColors.push_back((0 == ship.Team) ? colorLightPlayer : colorLightEnemy);
 		for(::gpk::u2_t iPart = 0; iPart < shipState.SpaceshipManager.ShipParts[iShip].size(); ++iPart) {
-			const ::gpk::SSpaceshipOrbiter									& shipPart				= shipState.SpaceshipManager.Orbiters[shipState.SpaceshipManager.ShipParts[iShip][iPart]];
-			const ::gpk::rgbaf								colorShot
+			cnst ::gpk::SSpaceshipOrbiter									& shipPart				= shipState.SpaceshipManager.Orbiters[shipState.SpaceshipManager.ShipParts[iShip][iPart]];
+			cnst ::gpk::rgbaf								colorShot
 				= (::gpk::WEAPON_LOAD_Ray			== shipState.WeaponManager.Weapons[shipPart.Weapon].Shot.Type) ? ::gpk::rgbaf{1.0f, 0.1f, 0.0f}
 				: (::gpk::WEAPON_LOAD_Cannonball	== shipState.WeaponManager.Weapons[shipPart.Weapon].Shot.Type) ? ship.Team ? ::gpk::rgbaf{1.0f, 0.125f, 0.25f} : ::gpk::TURQUOISE
 				: (::gpk::WEAPON_LOAD_Bullet		== shipState.WeaponManager.Weapons[shipPart.Weapon].Shot.Type) ? ::gpk::GRAY
@@ -370,40 +370,40 @@ static	::gpk::error_t	drawShots			(::gpk::g8bgra targetPixels
 			}
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			ghg::getLightArrays
-	( const ::ghg::SShipManager	& shipState
-	, const ::ghg::SDecoState	& decoState
+::gpk::err_t			ghg::getLightArrays
+	( cnst ::ghg::SShipManager	& shipState
+	, cnst ::ghg::SDecoState	& decoState
 	, ::gpk::an3f32				& lightPoints
 	, ::gpk::a8bgra				& lightColors
-	, const ::gpk::vc8bgra		& debrisColors
+	, cnst ::gpk::vc8bgra		& debrisColors
 	) {
 	::ghg::getLightArraysFromShips(shipState, lightPoints, lightColors);
 	::ghg::getLightArraysFromDebris(decoState, lightPoints, lightColors, debrisColors);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			ghg::getLightArrays
-	( const ::gpk::n3f2_t		& modelPosition
-	, const ::gpk::vn3f32		& lightPointsWorld
-	, const ::gpk::a8bgra		& lightColorsWorld
+::gpk::err_t			ghg::getLightArrays
+	( cnst ::gpk::n3f2_t		& modelPosition
+	, cnst ::gpk::vn3f32		& lightPointsWorld
+	, cnst ::gpk::a8bgra		& lightColorsWorld
 	, ::gpk::an3f32				& lightPointsModel
 	, ::gpk::a8bgra				& lightColorsModel
 	) {
 	::gpk::clear(lightPointsModel, lightColorsModel);
 	for(::gpk::u2_t iLightPoint = 0; iLightPoint < lightPointsWorld.size(); ++iLightPoint) {
-		const ::gpk::n3f2_t								& lightPoint		=	lightPointsWorld[iLightPoint];
+		cnst ::gpk::n3f2_t								& lightPoint		=	lightPointsWorld[iLightPoint];
 		if((lightPoint - modelPosition).LengthSquared() < (MAX_LIGHT_RANGE * MAX_LIGHT_RANGE)) {
 			lightPointsModel.push_back(lightPoint);
 			lightColorsModel.push_back(lightColorsWorld[iLightPoint]);
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 //
-//static	::gpk::error_t						getLightArrays
+//static	::gpk::err_t						getLightArrays
 //	( const ::gpk::n3f2_t							& modelPosition
 //	, const ::gpk::apod<::gpk::n3f2_t>			& lightPointsWorld
 //	, ::gpk::apod<uint16_t>							& indicesPointLights
@@ -417,108 +417,108 @@ static	::gpk::error_t	drawShots			(::gpk::g8bgra targetPixels
 //	return 0;
 //}
 
-::gpk::error_t			ghg::drawOrbiter
-	( const ::ghg::SShipManager			& shipState
-	, const ::gpk::u2_t					iPartEntity
-	, const ::gpk::rgbaf				& shipColor
+::gpk::err_t			ghg::drawOrbiter
+	( cnst ::ghg::SShipManager			& shipState
+	, cnst ::gpk::u2_t					iPartEntity
+	, cnst ::gpk::rgbaf				& shipColor
 	, ::gpk::f2_t								animationTime
-	, const ::gpk::m4f32				& matrixVP
+	, cnst ::gpk::m4f32				& matrixVP
 	, ::gpk::g8bgra						& targetPixels
 	, ::gpk::gu32						depthBuffer
 	, ::ghg::SGalaxyHellDrawCache		& drawCache
 	) {
 	::gpk::u2_t												pixelsDrawn				= 0;
-	const ::gpk::au2_t						& entityChildren		= shipState.EntitySystem.EntityChildren[iPartEntity];
+	cnst ::gpk::au2_t						& entityChildren		= shipState.EntitySystem.EntityChildren[iPartEntity];
 	::gpk::f3_t													absanim					= fabsf(sinf(animationTime * 3));
-	const ::gpk::rgbaf								shadedColor				= (absanim < .5) ? ::gpk::rgbaf{} : shipColor * (absanim * .5);
+	cnst ::gpk::rgbaf								shadedColor				= (absanim < .5) ? ::gpk::rgbaf{} : shipColor * (absanim * .5);
 	for(::gpk::u2_t iEntity = 0; iEntity < entityChildren.size(); ++iEntity) {
-		const ::ghg::SGHEntity									& entityChild				= shipState.EntitySystem.Entities[entityChildren[iEntity]];
+		cnst ::ghg::SGHEntity									& entityChild				= shipState.EntitySystem.Entities[entityChildren[iEntity]];
 		if(-1 == entityChild.Parent)
 			continue;
 		if(-1 == entityChild.Geometry)
 			continue;
-		const ::gpk::m4f32							& matrixTransform				= shipState.Scene.Transforms[entityChild.Transform];
+		cnst ::gpk::m4f32							& matrixTransform				= shipState.Scene.Transforms[entityChild.Transform];
 		::gpk::m4f32									matrixTransformVP			= matrixTransform * matrixVP;
 		::ghg::getLightArrays(matrixTransform.GetTranslation(), drawCache.LightPointsWorld, drawCache.LightColorsWorld, drawCache.LightPointsModel, drawCache.LightColorsModel);
-		const ::gpk::SGeometryQuads								& mesh						= shipState.Scene.Geometry[entityChild.Geometry];
-		const ::gpk::gc8bgra					image						= shipState.Scene.Image	[entityChild.Image].View;
+		cnst ::gpk::SGeometryQuads								& mesh						= shipState.Scene.Geometry[entityChild.Geometry];
+		cnst ::gpk::gc8bgra					image						= shipState.Scene.Image	[entityChild.Image].View;
 		for(::gpk::u2_t iTriangle = 0; iTriangle < mesh.Triangles.size(); ++iTriangle) {
 			::gpk::clear(drawCache.PixelCoords, drawCache.PixelVertexWeights);
 			pixelsDrawn += ::gpk::drawQuadTriangle(targetPixels, mesh, iTriangle, matrixTransform, matrixTransformVP, shipState.Scene.Global.LightVector, drawCache.PixelCoords, drawCache.PixelVertexWeights, image, drawCache.LightPointsModel, drawCache.LightColorsModel, depthBuffer
-				, [shadedColor](::gpk::g8bgra targetPixels, const ::gpk::n2s1_t & pixelCoord, const ::gpk::bgra & color) {
+				, [shadedColor](::gpk::g8bgra targetPixels, cnst ::gpk::n2s1_t & pixelCoord, cnst ::gpk::bgra & color) {
 					//if( color.r > 64
 					// || color.g > 128
 					//)
 						targetPixels[pixelCoord.y][pixelCoord.x] = (::gpk::rgbaf(color) + shadedColor).Clamp();
 					//else
 					//	targetPixels[pixelCoord.y][pixelCoord.x] = color; 
-					return 1;
+					rtrn 1;
 			});
 		}
 	}
 
-	return pixelsDrawn;
+	rtrn pixelsDrawn;
 }
 
-static	::gpk::error_t	drawShip
-	( const ::ghg::SGalaxyHell		& solarSystem
+sttc	::gpk::err_t	drawShip
+	( cnst ::ghg::SGalaxyHell		& solarSystem
 	, ::gpk::s2_t						iShip
-	, const ::gpk::m4f32			& matrixVP
+	, cnst ::gpk::m4f32			& matrixVP
 	, ::gpk::g8bgra					& targetPixels
 	, ::gpk::gu32					depthBuffer
 	, ::ghg::SGalaxyHellDrawCache	& drawCache
-	, const ::gpk::SRasterFont		& font
+	, cnst ::gpk::SRasterFont		& font
 	) {
-	const ::gpk::SSpaceshipCore				& shipCore			= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
+	cnst ::gpk::SSpaceshipCore				& shipCore			= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
 
 	::gpk::u2_t							pixelsDrawn			= 0;
-	const ::gpk::bgra					playerColor			= ((::gpk::u2_t)iShip < solarSystem.PlayState.Constants.Players) ? ::gpk::bgra(solarSystem.Pilots[iShip].Color) : ::gpk::bgra(::gpk::RED);
-	const ::gpk::vcu1_t					shipParts			= solarSystem.ShipState.SpaceshipManager.ShipParts[iShip];
+	cnst ::gpk::bgra					playerColor			= ((::gpk::u2_t)iShip < solarSystem.PlayState.Constants.Players) ? ::gpk::bgra(solarSystem.Pilots[iShip].Color) : ::gpk::bgra(::gpk::RED);
+	cnst ::gpk::vcu1_t					shipParts			= solarSystem.ShipState.SpaceshipManager.ShipParts[iShip];
 	for(::gpk::u2_t iPart = 0; iPart < shipParts.size(); ++iPart) {
-		const ::gpk::SSpaceshipOrbiter				& shipPart			= solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]];
+		cnst ::gpk::SSpaceshipOrbiter				& shipPart			= solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]];
 		if(shipPart.Health.Value <= 0)
 			continue;
 		pixelsDrawn += ::ghg::drawOrbiter(solarSystem.ShipState, solarSystem.ShipState.ShipPartEntity[shipParts[iPart]], playerColor, (::gpk::f2_t)solarSystem.DecoState.AnimationTime, matrixVP, targetPixels, depthBuffer, drawCache);
 	}
 
 	if(iShip >= (::gpk::s2_t)solarSystem.PlayState.Constants.Players || shipCore.Team)
-		return 0;
+		rtrn 0;
 
-	const ::ghg::SGHEntity				& entity			= solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipCoreEntity[iShip]];
-	const ::gpk::m4f32					& matrixTransform	= solarSystem.ShipState.Scene.Transforms[entity.Transform];
+	cnst ::ghg::SGHEntity				& entity			= solarSystem.ShipState.EntitySystem.Entities[solarSystem.ShipState.ShipCoreEntity[iShip]];
+	cnst ::gpk::m4f32					& matrixTransform	= solarSystem.ShipState.Scene.Transforms[entity.Transform];
 	::gpk::n3f2_t						starPos				= matrixTransform.GetTranslation() + ::gpk::n3f2_t{0.0f, 8.0f, 0.0f};
 	starPos							= matrixVP.Transform(starPos);
 	starPos.x = ::gpk::clamped(starPos.x, 20.0f, targetPixels.metrics().x - 20.0f);
 	starPos.y = ::gpk::clamped(starPos.y, 20.0f, targetPixels.metrics().y - 20.0f);
-	const ::gpk::n2<::gpk::s2_t>			pixelCoord			= {(::gpk::s2_t)starPos.x, (::gpk::s2_t)starPos.y};
+	cnst ::gpk::n2<::gpk::s2_t>			pixelCoord			= {(::gpk::s2_t)starPos.x, (::gpk::s2_t)starPos.y};
 
-	const ::gpk::vcs					finalText			= solarSystem.Pilots[iShip].Name;
+	cnst ::gpk::vcs					finalText			= solarSystem.Pilots[iShip].Name;
 	::gpk::rect2i16						rectText			= {{}, {::gpk::s1_t(font.CharSize.x * finalText.size()), font.CharSize.y}};
 	rectText.Offset = (pixelCoord - ::gpk::n2s2_t{(rectText.Size.x >> 1), (rectText.Size.y >> 1)}).s1_t();
 
 	::gpk::an2u16						dstCoords;
 	gpk_necs(::gpk::textLineRaster(targetPixels.metrics(), font.CharSize, rectText, font.Texture, finalText, dstCoords));
 	for(::gpk::u2_t iCoord = 0; iCoord < dstCoords.size(); ++iCoord) {
-		const ::gpk::n2u1_t					dstCoord			= dstCoords[iCoord];
+		cnst ::gpk::n2u1_t					dstCoord			= dstCoords[iCoord];
 		if(::gpk::in_range(dstCoord, {{}, targetPixels.metrics().u1_t()})) {
 			::gpk::setPixel(targetPixels, dstCoord.s1_t(), (shipCore.Health > 0) ? playerColor : ::gpk::bgra(::gpk::interpolate_linear(::gpk::rgbaf(playerColor), ::gpk::rgbaf(targetPixels[dstCoord.y][dstCoord.x]), .8f)));
 		}
 	}
-	return pixelsDrawn;
+	rtrn pixelsDrawn;
 }
 
-static	::gpk::error_t	drawExplosion
-	( const ::ghg::SGalaxyHell		& solarSystem
-	, const ::ghg::SExplosion		& explosion
-	, const ::gpk::m4f32			& matrixView
+sttc	::gpk::err_t	drawExplosion
+	( cnst ::ghg::SGalaxyHell		& solarSystem
+	, cnst ::ghg::SExplosion		& explosion
+	, cnst ::gpk::m4f32			& matrixView
 	, ::gpk::g8bgra					& targetPixels
 	, ::gpk::gu32					depthBuffer
 	, ::ghg::SGalaxyHellDrawCache	& drawCache
 	) {
 	::gpk::gc8bgra						image				= solarSystem.ShipState.Scene.Image		[explosion.IndexImage].View;
-	const ::gpk::SGeometryQuads			& mesh				= solarSystem.ShipState.Scene.Geometry	[explosion.IndexMesh];
+	cnst ::gpk::SGeometryQuads			& mesh				= solarSystem.ShipState.Scene.Geometry	[explosion.IndexMesh];
 	for(::gpk::u2_t iExplosionPart = 0; iExplosionPart < explosion.Particles.Position.size(); ++iExplosionPart) {
-		const ::gpk::rangeu1_t				& sliceMesh			= explosion.Slices[iExplosionPart];
+		cnst ::gpk::rangeu1_t				& sliceMesh			= explosion.Slices[iExplosionPart];
 		::gpk::m4f32						matrixPart			= {};
 		matrixPart.Identity();
 		if(iExplosionPart % 5) matrixPart.RotationY(solarSystem.DecoState.AnimationTime * 2);
@@ -530,7 +530,7 @@ static	::gpk::error_t	drawExplosion
 		for(::gpk::u2_t iTriangle = 0, countTriangles = sliceMesh.Count; iTriangle < countTriangles; ++iTriangle) {
 			drawCache.PixelCoords			.clear();
 			drawCache.PixelVertexWeights	.clear();
-			const ::gpk::u2_t						iActualTriangle		= sliceMesh.Offset + iTriangle;
+			cnst ::gpk::u2_t						iActualTriangle		= sliceMesh.Offset + iTriangle;
 			::gpk::tri3f32						triangle			= mesh.Triangles	[iActualTriangle];
 			::gpk::tri3f32						triangleWorld		= mesh.Triangles	[iActualTriangle];
 			::gpk::n3f2_t						normal				= mesh.Normals		[iActualTriangle / 2];
@@ -554,10 +554,10 @@ static	::gpk::error_t	drawExplosion
   			::gpk::drawPixels(targetPixels, triangleWorld, normal, triangleTexCoords, solarSystem.ShipState.Scene.Global.LightVector, drawCache.PixelCoords, drawCache.PixelVertexWeights, image, drawCache.LightPointsModel, drawCache.LightColorsModel);
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			ghg::solarSystemDraw		(const ::ghg::SGalaxyHell & solarSystem, ::ghg::SGalaxyHellDrawCache & drawCache, ::std::mutex & mutexUpdate)	{
+::gpk::err_t			ghg::solarSystemDraw		(cnst ::ghg::SGalaxyHell & solarSystem, ::ghg::SGalaxyHellDrawCache & drawCache, ::std::mutex & mutexUpdate)	{
 	drawCache.RenderTarget->resize(drawCache.RenderTargetMetrics);
 	::gpk::pobj<::ghg::TRenderTarget>	renderTarget				= drawCache.RenderTarget;
 	::gpk::g8bgra			targetPixels				= renderTarget->Color			; 
@@ -565,7 +565,7 @@ static	::gpk::error_t	drawExplosion
 
 	// ------------------------------------------- Transform and Draw
 	if(0 == targetPixels.size())
-		return 1;
+		rtrn 1;
 
 	memset(targetPixels.begin(), 0, targetPixels.byte_count());
 	memset(depthBuffer.begin(), -1, depthBuffer.byte_count());
@@ -575,7 +575,7 @@ static	::gpk::error_t	drawExplosion
 	}
 
 	::gpk::m4f32				matrixView					= {};
-	const ::gpk::SCameraPoints	& camera					= solarSystem.ShipState.Scene.Global.Camera[solarSystem.ShipState.Scene.Global.CameraMode];
+	cnst ::gpk::SCameraPoints	& camera					= solarSystem.ShipState.Scene.Global.Camera[solarSystem.ShipState.Scene.Global.CameraMode];
 	::gpk::n3f2_t				cameraUp					= {0, 1, 0};
 	matrixView.LookAt(camera.Position, camera.Target, cameraUp);
 	matrixView				*= solarSystem.ShipState.Scene.Global.MatrixProjection;
@@ -590,7 +590,7 @@ static	::gpk::error_t	drawExplosion
 	{
 		::std::lock_guard		lockUpdate					(mutexUpdate);
 		for(::gpk::u2_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
-			const ::gpk::SSpaceshipCore	& ship						= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
+			cnst ::gpk::SSpaceshipCore	& ship						= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
 			if(ship.Health <= 0 && ship.Team)
 				continue;
 
@@ -601,14 +601,14 @@ static	::gpk::error_t	drawExplosion
 	{
 		::std::lock_guard		lockUpdate					(mutexUpdate);
 		for(::gpk::u2_t iExplosion = 0; iExplosion < solarSystem.DecoState.Explosions.size(); ++iExplosion) {
-			const ::ghg::SExplosion	& explosion					= solarSystem.DecoState.Explosions[iExplosion];
+			cnst ::ghg::SExplosion	& explosion					= solarSystem.DecoState.Explosions[iExplosion];
 			if(0 == explosion.Slices.size())
 				continue;
 			::drawExplosion(solarSystem, explosion, matrixView, targetPixels, depthBuffer, drawCache);
 		}
 	}
 #pragma pack(push, 1)
-	struct SRenderNode	{
+	stct SRenderNode	{
 		::gpk::u2_t			Mesh				;
 		::gpk::s2_t				Image				;
 		::gpk::sliceu2_t	Slice				;
@@ -618,11 +618,11 @@ static	::gpk::error_t	drawExplosion
 	{
 		::std::lock_guard		lockUpdate			(mutexUpdate);
 		for(::gpk::u2_t iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.size(); ++iShip) {
-			const ::gpk::SSpaceshipCore	& shipCore			= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
-			const ::gpk::au1_t		& shipParts			= solarSystem.ShipState.SpaceshipManager.ShipParts[iShip];
+			cnst ::gpk::SSpaceshipCore	& shipCore			= solarSystem.ShipState.SpaceshipManager.ShipCores[iShip];
+			cnst ::gpk::au1_t		& shipParts			= solarSystem.ShipState.SpaceshipManager.ShipParts[iShip];
 			for(::gpk::u2_t iPart = 0; iPart < shipParts.size(); ++iPart) {
-				const ::gpk::SSpaceshipOrbiter	& orbiter			= solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]];
-				const ::gpk::SWeapon	& weapon			= solarSystem.ShipState.WeaponManager.Weapons[orbiter.Weapon];
+				cnst ::gpk::SSpaceshipOrbiter	& orbiter			= solarSystem.ShipState.SpaceshipManager.Orbiters[shipParts[iPart]];
+				cnst ::gpk::SWeapon	& weapon			= solarSystem.ShipState.WeaponManager.Weapons[orbiter.Weapon];
 				::drawShots(targetPixels, solarSystem.ShipState, solarSystem.ShipState.WeaponManager.Shots[orbiter.Weapon], matrixView, (::gpk::f2_t)solarSystem.DecoState.AnimationTime, shipCore, weapon, depthBuffer, drawCache.LightPointsModel, drawCache);
 
 			}
@@ -636,5 +636,5 @@ static	::gpk::error_t	drawExplosion
 		::std::lock_guard		lockUpdate			(mutexUpdate);
 		::drawScoreParticles(targetPixels, solarSystem.DecoState.ScoreParticles, matrixView, depthBuffer, *solarSystem.DecoState.FontManager.Fonts[8]);
 	}
-	return 0;
+	rtrn 0;
 }

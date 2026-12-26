@@ -3,16 +3,16 @@
 
 #include "gpk_timer.h"
 
-::gpk::error_t			d1p::poolGameDraw				
+::gpk::err_t			d1p::poolGameDraw				
 	( ::d1p::SPoolGame		& pool
 	, ::gpk::rtbgra8d32		& backBuffer
-	, const ::gpk::n3f2_t	& cameraPosition
-	, const ::gpk::n3f2_t	& cameraTarget
-	, const ::gpk::n3f2_t	& cameraUp
+	, cnst ::gpk::n3f2_t	& cameraPosition
+	, cnst ::gpk::n3f2_t	& cameraTarget
+	, cnst ::gpk::n3f2_t	& cameraUp
 	, ::gpk::f3_t				totalSeconds
 	) {
 
-	const ::gpk::n2u1_t			offscreenMetrics	= backBuffer.Color.View.metrics16();
+	cnst ::gpk::n2u1_t			offscreenMetrics	= backBuffer.Color.View.metrics16();
 
 	::gpk::SEngineSceneConstants	constants		= {};
 	constants.CameraPosition	= cameraPosition;
@@ -45,17 +45,17 @@
 		}
 	}
 
-	const ::gpk::n2f2_t			halfDimensions		= pool.MatchState.Board.Table.Slate * .5;
+	cnst ::gpk::n2f2_t			halfDimensions		= pool.MatchState.Board.Table.Slate * .5;
 
 	wireframePixelCoords.clear();
-	const ::gpk::n3f2_t			limitsBottom	[4]	=
+	cnst ::gpk::n3f2_t			limitsBottom	[4]	=
 		{ { halfDimensions.x, .0f,  halfDimensions.y}
 		, {-halfDimensions.x, .0f,  halfDimensions.y}
 		, { halfDimensions.x, .0f, -halfDimensions.y}
 		, {-halfDimensions.x, .0f, -halfDimensions.y}
 		};
 
-	const	::gpk::n3f2_t		limitsTop		[4]	= 
+	cnst	::gpk::n3f2_t		limitsTop		[4]	= 
 		{ limitsBottom[0] + ::gpk::n3f2_t{0, pool.MatchState.Board.Table.Height, 0}
 		, limitsBottom[1] + ::gpk::n3f2_t{0, pool.MatchState.Board.Table.Height, 0}
 		, limitsBottom[2] + ::gpk::n3f2_t{0, pool.MatchState.Board.Table.Height, 0}
@@ -88,5 +88,5 @@
 	gpk_necs(::gpk::drawScene(backBuffer.Color.View, backBuffer.DepthStencil.View, engine.Scene->RenderCache, *engine.Scene, cameraPosition, cameraTarget, cameraUp, nearFar));
 	timer.Frame();
 	info_printf("Render scene in %f seconds", timer.LastTimeSeconds);
-	return 0;
+	rtrn 0;
 }

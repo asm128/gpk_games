@@ -5,81 +5,81 @@
 #include "gpk_deflate.h"
 #include "gpk_array_static.h"
 
-static	::gpk::n2u2_t	getBlockCount							(const ::gpk::n2u2_t boardMetrics, const ::gpk::n2u0_t blockMetrics)	{
-	return
+sttc	::gpk::n2u2_t	getBlockCount							(cnst ::gpk::n2u2_t boardMetrics, cnst ::gpk::n2u0_t blockMetrics)	{
+	rtrn
 		{ boardMetrics.x / blockMetrics.x + one_if(boardMetrics.x % blockMetrics.x)
 		, boardMetrics.y / blockMetrics.y + one_if(boardMetrics.y % blockMetrics.y)
 		};
 }
 
-static	::gpk::n2u2_t	getBlockFromCoord						(const ::gpk::n2u2_t boardMetrics, const ::gpk::n2u0_t blockMetrics)	{
-	return
+sttc	::gpk::n2u2_t	getBlockFromCoord						(cnst ::gpk::n2u2_t boardMetrics, cnst ::gpk::n2u0_t blockMetrics)	{
+	rtrn
 		{ boardMetrics.x / blockMetrics.x
 		, boardMetrics.y / blockMetrics.y
 		};
 }
 
-static	::gpk::n2u2_t	getLocalCoordFromCoord					(const ::gpk::n2u2_t boardMetrics, const ::gpk::n2u0_t blockMetrics)	{
-	return
+sttc	::gpk::n2u2_t	getLocalCoordFromCoord					(cnst ::gpk::n2u2_t boardMetrics, cnst ::gpk::n2u0_t blockMetrics)	{
+	rtrn
 		{ boardMetrics.x % blockMetrics.x
 		, boardMetrics.y % blockMetrics.y
 		};
 }
 
-::gpk::error_t			gpkg::SMineHell::GetCell				(const ::gpk::n2u2_t & cellCoord, ::gpkg::SMineHellCell ** out_cell)			{
+::gpk::err_t			gpkg::SMineHell::GetCell				(cnst ::gpk::n2u2_t & cellCoord, ::gpkg::SMineHellCell ** out_cell)			{
 	ree_if(cellCoord.x > GameState.BoardSize.x || cellCoord.y > GameState.BoardSize.y, "Invalid cell: %u, %u. Max: %u, %u.", cellCoord.x, cellCoord.y, GameState.BoardSize.x, GameState.BoardSize.y);
 	if(false == GameState.BlockBased)
 		*out_cell				= &Board[cellCoord.y][cellCoord.x];
 	else {
-		const ::gpk::n2u2_t			cellBlock							= ::getBlockFromCoord(cellCoord, GameState.BlockSize);
-		const ::gpk::n2u2_t			cellPosition						= ::getLocalCoordFromCoord(cellCoord, GameState.BlockSize);
-		const ::gpk::n2u2_t			blockCount							= ::getBlockCount(GameState.BoardSize, GameState.BlockSize);
-		const ::gpk::u2_t				blockIndex							= cellBlock.y * blockCount.x + cellBlock.x;
+		cnst ::gpk::n2u2_t			cellBlock							= ::getBlockFromCoord(cellCoord, GameState.BlockSize);
+		cnst ::gpk::n2u2_t			cellPosition						= ::getLocalCoordFromCoord(cellCoord, GameState.BlockSize);
+		cnst ::gpk::n2u2_t			blockCount							= ::getBlockCount(GameState.BoardSize, GameState.BlockSize);
+		cnst ::gpk::u2_t				blockIndex							= cellBlock.y * blockCount.x + cellBlock.x;
 		if(0 == BoardBlocks[blockIndex].get_ref())
 			BoardBlocks[blockIndex]->resize(GameState.BlockSize, {});
 		*out_cell				= &(*BoardBlocks[blockIndex])[cellPosition.y][cellPosition.x];
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			gpkg::SMineHell::GetCell	(const ::gpk::n2u2_t & cellCoord, const ::gpkg::SMineHellCell ** out_cell)		const	{
+::gpk::err_t			gpkg::SMineHell::GetCell	(cnst ::gpk::n2u2_t & cellCoord, cnst ::gpkg::SMineHellCell ** out_cell)		cnst	{
 	ree_if(cellCoord.x > GameState.BoardSize.x || cellCoord.y > GameState.BoardSize.y, "Invalid cell: %u, %u. Max: %u, %u.", cellCoord.x, cellCoord.y, GameState.BoardSize.x, GameState.BoardSize.y);
 	if(false == GameState.BlockBased)
 		*out_cell				= &Board[cellCoord.y][cellCoord.x];
 	else {
-		const ::gpk::n2u2_t			cellBlock				= ::getBlockFromCoord(cellCoord, GameState.BlockSize);
-		const ::gpk::n2u2_t			cellPosition			= ::getLocalCoordFromCoord(cellCoord, GameState.BlockSize);
-		const ::gpk::n2u2_t			blockCount				= ::getBlockCount(GameState.BoardSize, GameState.BlockSize);
-		const ::gpk::u2_t				blockIndex				= cellBlock.y * blockCount.x + cellBlock.x;
+		cnst ::gpk::n2u2_t			cellBlock				= ::getBlockFromCoord(cellCoord, GameState.BlockSize);
+		cnst ::gpk::n2u2_t			cellPosition			= ::getLocalCoordFromCoord(cellCoord, GameState.BlockSize);
+		cnst ::gpk::n2u2_t			blockCount				= ::getBlockCount(GameState.BoardSize, GameState.BlockSize);
+		cnst ::gpk::u2_t				blockIndex				= cellBlock.y * blockCount.x + cellBlock.x;
 		*out_cell				= (0 == BoardBlocks[blockIndex].get_ref()) ? 0 : &(*BoardBlocks[blockIndex])[cellPosition.y][cellPosition.x];
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			gpkg::SMineHell::GetBlast	(::gpk::n2u2_t & out_coord)	const {
+::gpk::err_t			gpkg::SMineHell::GetBlast	(::gpk::n2u2_t & out_coord)	cnst {
 	if(GameState.BlockBased)
 		out_coord				= GameState.BlastCoord;
 	else {
-		const ::gpk::n2u2_t			gridMetrix					= Board.metrics();
+		cnst ::gpk::n2u2_t			gridMetrix					= Board.metrics();
 		for(::gpk::u2_t y = 0; y < gridMetrix.y; ++y) {
 			for(::gpk::u2_t x = 0; x < gridMetrix.x; ++x) {
-				const ::gpk::u0_t				value						=	Board[y][x].Boom ? 1 : 0;
+				cnst ::gpk::u0_t				value						=	Board[y][x].Boom ? 1 : 0;
 				if(value > 0) {
 					out_coord				= {x, y};
-					return 1;
+					rtrn 1;
 				}
 			}
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	assignGridBool	(::gpk::vbitu64 & out_Cells, const ::gpk::n2u2_t & gridMetrix, const ::std::function<::gpk::b8_t(const ::gpkg::SMineHellCell & _cellValue)> & funcTestCell, const ::std::function<void(const ::gpk::n2u2_t & cellCoord, const ::gpkg::SMineHellCell ** out_cell)> funcGetCell)	{
+sttc	::gpk::err_t	assignGridBool	(::gpk::vbitu64 & out_Cells, cnst ::gpk::n2u2_t & gridMetrix, cnst ::std::function<::gpk::b8_t(cnst ::gpkg::SMineHellCell & _cellValue)> & funcTestCell, cnst ::std::function<void(cnst ::gpk::n2u2_t & cellCoord, cnst ::gpkg::SMineHellCell ** out_cell)> funcGetCell)	{
 	::gpk::u2_t					total			= 0;
 	for(::gpk::u2_t y = 0; y < gridMetrix.y; ++y) {
-		const ::gpk::u2_t				offset			= y * gridMetrix.x;
+		cnst ::gpk::u2_t				offset			= y * gridMetrix.x;
 		for(::gpk::u2_t x = 0; x < gridMetrix.x; ++x) {
-			const ::gpkg::SMineHellCell	* cellValue		= 0;
+			cnst ::gpkg::SMineHellCell	* cellValue		= 0;
 			funcGetCell({x ,y}, &cellValue);
 			::gpk::u0_t						value			= cellValue ? one_if(funcTestCell(*cellValue)) : 0;
 			out_Cells[offset + x]	= value;
@@ -87,17 +87,17 @@ static	::gpk::error_t	assignGridBool	(::gpk::vbitu64 & out_Cells, const ::gpk::n
 				total					+= value;
 		}
 	}
-	return total;
+	rtrn total;
 }
 
-::gpk::error_t			gpkg::SMineHell::GetMines	(::gpk::vbitu64 & out_Cells)		const	{ const ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); return ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { return cellValue.Mine; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
-::gpk::error_t			gpkg::SMineHell::GetFlags	(::gpk::vbitu64 & out_Cells)		const	{ const ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); return ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { return cellValue.Flag; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
-::gpk::error_t			gpkg::SMineHell::GetHolds	(::gpk::vbitu64 & out_Cells)		const	{ const ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); return ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { return cellValue.What; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
-::gpk::error_t			gpkg::SMineHell::GetShows	(::gpk::vbitu64 & out_Cells)		const	{ const ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); return ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { return cellValue.Show; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
-::gpk::error_t			gpkg::SMineHell::GetHints	(::gpk::grid<::gpk::u0_t> & out_Cells)	const	{ const ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics();
+::gpk::err_t			gpkg::SMineHell::GetMines	(::gpk::vbitu64 & out_Cells)		cnst	{ cnst ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); rtrn ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { rtrn cellValue.Mine; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
+::gpk::err_t			gpkg::SMineHell::GetFlags	(::gpk::vbitu64 & out_Cells)		cnst	{ cnst ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); rtrn ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { rtrn cellValue.Flag; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
+::gpk::err_t			gpkg::SMineHell::GetHolds	(::gpk::vbitu64 & out_Cells)		cnst	{ cnst ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); rtrn ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { rtrn cellValue.What; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
+::gpk::err_t			gpkg::SMineHell::GetShows	(::gpk::vbitu64 & out_Cells)		cnst	{ cnst ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics(); rtrn ::assignGridBool(out_Cells, gridMetrix, [](auto cellValue) { rtrn cellValue.Show; }, [this](auto coord, auto cell) { GetCell(coord, cell); } ); }
+::gpk::err_t			gpkg::SMineHell::GetHints	(::gpk::grid<::gpk::u0_t> & out_Cells)	cnst	{ cnst ::gpk::n2u2_t gridMetrix = (GameState.BlockBased) ? GameState.BoardSize : Board.metrics();
 	for(::gpk::s2_t y = 0; y < (::gpk::s2_t)gridMetrix.y; ++y)
 	for(::gpk::s2_t x = 0; x < (::gpk::s2_t)gridMetrix.x; ++x) {
-		const ::gpkg::SMineHellCell	* cellValue					= 0;
+		cnst ::gpkg::SMineHellCell	* cellValue					= 0;
 		GetCell({(::gpk::u2_t)x, (::gpk::u2_t)y}, &cellValue);
 		//if(false == cellValue->Show)
 		//	continue;
@@ -105,7 +105,7 @@ static	::gpk::error_t	assignGridBool	(::gpk::vbitu64 & out_Cells, const ::gpk::n
 			continue;
 		::gpk::u0_t						& out						= out_Cells[y][x]	= 0;
 		::gpk::n2s2_t				coordToTest					= {};	// actually by making this uint32_t we could easily change all the conditions to be coordToTest.i < gridMetrix.i. However, I'm too lazy to start optimizing what's hardly the bottleneck
-		const ::gpkg::SMineHellCell	* cellValueToTest			= 0;
+		cnst ::gpkg::SMineHellCell	* cellValueToTest			= 0;
 		coordToTest	= {x - 1, y - 1	};	if(coordToTest.y >= 0 && coordToTest.x >= 0)										{ if(-1 != GetCell(coordToTest.u2_t(), &cellValueToTest) && 0 != cellValueToTest && cellValueToTest->Mine) ++out; }
 		coordToTest	= {x	, y - 1	};	if(coordToTest.y >= 0)																{ if(-1 != GetCell(coordToTest.u2_t(), &cellValueToTest) && 0 != cellValueToTest && cellValueToTest->Mine) ++out; }
 		coordToTest	= {x + 1, y - 1	};	if(coordToTest.y >= 0 && coordToTest.x < (::gpk::s2_t)gridMetrix.x)						{ if(-1 != GetCell(coordToTest.u2_t(), &cellValueToTest) && 0 != cellValueToTest && cellValueToTest->Mine) ++out; }
@@ -115,26 +115,26 @@ static	::gpk::error_t	assignGridBool	(::gpk::vbitu64 & out_Cells, const ::gpk::n
 		coordToTest	= {x	, y + 1	};	if(coordToTest.y < (::gpk::s2_t)gridMetrix.y)											{ if(-1 != GetCell(coordToTest.u2_t(), &cellValueToTest) && 0 != cellValueToTest && cellValueToTest->Mine) ++out; }
 		coordToTest	= {x + 1, y + 1	};	if(coordToTest.y < (::gpk::s2_t)gridMetrix.y && coordToTest.x < (::gpk::s2_t)gridMetrix.x)	{ if(-1 != GetCell(coordToTest.u2_t(), &cellValueToTest) && 0 != cellValueToTest && cellValueToTest->Mine) ++out; }
 	}
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & board, const ::gpk::grid<::gpk::u0_t> & hints, const ::gpk::n2u2_t & cellOffset, const ::gpk::n2u2_t & boardSize, const ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells);
-static	::gpk::error_t	uncoverCellIfNeeded				(::gpk::grid<::gpkg::SMineHellCell> & board, const ::gpk::grid<::gpk::u0_t> & hints, const ::gpk::n2u2_t & cellOffset, const ::gpk::n2u2_t & boardSize, const ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells) {
-	const ::gpkg::SMineHellCell	cellToTest						= board[localCellCoord.y][localCellCoord.x];
+sttc	::gpk::err_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & board, cnst ::gpk::grid<::gpk::u0_t> & hints, cnst ::gpk::n2u2_t & cellOffset, cnst ::gpk::n2u2_t & boardSize, cnst ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells);
+sttc	::gpk::err_t	uncoverCellIfNeeded				(::gpk::grid<::gpkg::SMineHellCell> & board, cnst ::gpk::grid<::gpk::u0_t> & hints, cnst ::gpk::n2u2_t & cellOffset, cnst ::gpk::n2u2_t & boardSize, cnst ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells) {
+	cnst ::gpkg::SMineHellCell	cellToTest						= board[localCellCoord.y][localCellCoord.x];
 	if(false == cellToTest.Mine && false == cellToTest.Show)
 		::uncoverCell(board, hints, cellOffset, boardSize, localCellCoord, outOfRangeCells);
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	enqueueCellIfNeeded				(const ::gpk::n2u2_t & cellOffset, const ::gpk::n2u2_t & boardSize, const ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells) {
-	const ::gpk::n2u2_t			globalCoordToTest				= cellOffset + localCellCoord.u2_t();
+sttc	::gpk::err_t	enqueueCellIfNeeded				(cnst ::gpk::n2u2_t & cellOffset, cnst ::gpk::n2u2_t & boardSize, cnst ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells) {
+	cnst ::gpk::n2u2_t			globalCoordToTest				= cellOffset + localCellCoord.u2_t();
 	if(::gpk::in_range(globalCoordToTest, {{}, boardSize}) && 0 > ::gpk::find(globalCoordToTest, {outOfRangeCells.begin(), outOfRangeCells.size()}))
 		gpk_necs(outOfRangeCells.push_back(globalCoordToTest));
-	return 0;
+	rtrn 0;
 }
 
 
-constexpr ::gpk::array_static<const ::gpk::n2s2_t, 8>	SURROUNDING_CELLS_OFFSETS = 
+cxpr ::gpk::array_static<cnst ::gpk::n2s2_t, 8>	SURROUNDING_CELLS_OFFSETS = 
 	{ ::gpk::n2s2_t{0 - 1, 0 - 1} // top left
 	, ::gpk::n2s2_t{0 + 0, 0 - 1} // top center
 	, ::gpk::n2s2_t{0 + 1, 0 - 1} // top right
@@ -146,12 +146,12 @@ constexpr ::gpk::array_static<const ::gpk::n2s2_t, 8>	SURROUNDING_CELLS_OFFSETS 
 	};
 
 
-static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & block, const ::gpk::grid<::gpk::u0_t> & hints, const ::gpk::n2u2_t & cellOffset, const ::gpk::n2u2_t & boardSize, const ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells) {
+sttc	::gpk::err_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & block, cnst ::gpk::grid<::gpk::u0_t> & hints, cnst ::gpk::n2u2_t & cellOffset, cnst ::gpk::n2u2_t & boardSize, cnst ::gpk::n2s2_t localCellCoord, ::gpk::apod<::gpk::n2u2_t> & outOfRangeCells) {
 	::gpkg::SMineHellCell		& currentCell					= block[localCellCoord.y][localCellCoord.x];
 	if(false == currentCell.Mine && false == currentCell.Show) {
 		currentCell.Show		= true;
-		const ::gpk::n2u2_t			gridMetrix						= block.metrics();
-		const ::gpk::n2u2_t			globalCellCoord					= localCellCoord.u2_t() + cellOffset;
+		cnst ::gpk::n2u2_t			gridMetrix						= block.metrics();
+		cnst ::gpk::n2u2_t			globalCellCoord					= localCellCoord.u2_t() + cellOffset;
 		if(::gpk::in_range(globalCellCoord, {{}, boardSize}) && 0 == hints[cellOffset.y + localCellCoord.y][cellOffset.x + localCellCoord.x]) {
 			::gpk::n2s2_t				coordToTest						= {};	//
 			coordToTest	= ::SURROUNDING_CELLS_OFFSETS[0] + localCellCoord; if(coordToTest.y >= 0 && coordToTest.x >= 0)											::uncoverCellIfNeeded(block, hints, cellOffset, boardSize, coordToTest, outOfRangeCells); else ::enqueueCellIfNeeded(cellOffset, boardSize, coordToTest, outOfRangeCells);
@@ -164,12 +164,12 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 			coordToTest	= ::SURROUNDING_CELLS_OFFSETS[7] + localCellCoord; if(coordToTest.y < (::gpk::s2_t)gridMetrix.y && coordToTest.x < (::gpk::s2_t)gridMetrix.x)	::uncoverCellIfNeeded(block, hints, cellOffset, boardSize, coordToTest, outOfRangeCells); else ::enqueueCellIfNeeded(cellOffset, boardSize, coordToTest, outOfRangeCells);
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			gpkg::SMineHell::Flag			(const ::gpk::n2u2_t cellCoord)	{ ::gpkg::SMineHellCell * cellData = 0; GetCell(cellCoord, &cellData); if(false == cellData->Show) { cellData->Flag = !cellData->Flag; cellData->What = false; } return 0; }
-::gpk::error_t			gpkg::SMineHell::Hold			(const ::gpk::n2u2_t cellCoord)	{ ::gpkg::SMineHellCell * cellData = 0; GetCell(cellCoord, &cellData); if(false == cellData->Show) { cellData->What = !cellData->What; cellData->Flag = false; } return 0; }
-::gpk::error_t			gpkg::SMineHell::Step			(const ::gpk::n2u2_t cellCoord)	{ ::gpkg::SMineHellCell * cellData = 0; GetCell(cellCoord, &cellData);
+::gpk::err_t			gpkg::SMineHell::Flag			(cnst ::gpk::n2u2_t cellCoord)	{ ::gpkg::SMineHellCell * cellData = 0; GetCell(cellCoord, &cellData); if(false == cellData->Show) { cellData->Flag = !cellData->Flag; cellData->What = false; } rtrn 0; }
+::gpk::err_t			gpkg::SMineHell::Hold			(cnst ::gpk::n2u2_t cellCoord)	{ ::gpkg::SMineHellCell * cellData = 0; GetCell(cellCoord, &cellData); if(false == cellData->Show) { cellData->What = !cellData->What; cellData->Flag = false; } rtrn 0; }
+::gpk::err_t			gpkg::SMineHell::Step			(cnst ::gpk::n2u2_t cellCoord)	{ ::gpkg::SMineHellCell * cellData = 0; GetCell(cellCoord, &cellData);
 	if(false == cellData->Show) {
 		::gpk::n2					boardMetrics					= GameState.BlockBased ? GameState.BoardSize : Board.metrics();
 		if(cellData->Mine && false == cellData->Flag)
@@ -192,7 +192,7 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 					gpk_necs(BoardBlocks[blockIndex]->resize(GameState.BlockSize, {}));
 				gpk_necs(::uncoverCell(BoardBlocks[blockIndex]->View, hints.View, {cellBlock.x * GameState.BlockSize.x, cellBlock.y * GameState.BlockSize.y}, boardMetrics, localCellCoord, outOfRangeCells));
 				for(::gpk::u2_t iCell = 0; iCell < outOfRangeCells.size(); ++iCell) {
-					const ::gpk::n2u2_t			globalCellCoord					= outOfRangeCells[iCell];
+					cnst ::gpk::n2u2_t			globalCellCoord					= outOfRangeCells[iCell];
 					cellBlock				= getBlockFromCoord		(globalCellCoord, GameState.BlockSize);
 					cellPosition			= getLocalCoordFromCoord(globalCellCoord, GameState.BlockSize);
 					blockCount				= getBlockCount			(boardMetrics	, GameState.BlockSize);
@@ -210,8 +210,8 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 			::gpk::imgmonou64						cellsShows;
 			gpk_necs(cellsMines.resize(boardMetrics));
 			gpk_necs(cellsShows.resize(boardMetrics));
-			const ::gpk::s2_t							totalShows						= GetShows(cellsShows.View);
-			const ::gpk::s2_t							totalMines						= GetMines(cellsMines.View);
+			cnst ::gpk::s2_t							totalShows						= GetShows(cellsShows.View);
+			cnst ::gpk::s2_t							totalMines						= GetMines(cellsMines.View);
 			if((boardMetrics.x * boardMetrics.y - totalShows) <= (::gpk::u2_t)totalMines && false == cellData->Boom)	// Win!
 				GameState.Time.Count				= ::gpk::timeCurrent() - GameState.Time.Offset;
 		}
@@ -220,10 +220,10 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 			GameState.Blast			= true;
 		}
 	}
-	return cellData->Boom ? 1 : 0;
+	rtrn cellData->Boom ? 1 : 0;
 }
 
-::gpk::error_t			gpkg::SMineHell::Start		(const ::gpk::n2u2_t boardMetrics, const ::gpk::u2_t mineCount)	{
+::gpk::err_t			gpkg::SMineHell::Start		(cnst ::gpk::n2u2_t boardMetrics, cnst ::gpk::u2_t mineCount)	{
 	GameState				= {};
 	GameState.BoardSize		= {::gpk::max(3U, boardMetrics.x), ::gpk::max(3U, boardMetrics.y)};
 	GameState.MineCount		= (::gpk::u2_t)::gpk::max(2.0, ::gpk::min((::gpk::f3_t)mineCount, ((boardMetrics.x * (::gpk::f3_t)boardMetrics.y) / 4) * 3));
@@ -241,7 +241,7 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 		}
 	}
 	else { // Block-based model
-		const ::gpk::n2u2_t			blockCount					= ::getBlockCount(boardMetrics, GameState.BlockSize);
+		cnst ::gpk::n2u2_t			blockCount					= ::getBlockCount(boardMetrics, GameState.BlockSize);
 		gpk_necs(BoardBlocks.resize(blockCount.x * blockCount.y));
 		for(::gpk::u2_t iMine = 0; iMine < mineCount; ++iMine) {
 			::gpk::n2u2_t				cellPosition					= {rand() % boardMetrics.x, rand() % boardMetrics.y};
@@ -254,37 +254,37 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 			cellData->Mine			= true;
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			gpkg::SMineHell::Save			(::gpk::au0_t & bytes)	{
+::gpk::err_t			gpkg::SMineHell::Save			(::gpk::au0_t & bytes)	{
 	if(false == GameState.BlockBased) {
 		::gpk::au0_t								rleDecoded						= {};
-		gpk_necs(rleDecoded.append((const ::gpk::u0_t*)&Board.metrics(), sizeof(::gpk::n2u2_t)) );
-		gpk_necs(rleDecoded.append((const ::gpk::u0_t*)Board.Texels.begin(), Board.Texels.size()));
+		gpk_necs(rleDecoded.append((cnst ::gpk::u0_t*)&Board.metrics(), sizeof(::gpk::n2u2_t)) );
+		gpk_necs(rleDecoded.append((cnst ::gpk::u0_t*)Board.Texels.begin(), Board.Texels.size()));
 		gpk_necs(::gpk::rleEncode(rleDecoded, bytes));
-		gpk_necs(bytes.append((const ::gpk::u0_t*)&GameState.Time, sizeof(::gpk::rangeu3_t)));
+		gpk_necs(bytes.append((cnst ::gpk::u0_t*)&GameState.Time, sizeof(::gpk::rangeu3_t)));
 	}
 	else {
 		::gpk::au0_t								rleDecoded						= {};
-		gpk_necs(rleDecoded.append((const ::gpk::u0_t*)&GameState.BlockSize, sizeof(::gpk::n2u2_t)) );
-		gpk_necs(rleDecoded.append((const ::gpk::u0_t*)&BoardBlocks.size(), sizeof(::gpk::u2_t)) );
+		gpk_necs(rleDecoded.append((cnst ::gpk::u0_t*)&GameState.BlockSize, sizeof(::gpk::n2u2_t)) );
+		gpk_necs(rleDecoded.append((cnst ::gpk::u0_t*)&BoardBlocks.size(), sizeof(::gpk::u2_t)) );
 		for(::gpk::u2_t iBlock = 0; iBlock < BoardBlocks.size(); ++iBlock) {
 			if(nullptr == BoardBlocks[iBlock].get_ref())
 				gpk_necs(rleDecoded.push_back(0));
 			else {
 				gpk_necs(rleDecoded.push_back(1));
-				gpk_necs(rleDecoded.append((const ::gpk::u0_t*)BoardBlocks[iBlock]->Texels.begin(), BoardBlocks[iBlock]->Texels.size()));
+				gpk_necs(rleDecoded.append((cnst ::gpk::u0_t*)BoardBlocks[iBlock]->Texels.begin(), BoardBlocks[iBlock]->Texels.size()));
 			}
 		}
 		gpk_necs(::gpk::arrayDeflate(rleDecoded, bytes));
 		info_printf("Game state saved. State size: %u. Deflated: %u.", rleDecoded.size(), bytes.size());
-		gpk_necs(bytes.append((const ::gpk::u0_t*)&GameState, sizeof(::gpkg::SMineHellState)));
+		gpk_necs(bytes.append((cnst ::gpk::u0_t*)&GameState, sizeof(::gpkg::SMineHellState)));
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			gpkg::SMineHell::Load			(::gpk::vcu0_t bytes)	{
+::gpk::err_t			gpkg::SMineHell::Load			(::gpk::vcu0_t bytes)	{
 	if(false == GameState.BlockBased) {
 		GameState.Time			= *(::gpk::rangeu3_t*)&bytes[bytes.size() - sizeof(::gpk::rangeu3_t)];
 		bytes					= {bytes.begin(), bytes.size() - szof(::gpk::rangeu3_t)};
@@ -292,23 +292,23 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 		gpk_necs(::gpk::arrayInflate(bytes, gameStateBytes));
 		info_printf("Game state loaded. State size: %u. Compressed: %u.", gameStateBytes.size(), bytes.size());
 		ree_if(gameStateBytes.size() < sizeof(::gpk::n2u2_t), "Invalid game state file format: %s.", "Invalid file size");
-		const ::gpk::n2u2_t			boardMetrics					= *(::gpk::n2u2_t*)gameStateBytes.begin();
+		cnst ::gpk::n2u2_t			boardMetrics					= *(::gpk::n2u2_t*)gameStateBytes.begin();
 		gpk_necs(Board.resize(boardMetrics, {}));
 		memcpy(Board.View.begin(), &gameStateBytes[sizeof(::gpk::n2u2_t)], Board.View.size());
 		// --- The game is already loaded. Now, we need to get a significant return value from the data we just loaded.
 		for(::gpk::u2_t y = 0; y < Board.metrics().y; ++y)
 		for(::gpk::u2_t x = 0; x < Board.metrics().x; ++x)
 			if(Board.View[y][x].Boom)
-				return 1;
+				rtrn 1;
 
 		::gpk::imgmonou64			cellsMines; gpk_necs(cellsMines.resize(Board.metrics()));
 		::gpk::imgmonou64			cellsShows; gpk_necs(cellsShows.resize(Board.metrics()));
-		const ::gpk::u2_t				totalMines						= GetMines(cellsMines.View);
-		const ::gpk::u2_t				totalShows						= GetShows(cellsShows.View);
+		cnst ::gpk::u2_t				totalMines						= GetMines(cellsMines.View);
+		cnst ::gpk::u2_t				totalShows						= GetShows(cellsShows.View);
 		::gpk::imgu8				hints;
 		gpk_necs(hints.resize(Board.metrics(), 0));
 		GetHints(hints.View);
-		return ((boardMetrics.x * boardMetrics.y - totalShows) <= totalMines) ? 2 : 0;
+		rtrn ((boardMetrics.x * boardMetrics.y - totalShows) <= totalMines) ? 2 : 0;
 	}
 	else {
 		GameState				= *(::gpkg::SMineHellState*)&bytes[bytes.size() - sizeof(::gpkg::SMineHellState)];
@@ -318,13 +318,13 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 		info_printf("Game state loaded. State size: %u. Compressed: %u.", gameStateBytes.size(), bytes.size());
 		ree_if(gameStateBytes.size() < sizeof(::gpk::u2_t), "Invalid game state file format: %s.", "Invalid file size");
 		::gpk::u2_t					iByteOffset						= 0;
-		GameState.BlockSize		= *(const ::gpk::n2u0_t*)&gameStateBytes[iByteOffset];
+		GameState.BlockSize		= *(cnst ::gpk::n2u0_t*)&gameStateBytes[iByteOffset];
 		iByteOffset				+= sizeof(::gpk::n2u2_t);
-		const ::gpk::u2_t				blockCount						= *(const ::gpk::u2_t*)&gameStateBytes[iByteOffset];
+		cnst ::gpk::u2_t				blockCount						= *(cnst ::gpk::u2_t*)&gameStateBytes[iByteOffset];
 		iByteOffset				+= sizeof(::gpk::u2_t);
 		gpk_necall(BoardBlocks.resize(blockCount), "%s", "Corrupt file?");
 		for(::gpk::u2_t iBlock = 0; iBlock < blockCount; ++iBlock) {
-			const ::gpk::u0_t				loadBlock						= *(const ::gpk::u0_t*)&gameStateBytes[iByteOffset++];
+			cnst ::gpk::u0_t				loadBlock						= *(cnst ::gpk::u0_t*)&gameStateBytes[iByteOffset++];
 			if(loadBlock) {
 				gpk_necs(BoardBlocks[iBlock]->resize(GameState.BlockSize, {}));
 				memcpy(BoardBlocks[iBlock]->View.begin(), &gameStateBytes[iByteOffset], BoardBlocks[iBlock]->View.size());
@@ -332,11 +332,11 @@ static	::gpk::error_t	uncoverCell						(::gpk::grid<::gpkg::SMineHellCell> & blo
 			}
 		}
 		if(GameState.Blast)
-			return 1;
+			rtrn 1;
 
 		if(GameState.Time.Count)
-			return 2;
+			rtrn 2;
 
-		return 0;
+		rtrn 0;
 	}
 }

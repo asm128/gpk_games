@@ -7,16 +7,16 @@
 #ifndef GPK_GALAXY_HELL_DECO_H_293874239874
 #define GPK_GALAXY_HELL_DECO_H_293874239874
 
-namespace ghg 
+nmsp ghg 
 {
-	struct SStars	{
+	stct SStars	{
 		::gpk::an2f32		Position			= {};
 		::gpk::af2_t		Speed				= {};
 		::gpk::af2_t		Brightness			= {};
 
 		::gpk::s2_t					Reset				(::gpk::n2u1_t targetSize, ::gpk::u1_t starCount = 128)	{
 			if(0 == targetSize.y || 0 == targetSize.x) 
-				return 0;
+				rtrn 0;
 			Speed		.resize(starCount);
 			Brightness	.resize(starCount);
 			Position	.resize(starCount);
@@ -26,11 +26,11 @@ namespace ghg
 				Position	[iStar].y	= ::gpk::f2_t(rand() % targetSize.y);
 				Position	[iStar].x	= ::gpk::f2_t(rand() % targetSize.x);
 			}
-			return 0;
+			rtrn 0;
 		}
 
 		::gpk::s2_t					Update				(::gpk::n2u1_t targetSize, ::gpk::f2_t secondsLastFrame)	{
-			stacxpr	::gpk::f3_t			randUnit			= 1.0 / RAND_MAX;
+			stxp	::gpk::f3_t			randUnit			= 1.0 / RAND_MAX;
 			for(::gpk::u2_t iStar = 0; iStar < Brightness.size(); ++iStar) {
 				::gpk::n2f2_t			& starPos			= Position[iStar];
 				::gpk::f2_t					& starSpeed			= Speed[iStar];
@@ -45,26 +45,26 @@ namespace ghg
 					starPos.y			= 0;
 				}
 			}
-			return 0;
+			rtrn 0;
 		}
 	};
 
-	struct SDebris	{
+	stct SDebris	{
 		::gpk::af2_t		Brightness			= {};
 		::gpk::SParticles3	Particles			= {};
 		
 		::gpk::s2_t					Remove				(::gpk::s2_t iParticle)	{
 			Brightness.remove_unordered(iParticle);
-			return Particles.Remove(iParticle);
+			rtrn Particles.Remove(iParticle);
 		}
 
-		::gpk::s2_t					Create				(const ::gpk::n3f2_t & position, const ::gpk::n3f2_t & direction, ::gpk::f2_t speed, ::gpk::f2_t brightness)	{
+		::gpk::s2_t					Create				(cnst ::gpk::n3f2_t & position, cnst ::gpk::n3f2_t & direction, ::gpk::f2_t speed, ::gpk::f2_t brightness)	{
 			Particles.Create(position, direction, speed);
-			return Brightness.push_back(brightness);
+			rtrn Brightness.push_back(brightness);
 		}
 
-		::gpk::s2_t					SpawnSpherical		(::gpk::u2_t countDebris, const ::gpk::n3f2_t & position, ::gpk::f2_t speedDebris, ::gpk::f2_t brightness)	{
-			stacxpr	::gpk::f3_t			randUnit			= ::gpk::math_2pi / RAND_MAX;
+		::gpk::s2_t					SpawnSpherical		(::gpk::u2_t countDebris, cnst ::gpk::n3f2_t & position, ::gpk::f2_t speedDebris, ::gpk::f2_t brightness)	{
+			stxp	::gpk::f3_t			randUnit			= ::gpk::math_2pi / RAND_MAX;
 			for(::gpk::u2_t iDebris = 0; iDebris < countDebris; ++iDebris) {
 				::gpk::n3f2_t									direction			= {0, 1, 0};
 				direction.RotateX(rand() * randUnit);
@@ -72,11 +72,11 @@ namespace ghg
 				direction.Normalize();
 				Create(position, direction, speedDebris, brightness);
 			}
-			return 0;
+			rtrn 0;
 		}
 
-		::gpk::s2_t					SpawnDirected		(::gpk::u2_t countDebris, ::gpk::f3_t noiseFactor, const ::gpk::n3f2_t & direction, const ::gpk::n3f2_t & position, ::gpk::f2_t speedDebris, ::gpk::f2_t brightness)	{
-			stacxpr	::gpk::f3_t			randUnit			= ::gpk::math_2pi / RAND_MAX;
+		::gpk::s2_t					SpawnDirected		(::gpk::u2_t countDebris, ::gpk::f3_t noiseFactor, cnst ::gpk::n3f2_t & direction, cnst ::gpk::n3f2_t & position, ::gpk::f2_t speedDebris, ::gpk::f2_t brightness)	{
+			stxp	::gpk::f3_t			randUnit			= ::gpk::math_2pi / RAND_MAX;
 			for(::gpk::u2_t iDebris = 0; iDebris < countDebris; ++iDebris) {
 				::gpk::n3f2_t									finalDirection		= {0, 1, 0};
 				finalDirection.RotateX(rand() * randUnit);
@@ -84,7 +84,7 @@ namespace ghg
 				finalDirection.Normalize();
 				Create(position, ::gpk::interpolate_linear(direction, finalDirection, noiseFactor), speedDebris, brightness);
 			}
-			return 0;
+			rtrn 0;
 		}
 
 		::gpk::s2_t					Update				(::gpk::f2_t secondsLastFrame)	{
@@ -98,37 +98,37 @@ namespace ghg
 				else 
 					speed				-= secondsLastFrame * ((0 > speed) ? (rand() % 16) * 5 : (rand() % 16));
 			}
-			return 0;
+			rtrn 0;
 		}
 	};
 
 
 #pragma pack(push, 1)
-	struct STriColor {
+	stct STriColor {
 		::gpk::u2_t			Min;
 		::gpk::u2_t			Mid;
 		::gpk::u2_t			Max;
 	};
-	struct SScoreParticle {
+	stct SScoreParticle {
 		::gpk::s2_t				Score;
 		::gpk::f2_t				Brightness;
 		::gpk::u0_t				IndexColor;
 	};
 #pragma pack(pop)
 
-	struct SScoreParticles {
+	stct SScoreParticles {
 		::gpk::apod<::ghg::SScoreParticle>			Scores		= {};
 		::gpk::SParticles3							Particles	= {};
 		::gpk::array_static<::ghg::STriColor, 256>	Palette		= {{0xFF00FF00, 0xFFFFEE11, 0xFFFF0000}, };
 
 		::gpk::s2_t								Remove				(::gpk::s2_t iParticle)	{
 			Scores.remove_unordered(iParticle);
-			return Particles.Remove(iParticle);
+			rtrn Particles.Remove(iParticle);
 		}
 
-		::gpk::s2_t								Create				(const ::gpk::n3f2_t & position, const ::gpk::n3f2_t & direction, ::gpk::f2_t speed, const ::ghg::SScoreParticle & score)	{
+		::gpk::s2_t								Create				(cnst ::gpk::n3f2_t & position, cnst ::gpk::n3f2_t & direction, ::gpk::f2_t speed, cnst ::ghg::SScoreParticle & score)	{
 			Particles.Create(position, direction + (direction * (score.Score * .0001)), speed);
-			return Scores.push_back(score);
+			rtrn Scores.push_back(score);
 		}
 
 		::gpk::s2_t								Update				(::gpk::f2_t secondsLastFrame)	{
@@ -147,11 +147,11 @@ namespace ghg
 						Remove(iShot);
 				}
 			}
-			return 0;
+			rtrn 0;
 		}
 	};
 
-	struct SExplosion {
+	stct SExplosion {
 		::gpk::s2_t							IndexMesh;
 		::gpk::s2_t							IndexImage;
 		::gpk::arangeu16				Slices;
@@ -159,7 +159,7 @@ namespace ghg
 
 		::gpk::s2_t								Remove				(::gpk::u2_t iSlice)			{
 			Particles.Remove(iSlice);
-			return Slices.remove_unordered(iSlice);
+			rtrn Slices.remove_unordered(iSlice);
 		}
 		::gpk::s2_t								Update				(::gpk::f2_t secondsLastFrame)	{
 			Particles.IntegrateSpeed(secondsLastFrame);
@@ -170,12 +170,12 @@ namespace ghg
 				if (speed < -30)
 					Remove(iSlice--);
 			}
-			return 0;
+			rtrn 0;
 		}
 	};
 
 		// Deco elements don't affect any relevant game variables. ie. they only use the game state as constants
-	struct SDecoState {
+	stct SDecoState {
 		::ghg::SStars					Stars							= {};
 		::ghg::SDebris					Debris							= {};
 		::ghg::SScoreParticles			ScoreParticles					= {};
@@ -186,8 +186,8 @@ namespace ghg
 		::gpk::SRasterFontManager		FontManager						= {};
 	};
 
-	::gpk::error_t					decoExplosionAdd	(::gpk::aobj<::ghg::SExplosion> & explosions, ::gpk::s2_t indexMesh, ::gpk::s2_t indexImage, ::gpk::u2_t triangleCount, const ::gpk::n3f2_t &collisionPoint, ::gpk::f3_t debrisSpeed);
-	::gpk::error_t					decoUpdate			(::ghg::SDecoState & decoState, ::gpk::f3_t secondsLastFrame, ::gpk::f3_t relativeSpeed, const ::gpk::n2u1_t & screenMetrics);
+	::gpk::err_t					decoExplosionAdd	(::gpk::aobj<::ghg::SExplosion> & explosions, ::gpk::s2_t indexMesh, ::gpk::s2_t indexImage, ::gpk::u2_t triangleCount, cnst ::gpk::n3f2_t &collisionPoint, ::gpk::f3_t debrisSpeed);
+	::gpk::err_t					decoUpdate			(::ghg::SDecoState & decoState, ::gpk::f3_t secondsLastFrame, ::gpk::f3_t relativeSpeed, cnst ::gpk::n2u1_t & screenMetrics);
 }
 
 #endif // GPK_GALAXY_HELL_DECO_H_293874239874

@@ -12,8 +12,8 @@
 
 GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 
-::gpk::error_t			cleanup			(::gme::SApplication & app)	{ return ::gpk::mainWindowDestroy(app.Framework.RootWindow); }
-::gpk::error_t			setup			(::gme::SApplication & app)	{
+::gpk::err_t			cleanup			(::gme::SApplication & app)	{ rtrn ::gpk::mainWindowDestroy(app.Framework.RootWindow); }
+::gpk::err_t			setup			(::gme::SApplication & app)	{
 	::gpk::SFramework			& framework		= app.Framework;
 	::gpk::SWindow				& mainWindow	= framework.RootWindow;
 	mainWindow.Size			= {1280, 720};
@@ -40,18 +40,18 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 		::gpk::SPNGData				pngDataCacheForFasterLoad;
 		::gpk::view_const_string	pathPNGSuite		 {};
 		{
-			const ::gpk::SJSONReader	& jsonReader	= framework.JSONConfig.Reader;
+			cnst ::gpk::SJSONReader	& jsonReader	= framework.JSONConfig.Reader;
 			gpk_necall(::gpk::jsonExpressionResolve(::gpk::vcs{"assets.pngsuite.path"}, jsonReader, 0, pathPNGSuite), "Failed to get path of PNG files! Last contents found: %s.", pathPNGSuite.begin());
 			info_printf("Path to PNG test files: %s.", ::gpk::toString(pathPNGSuite).begin());
 			::gpk::view_const_string	fileNamePNG							= {};
-			const ::gpk::s2_t				indexJSONNodeArrayPNGFileNames		= ::gpk::jsonExpressionResolve(::gpk::vcs{"application.gpk_test_png.images"}, jsonReader, 0, fileNamePNG);
-			const ::gpk::u2_t				countFilesToLoad					= (::gpk::u2_t)::gpk::jsonArraySize(*jsonReader.Tree[indexJSONNodeArrayPNGFileNames]);
+			cnst ::gpk::s2_t				indexJSONNodeArrayPNGFileNames		= ::gpk::jsonExpressionResolve(::gpk::vcs{"application.gpk_test_png.images"}, jsonReader, 0, fileNamePNG);
+			cnst ::gpk::u2_t				countFilesToLoad					= (::gpk::u2_t)::gpk::jsonArraySize(*jsonReader.Tree[indexJSONNodeArrayPNGFileNames]);
 			gpk_necall(app.PNGImages.resize(countFilesToLoad), "Failed to resize array for %u PNG files.", countFilesToLoad);
 			::gpk::apod<::gpk::sc_t>			expression							= {};
 			::gpk::apod<::gpk::sc_t>			fullPathPNG							= {};
 			::gpk::sc_t						subscriptExpression	[64]			= {};
 			for(::gpk::u2_t iFile = 0; iFile < countFilesToLoad; ++iFile) {
-				const ::gpk::u2_t				lenExpression						= snprintf(subscriptExpression, 62, "['%u']", iFile);
+				cnst ::gpk::u2_t				lenExpression						= snprintf(subscriptExpression, 62, "['%u']", iFile);
 				::gpk::jsonExpressionResolve({subscriptExpression, lenExpression}, jsonReader, indexJSONNodeArrayPNGFileNames, fileNamePNG);
 				fullPathPNG.clear();
 				::gpk::pathNameCompose(pathPNGSuite, fileNamePNG, fullPathPNG);
@@ -70,7 +70,7 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 				sizesUncompressed.push_back(viewToRLE.size());
 				::gpk::rleEncode(viewToRLE, rleBuffer);
 				sizesRLE.push_back(rleBuffer.size());
-				const ::gpk::u2_t				sizePNGInBytes					= viewToRLE.size() * sizeof(::gpk::bgra);
+				cnst ::gpk::u2_t				sizePNGInBytes					= viewToRLE.size() * sizeof(::gpk::bgra);
 				//info_printf("--- RLE compression stats:"
 				//	"\nsizePNGRLE          : %u"
 				//	"\nsizePNGUncompressed : %u"
@@ -93,10 +93,10 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 			//	);
 		}
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			update		(::gme::SApplication & app, ::gpk::b8_t exitSignal)	{
+::gpk::err_t			update		(::gme::SApplication & app, ::gpk::b8_t exitSignal)	{
 	//::gpk::STimer															timer;
 	rvis_if(::gpk::APPLICATION_STATE_EXIT, exitSignal);
 	{
@@ -108,14 +108,14 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 
 	::gpk::SGUI					& gui			= *framework.GUI;
 	::gpk::acid					toProcess		= {};
-	if(1 == ::gpk::guiProcessControls(gui, [&app](::gpk::cid_t iControl) { return one_if(iControl == app.IdExit); }))
-		return 1;
+	if(1 == ::gpk::guiProcessControls(gui, [&app](::gpk::cid_t iControl) { rtrn one_if(iControl == app.IdExit); }))
+		rtrn 1;
 	//timer.Frame();
 	//warning_printf("Update time: %f.", (float)timer.LastTimeSeconds);
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			draw		(::gme::SApplication & app)							{
+::gpk::err_t			draw		(::gme::SApplication & app)							{
 	//::gpk::STimer															timer;
 	(void)app;
 	::gpk::pobj<::gpk::rtbgra8d32>	target;
@@ -128,7 +128,7 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 	}
 
 	for(::gpk::u2_t iFile = 0; iFile < app.PNGImages.size(); ++iFile) {
-		const ::gpk::u2_t		offsetX			= (iFile * 64);
+		cnst ::gpk::u2_t		offsetX			= (iFile * 64);
 		::gpk::n2u2_t		position		= {offsetX % (target->Color.View.metrics().x - 64), offsetX / (target->Color.View.metrics().x - 64) * 64};
 		::gpk::grid_copy_blend(target->Color.View, app.PNGImages[iFile].View, position);
 		//::gpk::grid_scale_alpha(target->Color.View, app.PNGImages[iFile].View, position.Cast<int32_t>(), app.PNGImages[iFile].View.metrics().Cast<int32_t>() * (1 + (.01 * iFile)));
@@ -155,5 +155,5 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 	}
 	//timer.Frame();
 	//warning_printf("Draw time: %f.", (float)timer.LastTimeSeconds);
-	return 0;
+	rtrn 0;
 }

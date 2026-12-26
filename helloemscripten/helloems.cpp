@@ -1,10 +1,11 @@
+#include "gpk_platform_globals.h"
 #include <emscripten/val.h>
 #include <emscripten.h>
 
-using emscripten::val;
+usng emscripten::val;
 
 // Use thread_local when you want to retrieve & cache a global JS variable once per thread.
-thread_local const val document = val::global("document");
+thread_local cnst val document = val::global("document");
 
 // …
 //val canvas = val::global("document").call<val>("createElement", val("canvas"));

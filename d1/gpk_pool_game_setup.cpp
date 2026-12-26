@@ -9,33 +9,33 @@
 #include "gpk_file.h"
 #include "gpk_voxel.h"
 
-using ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
+usng ::gpk::get_value_namep, ::gpk::get_enum_namep, ::gpk::failed;
 GPK_USING_TYPEINT();
 
-::gpk::error_t			d1p::poolGameSave		(const ::d1p::SPoolGame & game, ::gpk::vcsc_t fileName) {
+::gpk::err_t			d1p::poolGameSave		(cnst ::d1p::SPoolGame & game, ::gpk::vcsc_t fileName) {
 	::gpk::au0_t					serialized;
 	gpk_necs(game.Save(serialized));
 	gpk_necs(::gpk::deflateFromMemory(fileName, serialized));
-	return 0;
+	rtrn 0;
 }
-::gpk::error_t			d1p::poolGameLoad		(::d1p::SPoolGame & world,::gpk::vcsc_t filename) {
+::gpk::err_t			d1p::poolGameLoad		(::d1p::SPoolGame & world,::gpk::vcsc_t filename) {
 	::gpk::au0_t				inflated;
 	gpk_necs(::gpk::inflateToMemory(filename, inflated));
-	::gpk::vcu0_t				viewSerialized			= {(const ::gpk::u0_t*)inflated.begin(), inflated.size()};
+	::gpk::vcu0_t				viewSerialized			= {(cnst ::gpk::u0_t*)inflated.begin(), inflated.size()};
 	if_true_block_logf(error_printf, ::gpk::failed(world.Load(viewSerialized)), {
 		if_fail_fe(::d1p::poolGameReset(world));
-		return -1;
+		rtrn -1;
 	}, "filenamee:'%s'", filename.begin());
-	return 0;
+	rtrn 0;
 }
-static	::gpk::error_t	poolGameResetTest2Balls	(::d1p::SPoolGame & pool, ::d1p::SMatchState & startState) { 
+sttc	::gpk::err_t	poolGameResetTest2Balls	(::d1p::SPoolGame & pool, ::d1p::SMatchState & startState) { 
 	startState.CountBalls	= 2;
 	::d1p::SPoolBoard			& board					= startState.Board;
 	::gpk::SEngine				& engine				= pool.Engine;
 	if_fail_fe(engine.SetPosition(pool.Entities.Balls[0], {0, board.BallRadius,-.5}));
 	if_fail_fe(engine.SetPosition(pool.Entities.Balls[1], {0, board.BallRadius, .5}));
 	for(::gpk::u2_t iBall = 0; iBall < startState.CountBalls; ++iBall) {
-		const ::gpk::u2_t				iEntity					= pool.Entities.Balls[iBall];
+		cnst ::gpk::u2_t				iEntity					= pool.Entities.Balls[iBall];
 		if_fail_fe(engine.SetDampingLinear	(iEntity, startState.Physics.Damping.ClothDisplacement	* (1.0f / 255.0f)));
 		if_fail_fe(engine.SetDampingAngular	(iEntity, startState.Physics.Damping.ClothRotation		* (1.0f / 255.0f)));
 		if_fail_fe(engine.SetCollides		(iEntity, true));
@@ -44,33 +44,33 @@ static	::gpk::error_t	poolGameResetTest2Balls	(::d1p::SPoolGame & pool, ::d1p::S
 	//::gpk::n3f2_t				velocity					= {0, 0, -1.f - rand() % 30};
 	//velocity.RotateY(::gpk::noiseNormal1D(pool.StartState.Seed + 2) / 20 * ((rand() % 2) ? -1 : 1));
 	//engine.SetVelocity(pool.StartState.Balls[1].Entity, velocity);
-	return 0;
+	rtrn 0;
 }
-static	::gpk::error_t	textureBallNumber		(::gpk::g8bgra view, ::gpk::u2_t number, const ::gpk::SRasterFont & font) { 
+sttc	::gpk::err_t	textureBallNumber		(::gpk::g8bgra view, ::gpk::u2_t number, cnst ::gpk::SRasterFont & font) { 
 	sc_t						strNumber[4]			= {};
 	sprintf_s(strNumber, "%i", number);
-	const ::gpk::rect2i16		targetRect				= 
+	cnst ::gpk::rect2i16		targetRect				= 
 		{ {::gpk::s1_t(view.metrics().x / 2 - (font.CharSize.x * strlen(strNumber)) / 2), ::gpk::s1_t(view.metrics().y / 2 - font.CharSize.y / 2)}
 		, font.CharSize.s1_t()
 		};
 	::gpk::apod<::gpk::n2u1_t>	coords;
 	::gpk::textLineRaster(view.metrics(), font.CharSize, targetRect, font.Texture, strNumber, coords);
 	for(::gpk::u2_t iCoord = 0; iCoord < coords.size(); ++iCoord) {
-		const ::gpk::n2u1_t			coord					= coords[iCoord];
+		cnst ::gpk::n2u1_t			coord					= coords[iCoord];
 		view[coord.y][coord.x]	= ::gpk::BLACK;
 	}
-	return 0; 
+	rtrn 0; 
 }
-static	::gpk::error_t	poolGameResetBall10		(::d1p::SPoolGame & pool, ::d1p::SMatchState & /*startState*/) { (void)pool; return 0; }
-static	::gpk::error_t	poolGameResetBall9		(::d1p::SPoolGame & pool, ::d1p::SMatchState & /*startState*/) { (void)pool; return 0; }
-static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatchState & startState) {
+sttc	::gpk::err_t	poolGameResetBall10		(::d1p::SPoolGame & pool, ::d1p::SMatchState & /*startState*/) { (void)pool; rtrn 0; }
+sttc	::gpk::err_t	poolGameResetBall9		(::d1p::SPoolGame & pool, ::d1p::SMatchState & /*startState*/) { (void)pool; rtrn 0; }
+sttc	::gpk::err_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatchState & startState) {
 	startState.CountBalls	= 16;
 	::gpk::SEngine				& engine				= pool.Engine;
-	const ::gpk::SRasterFont	& font					= *engine.Scene->Graphics->Fonts.Fonts[8];
+	cnst ::gpk::SRasterFont	& font					= *engine.Scene->Graphics->Fonts.Fonts[8];
 	for(::gpk::u2_t iBall = 0; iBall < startState.CountBalls; ++iBall) {
 		::gpk::TFuncPixelShader		& ps					= (0 == iBall) ? ::d1p::psBallCue			: (8 >= iBall) ? ::d1p::psBallSolid		: ::d1p::psBallStripped;
-		const ::gpk::vcsc_t			psName					= (0 == iBall) ? ::gpk::vcst_t{"psBallCue"}	: (8 >= iBall) ? ::gpk::vcst_t{"psBallSolid"}	: ::gpk::vcs{"psBallStripped"};
-		const ::gpk::u2_t				iEntity					= pool.Entities.Balls[iBall];
+		cnst ::gpk::vcsc_t			psName					= (0 == iBall) ? ::gpk::vcst_t{"psBallCue"}	: (8 >= iBall) ? ::gpk::vcst_t{"psBallSolid"}	: ::gpk::vcs{"psBallStripped"};
+		cnst ::gpk::u2_t				iEntity					= pool.Entities.Balls[iBall];
 		if_fail_e(engine.SetOrientation		(iEntity, {0, 0, iBall ? 1.0f : 0.0f, -1}));
 		if_fail_e(engine.SetDampingLinear	(iEntity, startState.Physics.Damping.ClothDisplacement	* (1.0f / 255.0f)));
 		if_fail_e(engine.SetDampingAngular	(iEntity, startState.Physics.Damping.ClothRotation		* (1.0f / 255.0f)));
@@ -78,8 +78,8 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 		if_fail_e(engine.SetHidden			(iEntity, false));
 		if_fail_e(engine.SetShader			(iEntity, ps, psName));
 
-		const ::gpk::SEntity		& entity				= engine.Entities[iEntity];
-		const ::gpk::SRenderNode	& renderNode			= engine.Scene->RenderNodes[entity.RenderNode];
+		cnst ::gpk::SEntity		& entity				= engine.Entities[iEntity];
+		cnst ::gpk::SRenderNode	& renderNode			= engine.Scene->RenderNodes[entity.RenderNode];
 		::gpk::SSkin				& skin					= *engine.Scene->Graphics->Skins[renderNode.Skin];
 		::gpk::SSurface				& surface				= *engine.Scene->Graphics->Surfaces[skin.Textures[0]];
 		::gpk::SRenderMaterial		& material				= skin.Material;
@@ -98,8 +98,8 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 			//	textureBallSolid(view, font, color, iBall);
 		}
 	}
-	const ::gpk::u0_t					ball1					= ::gpk::u0_t(1 + ::gpk::noise1DBase(startState.Seed + 1) % 7);
-	const ::gpk::u0_t					ball5					= ::gpk::u0_t(9 + ::gpk::noise1DBase(startState.Seed + 5) % 7);
+	cnst ::gpk::u0_t					ball1					= ::gpk::u0_t(1 + ::gpk::noise1DBase(startState.Seed + 1) % 7);
+	cnst ::gpk::u0_t					ball5					= ::gpk::u0_t(9 + ::gpk::noise1DBase(startState.Seed + 5) % 7);
 	gpk::astu0_t<d1p::MAX_BALLS>	ballOrder				= {};
 
 	ballOrder[0]				= 0;
@@ -107,7 +107,7 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	ballOrder[5]				= ball5;
 	ballOrder[11]				= 8;
 
-	constexpr sc_t					ballsToSet	[12]		= {2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15};
+	cxpr sc_t					ballsToSet	[12]		= {2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15};
 	::gpk::au0_t					ballPool				= {};
 	for(::gpk::u0_t iBall = 0; ballPool.size() < ::gpk::size(ballsToSet); ++iBall) {
 		if(iBall == 8)
@@ -126,7 +126,7 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 		gpk_necs(ballPool.remove_unordered(index)); 
 	}
 	::d1p::SPoolBoard			& board					= startState.Board;
-	const ::gpk::f2_t					distanceFromCenter		= ::d1p::rackOriginX(board);
+	cnst ::gpk::f2_t					distanceFromCenter		= ::d1p::rackOriginX(board);
 	gpk_necs(engine.SetPosition		(pool.BallToEntity(0), {-distanceFromCenter, board.BallRadius, 0}));
 	gpk_necs(engine.SetOrientation	(pool.BallToEntity(0), {0, 0, 0, 1}));
 
@@ -142,18 +142,18 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 			gpk_necs(engine.SetPosition(iEntity, position));
 		}
 	}
-	cnstxpr ::gpk::f3_t				piPerPocket				= (::gpk::math_pi / 3);
-	const ::gpk::n2f2_t			tableCenter				= {board.Table.Slate.x * .5f, board.Table.Slate.y * .5f};
+	cxpr ::gpk::f3_t				piPerPocket				= (::gpk::math_pi / 3);
+	cnst ::gpk::n2f2_t			tableCenter				= {board.Table.Slate.x * .5f, board.Table.Slate.y * .5f};
 	for(::gpk::u2_t iPocket = 0; iPocket < 6; ++iPocket) {
-		const ::gpk::u2_t				iEntity					= pool.Entities.Pockets[iPocket];
+		cnst ::gpk::u2_t				iEntity					= pool.Entities.Pockets[iPocket];
 
-		const ::gpk::u2_t				row						= iPocket / 3;
-		const ::gpk::u2_t				column					= iPocket % 3;
-		const ::gpk::n3f2_t			pocketPosition			= {tableCenter.x * column - tableCenter.x, -board.Table.PocketRadius, board.Table.Slate.y * row - tableCenter.y};
-		const ::gpk::f3_t				orientationAngle		= (iPocket < 3) ? piPerPocket - piPerPocket * iPocket : (::gpk::math_pi - piPerPocket) + piPerPocket * (iPocket % 3);
-		const ::gpk::quatf32		pocketOrientation		= ::gpk::quatf32{}.CreateFromAxisAngle({0, 1, 0}, orientationAngle).Normalize();
+		cnst ::gpk::u2_t				row						= iPocket / 3;
+		cnst ::gpk::u2_t				column					= iPocket % 3;
+		cnst ::gpk::n3f2_t			pocketPosition			= {tableCenter.x * column - tableCenter.x, -board.Table.PocketRadius, board.Table.Slate.y * row - tableCenter.y};
+		cnst ::gpk::f3_t				orientationAngle		= (iPocket < 3) ? piPerPocket - piPerPocket * iPocket : (::gpk::math_pi - piPerPocket) + piPerPocket * (iPocket % 3);
+		cnst ::gpk::quatf32		pocketOrientation		= ::gpk::quatf32{}.CreateFromAxisAngle({0, 1, 0}, orientationAngle).Normalize();
 		{ // Set up rigid body
-			const ::gpk::u2_t				iRigidBody					= engine.GetRigidBody(iEntity);
+			cnst ::gpk::u2_t				iRigidBody					= engine.GetRigidBody(iEntity);
 			engine.Integrator.Flags		[iRigidBody]				= {::gpk::BOUNDING_TYPE_Cylinder, true};
 			engine.Integrator.Centers	[iRigidBody]				= {pocketPosition, pocketOrientation};
 			engine.Integrator.Masses	[iRigidBody].InverseMass	= 1.0f / 9999;
@@ -179,20 +179,20 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	//	}
 	//}
 	for(::gpk::u2_t iStick = 0; iStick < pool.Entities.Sticks.size(); ++iStick) {
-		const ::gpk::u2_t			iEntity			= pool.Entities.Sticks[iStick];
+		cnst ::gpk::u2_t			iEntity			= pool.Entities.Sticks[iStick];
 		::gpk::quatf32			orientation		= {0, 0, 1, 1};
 		orientation.Normalize();
 		pool.Engine.SetOrientation(iEntity, orientation);
 	}
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t		d1p::poolGameReset		(::d1p::SPoolGame & pool) {
+::gpk::err_t		d1p::poolGameReset		(::d1p::SPoolGame & pool) {
 	pool.MatchState.Reset();
-	return ::d1p::poolGameReset(pool, pool.MatchState);
+	rtrn ::d1p::poolGameReset(pool, pool.MatchState);
 }
 
-::gpk::error_t		d1p::poolGameReset		(::d1p::SPoolGame & pool, ::d1p::SMatchState & startState) {
+::gpk::err_t		d1p::poolGameReset		(::d1p::SPoolGame & pool, ::d1p::SMatchState & startState) {
 	pool.Engine.Integrator.Reset();
 
 	::gpk::clear(pool.LastFrameContactsBall, pool.LastFrameContactsCushion, pool.TurnHistory, pool.BallEventHistory);
@@ -204,7 +204,7 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	::d1p::SPoolBoard		& board					= startState.Board;
 	for(::gpk::u2_t iBall = 0; iBall < ::d1p::MAX_BALLS; ++iBall) {
 		pool.PositionDeltas[iBall].clear();
-		const ::gpk::u2_t			iEntity					= pool.Entities.Balls[iBall];
+		cnst ::gpk::u2_t			iEntity					= pool.Entities.Balls[iBall];
 		gpk_necs(engine.SetMeshScale	(iEntity, {board.BallRadius * 2, board.BallRadius * 2, board.BallRadius * 2}, true));
 		//gpk_necs(engine.SetPosition		(iEntity, {}));
 		//gpk_necs(engine.SetOrientation	(iEntity, {0, 0, iBall ? 1.0f : 0.0f, -1}));
@@ -218,13 +218,13 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	gpk_necs(engine.InvalidateTransform(pool.Entities.Table));
 	//constexpr double		piPerPocket					= (::gpk::math_pi / 3);
 	for(::gpk::u2_t iPocket = 0; iPocket < pool.Entities.Pockets.size(); ++iPocket) {
-		const ::gpk::u2_t			iEntity						= pool.Entities.Pockets[iPocket];
+		cnst ::gpk::u2_t			iEntity						= pool.Entities.Pockets[iPocket];
 		gpk_necs(engine.SetMeshScale(iEntity, {board.Table.PocketRadius * 2, board.Table.PocketRadius * 2, board.Table.PocketRadius * 2}, true));
 		gpk_necs(engine.SetHidden	(iEntity, true));
 	}
 
 	for(::gpk::u2_t iCushion = 0; iCushion < pool.Entities.Cushions.size(); ++iCushion) {
-		const ::gpk::u1_t			cushionEntity			= pool.Entities.Cushions[iCushion];
+		cnst ::gpk::u1_t			cushionEntity			= pool.Entities.Cushions[iCushion];
 		gpk_necs(engine.SetHidden(cushionEntity, true));
 		for(::gpk::u2_t iFace = 0; iFace < 6; ++iFace) {
 			if(engine.Entities.Children[cushionEntity] && engine.Entities.Children[cushionEntity]->size() > iFace)
@@ -235,7 +235,7 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	::gpk::m4f32			mRotation;
 	mRotation.SetOrientation(::gpk::quatf32{0, 0, 1, 1}.Normalize());
 	for(::gpk::u0_t iStick = 0; iStick < pool.Entities.Sticks.size(); ++iStick) {
-		const ::gpk::u1_t			stickEntity			= pool.Entities.Sticks[iStick];
+		cnst ::gpk::u1_t			stickEntity			= pool.Entities.Sticks[iStick];
 		gpk_necs(engine.SetMeshScale	(stickEntity, {.01f, board.Table.Slate.y, .01f}, true));
 		engine.Scene->RenderNodes.BaseTransforms[engine.Entities[stickEntity].RenderNode].Model *= mRotation;
 		gpk_necs(engine.SetMeshPosition	(stickEntity, {-board.BallRadius * 2, 0, 0}));
@@ -250,7 +250,7 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	}
 
 	switch(startState.Mode) {
-	default:
+	dflt:
 	case ::d1p::POOL_GAME_MODE_9Ball		: gpk_necs(::poolGameResetBall9		(pool, startState)); break;
 	case ::d1p::POOL_GAME_MODE_8Ball		: gpk_necs(::poolGameResetBall8		(pool, startState)); break;
 	case ::d1p::POOL_GAME_MODE_10Ball		: gpk_necs(::poolGameResetBall10	(pool, startState)); break;
@@ -259,10 +259,10 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	pool.MatchState		= startState;
 	gpk_necs(pool.Engine.Update(0));
 
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t			d1p::poolGameSetup			(::d1p::SPoolGame & pool) {
+::gpk::err_t			d1p::poolGameSetup			(::d1p::SPoolGame & pool) {
 	::d1p::SPoolEngine			& engine					= pool.Engine;
 	gpk_necs(::gpk::rasterFontDefaults(engine.Scene->Graphics->Fonts));
 
@@ -324,26 +324,26 @@ static	::gpk::error_t	poolGameResetBall8		(::d1p::SPoolGame & pool, ::d1p::SMatc
 	//	gpk_necs(pool.Entities.Cushions[iCushion] = (uint16_t)engine.Clone(pool.Entities.Cushions[0], false, false, false));	
 
 	gpk_necs(::d1p::poolGameReset(pool));
-	return 0;
+	rtrn 0;
 }
 
-static	::gpk::error_t	geometryBuildTableCushion	(::gpk::SGeometryBuffers & output) {
-	stacxpr	::gpk::n3f2_t		TABLE_CUSHION_POSITIONS	[8]		= 
+sttc	::gpk::err_t	geometryBuildTableCushion	(::gpk::SGeometryBuffers & output) {
+	stxp	::gpk::n3f2_t		TABLE_CUSHION_POSITIONS	[8]		= 
 		{ {0, 1, 0}, {1, 1, 0}, {0, 1, 1}, {1, 1, 1}	// top face
 		, {0, 0, 0}, {1, 0, 0}, {0, 1, 1}, {1, 1, 1}	// diagonal face
 		};
 
-	stacxpr	::gpk::n2f2_t		TABLE_CUSHION_UV		[8]		= 
+	stxp	::gpk::n2f2_t		TABLE_CUSHION_UV		[8]		= 
 		{ {0, 0}, {1, 0}, {0, 1}, {1, 1}
 		, {0, 0}, {1, 0}, {0, 1}, {1, 1}
 		};
 
-	stacxpr	::gpk::n3f2_t		TABLE_CUSHION_NORMALS	[8]		= 
+	stxp	::gpk::n3f2_t		TABLE_CUSHION_NORMALS	[8]		= 
 		{ {0, 1, 0}, {0, 1, 0}, {0, 1, 0}, {0, 1, 0}
 		, {0, -1, -1}, {0, -1, -1}, {0, -1, -1}, {0, -1, -1}
 		};
 
-	stacxpr	::gpk::u2_t			TABLE_CUSHION_INDICES	[12]	= 
+	stxp	::gpk::u2_t			TABLE_CUSHION_INDICES	[12]	= 
 		{ 0 + 0, 0 + 1, 0 + 2, 0 + 1, 0 + 3, 0 + 2
 		, 4 + 0, 4 + 2, 4 + 1, 4 + 1, 4 + 2, 4 + 3
 		};
@@ -356,10 +356,10 @@ static	::gpk::error_t	geometryBuildTableCushion	(::gpk::SGeometryBuffers & outpu
 	for(::gpk::u2_t iNormal = 0; iNormal < output.Normals.size(); ++iNormal) 
 		output.Normals[iNormal]	= output.Normals[iNormal].Normalize();
 
-	return 0;
+	rtrn 0;
 }
 
-::gpk::error_t		d1p::SPoolEngine::CreateTableCushion	()	{
+::gpk::err_t		d1p::SPoolEngine::CreateTableCushion	()	{
 	::gpk::SGeometryBuffers	geometry;
 	::geometryBuildTableCushion(geometry);
 
@@ -449,10 +449,10 @@ static	::gpk::error_t	geometryBuildTableCushion	(::gpk::SGeometryBuffers & outpu
 	renderNode.Mesh						= iMesh;
 	renderNode.Slice					= 0;
 	Scene->Graphics->Shaders[renderNode.Shader = Scene->Graphics->Shaders.push_back({})].create(::gpk::psSolid);
-	return iEntity;
+	rtrn iEntity;
 }
 
-//static	::gpk::error_t	textureBallStripped		(::gpk::g8bgra view, const ::gpk::SRasterFont & font, ::gpk::bgra color, uint32_t number) { 
+//static	::gpk::err_t	textureBallStripped		(::gpk::g8bgra view, const ::gpk::SRasterFont & font, ::gpk::bgra color, uint32_t number) { 
 //	memset(view.begin(), 0xFF, view.byte_count());
 //
 //	::gpk::n2<uint32_t>					viewCenter				= view.metrics() / 2;
@@ -469,7 +469,7 @@ static	::gpk::error_t	geometryBuildTableCushion	(::gpk::SGeometryBuffers & outpu
 //	return 0; 
 //}
 //
-//static	::gpk::error_t	textureBallSolid		(::gpk::g8bgra view, const ::gpk::SRasterFont & font, ::gpk::bgra color, uint32_t number) { 
+//static	::gpk::err_t	textureBallSolid		(::gpk::g8bgra view, const ::gpk::SRasterFont & font, ::gpk::bgra color, uint32_t number) { 
 //	::gpk::n2<uint32_t>					viewCenter				= view.metrics() / 2;
 //
 //	for(uint32_t y = 0; y < view.metrics().y; ++y)
@@ -484,7 +484,7 @@ static	::gpk::error_t	geometryBuildTableCushion	(::gpk::SGeometryBuffers & outpu
 //	return 0; 
 //}
 //
-//static	::gpk::error_t	textureBallCue			(::gpk::g8bgra view, ::gpk::bgra color) {
+//static	::gpk::err_t	textureBallCue			(::gpk::g8bgra view, ::gpk::bgra color) {
 //	::gpk::n2f						viewCenter				= view.metrics().f2_t() / 2;
 //	::gpk::n2f						pointCenters[]			= 
 //		{ {0, viewCenter.y}

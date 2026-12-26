@@ -13,7 +13,7 @@
 #ifndef GPK_GALAXY_HELL_SHIPS_H
 #define GPK_GALAXY_HELL_SHIPS_H
 
-namespace ghg
+nmsp ghg
 {
 	enum CAMERA_MODE
 		{ CAMERA_MODE_SKY			= 0
@@ -26,7 +26,7 @@ namespace ghg
 		};
 
 #pragma pack(push, 1)
-	struct SShipSceneGlobal	{
+	stct SShipSceneGlobal	{
 		::gpk::m4f32			MatrixProjection	= {};
 		::gpk::n3f2_t			LightVector			= {0, -12, 0};
 		CAMERA_MODE				CameraMode			= CAMERA_MODE_PERSPECTIVE;
@@ -34,7 +34,7 @@ namespace ghg
 		::gpk::astatic<::gpk::SCameraPoints, ::ghg::CAMERA_MODE_COUNT>	
 								Camera				= {};
 
-		::gpk::error_t			CameraReset			() {
+		::gpk::err_t			CameraReset			() {
 			Camera[CAMERA_MODE_SKY].Target		= {};
 			Camera[CAMERA_MODE_SKY].Position	= {-0.000001f, 250, 0};
 			//Camera[CAMERA_MODE_SKY].Up			= {0, 1, 0};
@@ -47,41 +47,41 @@ namespace ghg
 			Camera[CAMERA_MODE_PERSPECTIVE].Position	= {-0.000001f, 220, 0};
 			//Camera[CAMERA_MODE_PERSPECTIVE].Up		= {0, 1, 0};
 			Camera[CAMERA_MODE_PERSPECTIVE].Position.RotateZ(::gpk::math_pi * .325);
-			return 0;
+			rtrn 0;
 		}
 	};
 #pragma pack(pop)
 
-	struct SShipScene {
+	stct SShipScene {
 		::ghg::SShipSceneGlobal				Global;
 		::gpk::aobj<::gpk::SGeometryQuads>	Geometry		= {};
 		::gpk::aobj<::gpk::img8bgra>		Image			= {};
 		::gpk::apod<::gpk::m4f32>			Transforms		= {}; // Ope per entity
 
-		::gpk::error_t						Save			(::gpk::au0_t & output) const { 
+		::gpk::err_t						Save			(::gpk::au0_t & output) cnst { 
 			gpk_necs(::gpk::savePOD		(output, Global));
 			gpk_necs(::gpk::saveView	(output, Transforms));
 			info_printf("Saved %s, %i", "Transforms"	, Transforms.size());
-			return 0; 
+			rtrn 0; 
 		}
 
-		::gpk::error_t						Load			(::gpk::vcu0_t & input) { 
+		::gpk::err_t						Load			(::gpk::vcu0_t & input) { 
 			gpk_necs(::gpk::loadPOD	(input, Global		));
 			gpk_necs(::gpk::loadView(input, Transforms	));
-			return 0; 
+			rtrn 0; 
 		}
 	};
 
-	::gpk::error_t			getLightArrays
-		( const ::gpk::n3f2_t	& modelPosition
-		, const ::gpk::vn3f32	& lightPointsWorld
-		, const ::gpk::a8bgra	& lightColorsWorld
+	::gpk::err_t			getLightArrays
+		( cnst ::gpk::n3f2_t	& modelPosition
+		, cnst ::gpk::vn3f32	& lightPointsWorld
+		, cnst ::gpk::a8bgra	& lightColorsWorld
 		, ::gpk::an3f32			& lightPointsModel
 		, ::gpk::a8bgra			& lightColorsModel
 		);
 
 
-	struct SShipManager  {
+	stct SShipManager  {
 		::gpk::SSpaceshipManager	SpaceshipManager;
 		::gpk::SWeaponManager		WeaponManager;
 
@@ -101,22 +101,22 @@ namespace ghg
 			Engine.Entities.clear();
 
 			EntitySystem				= {};
-			return 0;
+			rtrn 0;
 		}
 
-		inline	::gpk::SBodyCenter&			GetShipPivot		(::gpk::u2_t indexShip)				{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
-		inline	const ::gpk::SBodyCenter&	GetShipPivot		(::gpk::u2_t indexShip)		const	{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
+		inln	::gpk::SBodyCenter&			GetShipPivot		(::gpk::u2_t indexShip)				{ rtrn Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
+		inln	cnst ::gpk::SBodyCenter&	GetShipPivot		(::gpk::u2_t indexShip)		cnst	{ rtrn Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
 
-		inline	::gpk::n3f2_t&				GetShipPosition		(::gpk::u2_t indexShip)				{ return GetShipPivot(indexShip).Position; }
-		inline	const ::gpk::n3f2_t&			GetShipPosition		(::gpk::u2_t indexShip)		const	{ return GetShipPivot(indexShip).Position; }
+		inln	::gpk::n3f2_t&				GetShipPosition		(::gpk::u2_t indexShip)				{ rtrn GetShipPivot(indexShip).Position; }
+		inln	cnst ::gpk::n3f2_t&			GetShipPosition		(::gpk::u2_t indexShip)		cnst	{ rtrn GetShipPivot(indexShip).Position; }
 
-		::gpk::error_t						GetShipPosition		(::gpk::u2_t iShip, ::gpk::n3f2_t & output) const { output = GetShipPosition(iShip); return 0; }
+		::gpk::err_t						GetShipPosition		(::gpk::u2_t iShip, ::gpk::n3f2_t & output) cnst { output = GetShipPosition(iShip); rtrn 0; }
 		
-		::gpk::SBodyCenter&					GetOrbiterTransform	(::gpk::u2_t iPart)		{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
-		::gpk::SBodyForces&					GetShipOrbiterForces(::gpk::u2_t iPart)		{ return Engine.Integrator.Forces [EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
+		::gpk::SBodyCenter&					GetOrbiterTransform	(::gpk::u2_t iPart)		{ rtrn Engine.Integrator.Centers[EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
+		::gpk::SBodyForces&					GetShipOrbiterForces(::gpk::u2_t iPart)		{ rtrn Engine.Integrator.Forces [EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
 
 
-		::gpk::error_t				Save				(::gpk::au0_t & output)	const	{ 
+		::gpk::err_t				Save				(::gpk::au0_t & output)	cnst	{ 
 			gpk_necs(SpaceshipManager.Save(output));
 			gpk_necs(WeaponManager.Save(output));
 
@@ -127,9 +127,9 @@ namespace ghg
 
 			gpk_necs(EntitySystem	.Save(output));
 			gpk_necs(Scene			.Save(output));
-			return 0; 
+			rtrn 0; 
 		}
-		::gpk::error_t				Load				(::gpk::vcu0_t & input) { 
+		::gpk::err_t				Load				(::gpk::vcu0_t & input) { 
 			gpk_necs(SpaceshipManager.Load(input));
 			gpk_necs(WeaponManager.Load(input));
 
@@ -140,7 +140,7 @@ namespace ghg
 
 			gpk_necs(EntitySystem	.Load(input));
 			gpk_necs(Scene			.Load(input));
-			return 0; 
+			rtrn 0; 
 		}
 	};
 
