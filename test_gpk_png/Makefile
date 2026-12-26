@@ -1,5 +1,5 @@
 IncDir			:= ../../gpk/llc
-Libs			:= llc.a zlibvc.a 
+Libs			:= llc.a
 GccLibs			:= xcb xcb-image pthread
 Platform		:= Linux.x64
 ProjectName		:= test_gpk_png
