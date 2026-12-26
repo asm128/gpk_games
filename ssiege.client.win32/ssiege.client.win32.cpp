@@ -16,7 +16,7 @@
 
 GPK_DEFINE_APPLICATION_ENTRY_POINT(::SApplication, "SSiege Client v0.1");
 
-sttc	::gpk::err_t	loadNetworkConfig	(cnst ::gpk::SJSONReader & jsonConfig, ::gpk::vcsc_t & remote_ip, ::gpk::vcsc_t & remote_port) {
+sttc	::gpk::err_t	loadNetworkConfig	(cnst ::gpk::SJSONReader & jsonConfig, ::gpk::vcst_t & remote_ip, ::gpk::vcst_t & remote_port) {
 	::gpk::err_t				appNodeIndex;
 	gpk_necs(appNodeIndex = ::gpk::jsonExpressionResolve(::gpk::vcs{"application.test_udp_client"}, jsonConfig, 0));
 	rtrn ::gpk::loadClientConfig(jsonConfig, appNodeIndex, remote_ip, remote_port);
@@ -31,7 +31,7 @@ sttc	::gpk::err_t	loadNetworkConfig	(cnst ::gpk::SJSONReader & jsonConfig, ::gpk
 	app.D3DApp.Shutdown();
 #endif
 
-	ws_if_failed(::gpk::clientDisconnect(app.Client.UDP));
+	ws_if_failed(::gpk::clientDisconnect(app.Client.SocketClient));
 	ws_if_failed(::gpk::mainWindowDestroy(mainWindow));
 	ws_if_failed(::ssg::ssiegeUpdate(app.SSiegeApp, 0, mainWindow.Input, mainWindow.EventQueue, {}));
 	ws_if_failed(::gpk::tcpipShutdown());
@@ -133,7 +133,7 @@ sttc	::gpk::err_t	processSystemEvent	(::SApplication & app, cnst ::gpk::SEventSy
 	gpk_necs(clientResult = ::gpk::clientUpdate(app.Client, gui));
 	rvi_if(::gpk::APPLICATION_STATE_EXIT, clientResult > 0, "User requested close (%i). Terminating execution.", clientResult);
 
-	app.Client.QueueReceived.for_each([&app](::gpk::pobj<::gpk::SUDPMessage> & udp){ 
+	app.Client.QueueReceived.for_each([&app](::gpk::pobj<::gpk::SMessage> & udp){
 		if(udp && udp->Payload.size()) {
 			::gpk::pobj<::ssg::EventSSiege>	eventReceived;
 			::gpk::vcu0_t							inputBytes			= udp->Payload;

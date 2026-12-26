@@ -1,11 +1,10 @@
 #include "gpk_galaxy_hell.h"
 
 #include "gpk_collision.h"
+#include "gpk_system_key.h"
 
 #include "gpk_line3.h"
 
-#include <Windows.h>
-#include <mmsystem.h>
 #include <gpk_noise.h>
 
 sttc	::gpk::err_t	applyDamage
@@ -382,8 +381,8 @@ sttc	::gpk::err_t	processInput			(::ghg::SGalaxyHell & solarSystem, ::gpk::f3_t 
 	//const bool				key_rotate_back			= input.KeyboardCurrent.KeyState[VK_NUMPAD4	];
 	//const bool				key_rotate_reset		= input.KeyboardCurrent.KeyState[VK_NUMPAD5	];
 	cnst ::gpk::b8_t					key_camera_switch		= input.KeyboardCurrent.KeyState['C'		];
-	cnst ::gpk::b8_t					key_camera_move_front	= input.KeyboardCurrent.KeyState[VK_HOME	];
-	cnst ::gpk::b8_t					key_camera_move_back	= input.KeyboardCurrent.KeyState[VK_END		];
+	cnst ::gpk::b8_t					key_camera_move_front	= input.KeyboardCurrent.KeyState[::gpk::SYSTEM_KEY_Home	];
+	cnst ::gpk::b8_t					key_camera_move_back	= input.KeyboardCurrent.KeyState[::gpk::SYSTEM_KEY_End		];
 	cnst ::gpk::b8_t					key_camera_move_up		= input.KeyboardCurrent.KeyState['E'		];
 	cnst ::gpk::b8_t					key_camera_move_down	= input.KeyboardCurrent.KeyState['Q'		];
 	cnst ::gpk::b8_t					key_camera_reset		= input.KeyboardCurrent.KeyState['R'		];
