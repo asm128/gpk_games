@@ -10,7 +10,7 @@ namespace gpkg
 
 	struct SJump {
 		::gpk::asc_t				Text;
-		uint32_t					Jump;
+		::gpk::u2_t					Jump;
 	};
 
 	struct SPage {
@@ -20,13 +20,13 @@ namespace gpkg
 
 	struct SGame {
 		::gpk::aobj<::gpkg::SPage>	Pages				= {};
-		uint32_t					CurrentPage			= 0;
+		::gpk::u2_t					CurrentPage			= 0;
 
 		::gpk::astatic<sc_t, 4096>	StoryFolder			= "test_story";
 	};
 
-	::gpk::error_t				loadPage			(sc_c * folderName, ::gpkg::SPage & page, uint32_t pageIndex);
-	::gpk::error_t				validJump			(const ::gpk::aobj<::gpkg::SJump> & jumps, uint32_t indexToTest);
+	::gpk::error_t				loadPage			(sc_c * folderName, ::gpkg::SPage & page, ::gpk::u2_t pageIndex);
+	::gpk::error_t				validJump			(const ::gpk::aobj<::gpkg::SJump> & jumps, ::gpk::u2_t indexToTest);
 } 
 
 #endif

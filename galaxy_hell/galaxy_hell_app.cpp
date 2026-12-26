@@ -21,25 +21,25 @@ static	::gpk::error_t	processScreenEvent		(::ghg::SGalaxyHellApp & app, const ::
 		break;
 	case ::gpk::EVENT_SCREEN_Create:
 	case ::gpk::EVENT_SCREEN_Resize: {
-		::gpk::n2<uint16_t>			newMetrics				= *(const ::gpk::n2<uint16_t>*)screenEvent.Data.begin();
+		::gpk::n2<::gpk::u1_t>			newMetrics				= *(const ::gpk::n2<::gpk::u1_t>*)screenEvent.Data.begin();
 		::gpk::guiUpdateMetrics(*app.DialogDesktop.GUI, newMetrics, true);
-		for(uint32_t iPlayer = 0; iPlayer < app.UIPlay.PlayerUI.size(); ++iPlayer) {
+		for(::gpk::u2_t iPlayer = 0; iPlayer < app.UIPlay.PlayerUI.size(); ++iPlayer) {
 			if(app.UIPlay.PlayerUI[iPlayer].DialogHome.GUI) ::gpk::guiUpdateMetrics(*app.UIPlay.PlayerUI[iPlayer].DialogHome.GUI, newMetrics, true);
 			if(app.UIPlay.PlayerUI[iPlayer].DialogPlay.GUI) ::gpk::guiUpdateMetrics(*app.UIPlay.PlayerUI[iPlayer].DialogPlay.GUI, newMetrics, true);
 		}
 
 		app.RenderTargetPool.resize(16);
-		for(uint32_t iRT = 0; iRT < 16; ++iRT) {
+		for(::gpk::u2_t iRT = 0; iRT < 16; ++iRT) {
 			app.RenderTargetPool[iRT]->resize(newMetrics);
 		}
 
 		app.Game.DrawCache.RenderTargetMetrics = newMetrics;
-		double						currentRatio			= app.Game.DrawCache.RenderTargetMetrics.y / (double)app.Game.DrawCache.RenderTargetMetrics.x;
-		double						targetRatioY			=  9 / 16.0;
+		::gpk::f3_t						currentRatio			= app.Game.DrawCache.RenderTargetMetrics.y / (::gpk::f3_t)app.Game.DrawCache.RenderTargetMetrics.x;
+		::gpk::f3_t						targetRatioY			=  9 / 16.0;
 		if(currentRatio >= targetRatioY)
-			app.Game.DrawCache.RenderTargetMetrics.y = (uint16_t)(app.Game.DrawCache.RenderTargetMetrics.x * targetRatioY + .1f);
+			app.Game.DrawCache.RenderTargetMetrics.y = (::gpk::u1_t)(app.Game.DrawCache.RenderTargetMetrics.x * targetRatioY + .1f);
 		else 
-			app.Game.DrawCache.RenderTargetMetrics.x = (uint16_t)(app.Game.DrawCache.RenderTargetMetrics.y / targetRatioY + .1f);
+			app.Game.DrawCache.RenderTargetMetrics.x = (::gpk::u1_t)(app.Game.DrawCache.RenderTargetMetrics.y / targetRatioY + .1f);
 		}
 		break;
 	}
@@ -69,8 +69,8 @@ static	::gpk::error_t	processKeyboardEvent	(::ghg::SGalaxyHellApp & app, const :
 				app.ActiveState				= ::ghg::APP_STATE_Home;
 			}
 			else { 
-				bool editing = false;
-				for(uint32_t iPlayer = 0; iPlayer < app.TunerPlayerCount->ValueCurrent; ++iPlayer) {
+				::gpk::b8_t editing = false;
+				for(::gpk::u2_t iPlayer = 0; iPlayer < app.TunerPlayerCount->ValueCurrent; ++iPlayer) {
 					if(app.UIPlay.PlayerUI[iPlayer].InputBox.Editing) {
 						editing = true;
 						break;
@@ -97,7 +97,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 	return 0;
 }
 
-::gpk::error_t			ghg::galaxyHellUpdate	(::ghg::SGalaxyHellApp & app, double lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew) {
+::gpk::error_t			ghg::galaxyHellUpdate	(::ghg::SGalaxyHellApp & app, ::gpk::f3_t lastTimeSeconds, const ::gpk::pobj<::gpk::SInput> & inputState, ::gpk::vpobj<::gpk::SEventSystem> systemEventsNew) {
 	rvis_if(1, app.ActiveState == ::ghg::APP_STATE_Quit);
 
 	gpk_necs(systemEventsNew.for_each([&app](const ::gpk::pobj<::gpk::SEventSystem> & sysEvent) { return ::processSystemEvent(app, *sysEvent); }));
@@ -118,7 +118,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 		::gpk::pathList(app.SavegameFolder, fileNames, app.ExtensionProfile);
 		app.Players.resize(fileNames.size());
 
-		for(uint32_t iPlayer = 0; iPlayer < fileNames.size(); ++iPlayer) {
+		for(::gpk::u2_t iPlayer = 0; iPlayer < fileNames.size(); ++iPlayer) {
 			try {
 				gpk_necall(app.Players[iPlayer].Load(fileNames[iPlayer]), "fileNames[iPlayer]: %s", fileNames[iPlayer].begin());
 			}
@@ -127,10 +127,10 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 			}
 
 		}
-		app.TunerPlayerCount->SetValue((uint8_t)app.Game.PlayState.Constants.Players);
-		for(uint32_t iPilot = 0; iPilot < app.Game.PlayState.Constants.Players; ++iPilot) {
+		app.TunerPlayerCount->SetValue((::gpk::u0_t)app.Game.PlayState.Constants.Players);
+		for(::gpk::u2_t iPilot = 0; iPilot < app.Game.PlayState.Constants.Players; ++iPilot) {
 			const ::gpk::vcsc_t namePilot	= app.Game.Pilots[iPilot].Name;
-			for(uint32_t iPlayer = 0; iPlayer < app.Game.PlayState.Constants.Players; ++iPlayer) {
+			for(::gpk::u2_t iPlayer = 0; iPlayer < app.Game.PlayState.Constants.Players; ++iPlayer) {
 				if(iPlayer >= app.Players.size())
 					app.AddNewPlayer(namePilot);
 
@@ -140,7 +140,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 					break;
 				}
 			}
-			for(uint32_t iPlayer = app.Game.PlayState.Constants.Players; iPlayer < app.Players.size(); ++iPlayer) {
+			for(::gpk::u2_t iPlayer = app.Game.PlayState.Constants.Players; iPlayer < app.Players.size(); ++iPlayer) {
 				const ::gpk::vcsc_t namePlayer	= app.Players[iPlayer].Name;
 				if(namePilot == namePlayer) {
 					::std::swap(app.Players[iPlayer], app.Players[iPilot]);
@@ -160,7 +160,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 		break;
 	}	 
 
-	const bool inGame = app.ActiveState == ::ghg::APP_STATE_Play;
+	const ::gpk::b8_t inGame = app.ActiveState == ::ghg::APP_STATE_Play;
 
 	::gpk::view<::ghg::SShipController>		controllerPlayer	= app.Game.ShipControllers;
 
@@ -188,11 +188,11 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 	}
 
 	::ghg::solarSystemUpdate(app.Game, (false == inGame) ? 0 : lastTimeSeconds, *inputState, systemEventsNew);
-	for(uint32_t iShip = 0; iShip < app.Game.ShipState.SpaceshipManager.ShipOrbiterActionQueue.size(); ++iShip)
+	for(::gpk::u2_t iShip = 0; iShip < app.Game.ShipState.SpaceshipManager.ShipOrbiterActionQueue.size(); ++iShip)
 		if(iShip < app.Game.PlayState.Constants.Players) {
 			if(app.Game.ShipState.SpaceshipManager.ShipOrbiterActionQueue[iShip]) {
 				::gpk::apod<::gpk::SHIP_ACTION> & actionQueue = *app.Game.ShipState.SpaceshipManager.ShipOrbiterActionQueue[iShip];
-				for(uint32_t iEvent = 0; iEvent < actionQueue.size(); ++iEvent)
+				for(::gpk::u2_t iEvent = 0; iEvent < actionQueue.size(); ++iEvent)
 					if(actionQueue[iEvent] == ::gpk::SHIP_ACTION_Spawn) {
 						app.Save(::ghg::SAVE_MODE_STAGE);
 						actionQueue[iEvent] = (::gpk::SHIP_ACTION)-1;
@@ -228,7 +228,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 	target->resize(renderTargetSize.u2_t(), {0, 0, 0, 1}, 0xFFFFFFFFU);
 
 	::gpk::g8bgra							targetPixels			= target->Color.View;
-	::gpk::grid<uint32_t>									depthBuffer				= target->DepthStencil.View;
+	::gpk::grid<::gpk::u2_t>									depthBuffer				= target->DepthStencil.View;
 	switch(app.ActiveState) {
 	default					: 
 	case APP_STATE_Play		: 
@@ -240,7 +240,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 
 		::gpk::g8bgra			cameraView			= sourceRT->Color.View;
 		::gpk::n2s1_t						cameraViewMetrics	= cameraView.metrics().s1_t();
-		::gpk::grid_copy(targetPixels, cameraView, ::gpk::n2<uint32_t>
+		::gpk::grid_copy(targetPixels, cameraView, ::gpk::n2<::gpk::u2_t>
 				{ (targetPixels.metrics().x >> 1) - (cameraView.metrics().x >> 1)
 				, (targetPixels.metrics().y >> 1) - (cameraView.metrics().y >> 1)
 				}
@@ -248,15 +248,15 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 
 		const ::gpk::n2s1_t		targetCenter		= targetPixels.metrics().s1_t() / 2;
 		const ::gpk::n2s1_t		cameraCenter		= cameraView.metrics().s1_t() / 2;
-		::gpk::n2s1_t				cornerTopLeft		= targetCenter + ::gpk::n2s1_t{int16_t(-cameraCenter.x), int16_t(-cameraCenter.y)};
-		::gpk::n2s1_t				cornerTopRight		= targetCenter + ::gpk::n2s1_t{int16_t( cameraCenter.x), int16_t(-cameraCenter.y)};
-		::gpk::n2s1_t				cornerBottomLeft	= targetCenter + ::gpk::n2s1_t{int16_t(-cameraCenter.x), int16_t( cameraCenter.y)};
-		::gpk::n2s1_t				cornerBottomRight	= targetCenter + ::gpk::n2s1_t{int16_t( cameraCenter.x), int16_t( cameraCenter.y)};
+		::gpk::n2s1_t				cornerTopLeft		= targetCenter + ::gpk::n2s1_t{::gpk::s1_t(-cameraCenter.x), ::gpk::s1_t(-cameraCenter.y)};
+		::gpk::n2s1_t				cornerTopRight		= targetCenter + ::gpk::n2s1_t{::gpk::s1_t( cameraCenter.x), ::gpk::s1_t(-cameraCenter.y)};
+		::gpk::n2s1_t				cornerBottomLeft	= targetCenter + ::gpk::n2s1_t{::gpk::s1_t(-cameraCenter.x), ::gpk::s1_t( cameraCenter.y)};
+		::gpk::n2s1_t				cornerBottomRight	= targetCenter + ::gpk::n2s1_t{::gpk::s1_t( cameraCenter.x), ::gpk::s1_t( cameraCenter.y)};
 
-		cornerTopLeft		.InPlaceClamp({}, {(int16_t)(targetPixels.metrics().x - 1), (int16_t)(targetPixels.metrics().y - 1)});
-		cornerTopRight		.InPlaceClamp({}, {(int16_t)(targetPixels.metrics().x - 1), (int16_t)(targetPixels.metrics().y - 1)});
-		cornerBottomLeft	.InPlaceClamp({}, {(int16_t)(targetPixels.metrics().x - 1), (int16_t)(targetPixels.metrics().y - 1)});
-		cornerBottomRight	.InPlaceClamp({}, {(int16_t)(targetPixels.metrics().x - 1), (int16_t)(targetPixels.metrics().y - 1)});
+		cornerTopLeft		.InPlaceClamp({}, {(::gpk::s1_t)(targetPixels.metrics().x - 1), (::gpk::s1_t)(targetPixels.metrics().y - 1)});
+		cornerTopRight		.InPlaceClamp({}, {(::gpk::s1_t)(targetPixels.metrics().x - 1), (::gpk::s1_t)(targetPixels.metrics().y - 1)});
+		cornerBottomLeft	.InPlaceClamp({}, {(::gpk::s1_t)(targetPixels.metrics().x - 1), (::gpk::s1_t)(targetPixels.metrics().y - 1)});
+		cornerBottomRight	.InPlaceClamp({}, {(::gpk::s1_t)(targetPixels.metrics().x - 1), (::gpk::s1_t)(targetPixels.metrics().y - 1)});
 
 		::gpk::drawLine(targetPixels, ::gpk::line2i16{cornerTopLeft		, cornerTopRight	}, ::gpk::DARKGRAY);
 		::gpk::drawLine(targetPixels, ::gpk::line2i16{cornerTopLeft		, cornerBottomLeft	}, ::gpk::DARKGRAY);
@@ -275,7 +275,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 		::std::lock_guard							lockUpdate			(app.Game.LockUpdate);
 		::gpk::guiDraw(*app.DialogDesktop.GUI, targetPixels);
 	}
-	for(uint32_t iPlayer = 0; iPlayer < app.UIPlay.PlayerUI.size(); ++iPlayer) {
+	for(::gpk::u2_t iPlayer = 0; iPlayer < app.UIPlay.PlayerUI.size(); ++iPlayer) {
 		::std::lock_guard							lockUpdate			(app.Game.LockUpdate);
 		::gpk::guiDraw((app.ActiveState == ::ghg::APP_STATE_Play)
 			? *app.UIPlay.PlayerUI[iPlayer].DialogPlay.GUI
@@ -295,7 +295,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 	ef_if(failed(::gpk::pathList(saveGameFolder, fileNames, app.ExtensionSave)), "%s", saveGameFolder.begin());
 
 	::gpk::aobj<::gpk::vcsc_t>				pathFileNames;
-	for(uint32_t iFile = 0; iFile < fileNames.size(); ++iFile)
+	for(::gpk::u2_t iFile = 0; iFile < fileNames.size(); ++iFile)
 		pathFileNames.push_back(fileNames[iFile]);
 
 	::gpk::aobj<::gpk::vcsc_t>				pathFileNamesSaveAuto;
@@ -305,9 +305,9 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 	::gpk::filterPostfix(pathFileNames, app.ExtensionSaveUser	, pathFileNamesSaveUser);
 	::gpk::filterPostfix(pathFileNames, app.ExtensionSaveStage	, pathFileNamesSaveStage);
 		
-	for(uint32_t iPath = 0; iPath < pathFileNamesSaveAuto .size(); ++iPath) savegameFilenames.push_back(::gpk::label(pathFileNamesSaveAuto [iPath]));
-	for(uint32_t iPath = 0; iPath < pathFileNamesSaveUser .size(); ++iPath) savegameFilenames.push_back(::gpk::label(pathFileNamesSaveUser [iPath]));
-	for(uint32_t iPath = 0; iPath < pathFileNamesSaveStage.size(); ++iPath) savegameFilenames.push_back(::gpk::label(pathFileNamesSaveStage[iPath]));
+	for(::gpk::u2_t iPath = 0; iPath < pathFileNamesSaveAuto .size(); ++iPath) savegameFilenames.push_back(::gpk::label(pathFileNamesSaveAuto [iPath]));
+	for(::gpk::u2_t iPath = 0; iPath < pathFileNamesSaveUser .size(); ++iPath) savegameFilenames.push_back(::gpk::label(pathFileNamesSaveUser [iPath]));
+	for(::gpk::u2_t iPath = 0; iPath < pathFileNamesSaveStage.size(); ++iPath) savegameFilenames.push_back(::gpk::label(pathFileNamesSaveStage[iPath]));
 	return 0;
 }
 
@@ -316,7 +316,7 @@ static	::gpk::error_t	processSystemEvent		(::ghg::SGalaxyHellApp & app, const ::
 	ef_if(failed(::gpk::pathList(saveGameFolder, fileNames, app.ExtensionProfile)), "%s", saveGameFolder.begin());
 
 	::gpk::aobj<::gpk::vcsc_t>				pathFileNames;
-	for(uint32_t iFile = 0; iFile < fileNames.size(); ++iFile)
+	for(::gpk::u2_t iFile = 0; iFile < fileNames.size(); ++iFile)
 		savegameFilenames.push_back(::gpk::label(::gpk::vcsc_t{fileNames[iFile]}));
 	return 0;
 }

@@ -7,10 +7,10 @@
 #include "gpk_json_expression.h"
 
 ::gpk::error_t								printNode						(::gpk::SJSONNode* node, const ::gpk::vcsc_t& testJson)			{
-	const ::gpk::array_pod<char>						viewPrintable					= ::gpk::toString({&testJson[node->Token->Span.Begin], node->Token->Span.End - node->Token->Span.Begin});
+	const ::gpk::array_pod<::gpk::sc_t>						viewPrintable					= ::gpk::toString({&testJson[node->Token->Span.Begin], node->Token->Span.End - node->Token->Span.Begin});
 	const ::gpk::vcsc_t						viewTokenType					= ::gpk::get_value_label(node->Token->Type);
 	//info_printf("Entering JSON node type: %u (%s). Node Span: {%u, %u}. Parent index: %u. Object index: %u. Text: %s", node->Token->Type, viewTokenType.begin(), node->Token->Span.Begin, node->Token->Span.End, node->Token->ParentIndex, node->ObjectIndex, viewPrintable.begin());
-	for(uint32_t iChildren = 0; iChildren < node->Children.size(); ++iChildren)
+	for(::gpk::u2_t iChildren = 0; iChildren < node->Children.size(); ++iChildren)
 		::printNode(node->Children[iChildren], testJson);
 	//info_printf("Exiting JSON node type: %u (%s). Node Span: {%u, %u}. Parent index: %u. Object index: %u. Text: %s", node->Token->Type, viewTokenType.begin(), node->Token->Span.Begin, node->Token->Span.End, node->Token->ParentIndex, node->ObjectIndex, viewPrintable.begin());
 	return 0;
@@ -33,27 +33,27 @@
 		;
 	info_printf("JSON string (%u characters): %s", testJson.size(), testJson.begin());
 
-	const char										bleh[]						= "";
+	const ::gpk::sc_t										bleh[]						= "";
 	info_printf("%s", bleh);
 
 	::gpk::SJSONReader								jsonReader;
 	gpk_necall(::gpk::jsonParse(jsonReader, testJson), "Failed to parse json: '%s'.", testJson.begin());
 
 	info_printf("---------------------------- Linear iteration: %u objects.", jsonReader.Token.size());
-	::gpk::array_pod<char>						outputJson;
+	::gpk::array_pod<::gpk::sc_t>						outputJson;
 	::gpk::pobj<::gpk::SJSONNode>				root							= jsonReader.Tree[0];
 	::printNode(root, testJson);
 
 	info_printf("---------------------------- Linear iteration: %u objects.", jsonReader.Token.size());
-	for(uint32_t iNode = 0; iNode < jsonReader.Token.size(); ++iNode) {
+	for(::gpk::u2_t iNode = 0; iNode < jsonReader.Token.size(); ++iNode) {
 		const gpk::SJSONToken							& node							= jsonReader.Token[iNode];
 		if( ::gpk::JSON_TYPE_VALUE	== node.Type
 		 || ::gpk::JSON_TYPE_KEY	== node.Type
 		 )
 			continue;
 		::gpk::vcsc_t							view							= jsonReader.View[iNode];
-		char											bufferFormat [8192]				= {};
-		uint32_t										lenString						= view.size();
+		::gpk::sc_t											bufferFormat [8192]				= {};
+		::gpk::u2_t										lenString						= view.size();
 		sprintf_s(bufferFormat, "Node type: %%u (%%s). Node Span: {%%u, %%u}. Parent index: %%u. Object index: %%u. Text: %%%u.%us", lenString, lenString);
 		info_printf(bufferFormat, node.Type, ::gpk::get_value_label(node.Type).begin(), node.Span.Begin, node.Span.End, node.ParentIndex, iNode, view.begin());
 	}
@@ -63,11 +63,11 @@
 	::gpk::error_t									indexOfFirstObject				= ::gpk::jsonArrayValueGet(*root, 0);
 	::gpk::pobj<::gpk::SJSONNode>				object							= jsonReader.Tree[indexOfFirstObject];
 	::gpk::error_t									indexOfElement					= ::gpk::jsonObjectValueGet(*object, jsonReader.View, test_key);
-	gpk_necall((uint32_t)indexOfElement >= jsonReader.View.size(), "Test key '%s' not found: %i.", test_key.begin(), indexOfElement);
+	gpk_necall((::gpk::u2_t)indexOfElement >= jsonReader.View.size(), "Test key '%s' not found: %i.", test_key.begin(), indexOfElement);
 	const gpk::SJSONToken							& node							= jsonReader.Token	[indexOfElement];
 	::gpk::vcsc_t							view							= jsonReader.View	[indexOfElement - 1];	// get the parent in order to retrieve the view with the surrounding in the case of strings "".
-	char											bufferFormat [8192]				= {};
-	uint32_t										lenString						= view.size();
+	::gpk::sc_t											bufferFormat [8192]				= {};
+	::gpk::u2_t										lenString						= view.size();
 	sprintf_s(bufferFormat, "Found test value {'%%s':%%%u.%us}. Node type: %%u (%%s). Node Span: {%%u, %%u}. Parent index: %%u. Object index: %%u.", lenString, lenString);
 	info_printf(bufferFormat, test_key.begin(), view.begin(), node.Type, ::gpk::get_value_label(node.Type).begin(), node.Span.Begin, node.Span.End, node.ParentIndex, indexOfElement, view.begin());
 	return 0;
@@ -78,7 +78,7 @@
 	::printNode(root, inputJson);
 	const ::gpk::error_t						indexOfFirstObject			= 0;
 	info_printf("Test format:\n%s", format.begin());
-	::gpk::array_pod<char>						formatted;
+	::gpk::array_pod<::gpk::sc_t>						formatted;
 	gpk_necall(::gpk::jsonStringFormat(format, jsonReader, indexOfFirstObject, formatted), "%s", "Error formatting string from JSON object.");
 	info_printf("Formatted string after jsonStringFormat():\n%s", formatted.begin());
 	return 0;
@@ -91,7 +91,7 @@
 	) {
 	info_printf("Testing expression: %s", ::gpk::toString(expression).begin());
 	::gpk::view_const_string						result;
-	::gpk::array_pod<char>						output;
+	::gpk::array_pod<::gpk::sc_t>						output;
 	if(-1 == ::gpk::jsonExpressionResolve(expression, jsonReader, 0U, result) || result != expected) {
 		error_printf("Failed to resolve expression. \nExpression: %s \nExpected: %s \nResult: ", expression.begin(), expected.begin());
 		output										= result;
@@ -106,9 +106,9 @@
 	return 0;
 }
 
-int											main						()	{
+::gpk::s2_t											main						()	{
 	//gpk_necall(::testJSONReader(), "%s", "Failed to read JSON!");
-	uint32_t										testsSucceeded			= 0;
+	::gpk::u2_t										testsSucceeded			= 0;
 	const ::gpk::view_const_string					inputJson				=
 		"\n{\t \"name\"           : \"Carlos\""
 		"\n\t, \"height\"         : 1.60"
@@ -318,7 +318,7 @@ int											main						()	{
 
 	info_printf("Input JSON:\n%s", inputJson.begin());
 	gpk_necall(::gpk::jsonParse(jsonReader, inputJson), "Failed to parse json: '%s'.", inputJson.begin());
-	for(uint32_t iTest = 0; iTest < ::gpk::size(resultExpression); ++iTest) {
+	for(::gpk::u2_t iTest = 0; iTest < ::gpk::size(resultExpression); ++iTest) {
 		ef_if(::gpk::failed(testJSONExpression(jsonReader, resultExpression[iTest].Val, resultExpression[iTest].Key)), "Failed to resolve expression: %s", ::gpk::toString(resultExpression[iTest].Val).begin())
 		else
 			++testsSucceeded;

@@ -92,7 +92,7 @@ namespace ghg
 		::ghg::SEntitySystem		EntitySystem		= {};
 		::ghg::SShipScene			Scene				= {};
 
-		int32_t						Clear				()	{
+		::gpk::s2_t						Clear				()	{
 			SpaceshipManager.Clear();
 			WeaponManager.Clear();
 			::gpk::clear(Scene.Transforms, ShipCoreEntity, ShipPartEntity);
@@ -104,16 +104,16 @@ namespace ghg
 			return 0;
 		}
 
-		inline	::gpk::SBodyCenter&			GetShipPivot		(uint32_t indexShip)				{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
-		inline	const ::gpk::SBodyCenter&	GetShipPivot		(uint32_t indexShip)		const	{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
+		inline	::gpk::SBodyCenter&			GetShipPivot		(::gpk::u2_t indexShip)				{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
+		inline	const ::gpk::SBodyCenter&	GetShipPivot		(::gpk::u2_t indexShip)		const	{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipCoreEntity[indexShip]].Body]; }
 
-		inline	::gpk::n3f2_t&				GetShipPosition		(uint32_t indexShip)				{ return GetShipPivot(indexShip).Position; }
-		inline	const ::gpk::n3f2_t&			GetShipPosition		(uint32_t indexShip)		const	{ return GetShipPivot(indexShip).Position; }
+		inline	::gpk::n3f2_t&				GetShipPosition		(::gpk::u2_t indexShip)				{ return GetShipPivot(indexShip).Position; }
+		inline	const ::gpk::n3f2_t&			GetShipPosition		(::gpk::u2_t indexShip)		const	{ return GetShipPivot(indexShip).Position; }
 
-		::gpk::error_t						GetShipPosition		(uint32_t iShip, ::gpk::n3f2_t & output) const { output = GetShipPosition(iShip); return 0; }
+		::gpk::error_t						GetShipPosition		(::gpk::u2_t iShip, ::gpk::n3f2_t & output) const { output = GetShipPosition(iShip); return 0; }
 		
-		::gpk::SBodyCenter&					GetOrbiterTransform	(uint32_t iPart)		{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
-		::gpk::SBodyForces&					GetShipOrbiterForces(uint32_t iPart)		{ return Engine.Integrator.Forces [EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
+		::gpk::SBodyCenter&					GetOrbiterTransform	(::gpk::u2_t iPart)		{ return Engine.Integrator.Centers[EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
+		::gpk::SBodyForces&					GetShipOrbiterForces(::gpk::u2_t iPart)		{ return Engine.Integrator.Forces [EntitySystem.Entities[ShipPartEntity[iPart] + 1].Body]; }
 
 
 		::gpk::error_t				Save				(::gpk::au0_t & output)	const	{ 

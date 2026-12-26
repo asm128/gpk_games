@@ -8,11 +8,11 @@ namespace ghg
 {
 #pragma pack(push, 1)
 	struct SGHEntity {
-		int32_t						Parent					= -1;
-		int32_t						Geometry				= -1;
-		int32_t						Transform				= -1;
-		int32_t						Image					= -1;
-		int32_t						Body					= -1;
+		::gpk::s2_t						Parent					= -1;
+		::gpk::s2_t						Geometry				= -1;
+		::gpk::s2_t						Transform				= -1;
+		::gpk::s2_t						Image					= -1;
+		::gpk::s2_t						Body					= -1;
 	};
 #pragma pack(pop)
 
@@ -25,7 +25,7 @@ namespace ghg
 
 		::gpk::error_t				Save					(::gpk::au0_t & output) const { 
 			gpk_necs(::gpk::saveView(output, Entities));
-			for(uint32_t iEntity = 0; iEntity < Entities.size(); ++iEntity) 
+			for(::gpk::u2_t iEntity = 0; iEntity < Entities.size(); ++iEntity) 
 				gpk_necall(::gpk::saveView(output, ::gpk::vcu32{EntityChildren[iEntity]}), "iEntity: %i", iEntity);
 			info_printf("Saved %s, %i", "Entities"					, EntityChildren.size());
 			return 0; 
@@ -34,7 +34,7 @@ namespace ghg
 		::gpk::error_t				Load					(::gpk::vcu0_t & input) { 
 			gpk_necs(::gpk::loadView(input, Entities));
 			gpk_necall(EntityChildren.resize(Entities.size()), "size: %i", Entities.size());
-			for(uint32_t iEntity = 0; iEntity < Entities.size(); ++iEntity)
+			for(::gpk::u2_t iEntity = 0; iEntity < Entities.size(); ++iEntity)
 				gpk_necall(::gpk::loadView(input, EntityChildren[iEntity]), "iEntity: %i", iEntity);
 
 			return 0; 

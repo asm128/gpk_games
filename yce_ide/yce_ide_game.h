@@ -57,7 +57,7 @@ namespace ssg
 	};
 
 	::gpk::error_t					ssiegeGameSetup		(::ssg::SSiegeGame & world);
-	::gpk::error_t					ssiegeGameUpdate	(::ssg::SSiegeGame & world, ::gpk::vpobj<::ssg::EventSSiege> inputEvents, ::gpk::apobj<::ssg::EventSSiege> & outputEvents, double secondsElapsed);
+	::gpk::error_t					ssiegeGameUpdate	(::ssg::SSiegeGame & world, ::gpk::vpobj<::ssg::EventSSiege> inputEvents, ::gpk::apobj<::ssg::EventSSiege> & outputEvents, ::gpk::f3_t secondsElapsed);
 	::gpk::error_t					ssiegeGameDraw		(::ssg::SSiegeGame & world
 		, ::gpk::rtbgra8d32			& backBuffer
 		, const ::gpk::n3f32		& cameraPosition

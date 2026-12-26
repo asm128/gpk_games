@@ -1,6 +1,6 @@
 #include "yce_ide_event_args.h"
 
-::gpk::error_t			ssg::printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, bool debugOutput) {
+::gpk::error_t			ssg::printArgsEvent		(const ::ssg::SArgsEvent & eventArgs, ::gpk::b8_t debugOutput) {
 	if(debugOutput)
 		info_printf(
 			"\nCoordSource  : " N3_F32

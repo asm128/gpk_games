@@ -44,14 +44,14 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 			gpk_necall(::gpk::jsonExpressionResolve(::gpk::vcs{"assets.pngsuite.path"}, jsonReader, 0, pathPNGSuite), "Failed to get path of PNG files! Last contents found: %s.", pathPNGSuite.begin());
 			info_printf("Path to PNG test files: %s.", ::gpk::toString(pathPNGSuite).begin());
 			::gpk::view_const_string	fileNamePNG							= {};
-			const int32_t				indexJSONNodeArrayPNGFileNames		= ::gpk::jsonExpressionResolve(::gpk::vcs{"application.gpk_test_png.images"}, jsonReader, 0, fileNamePNG);
-			const uint32_t				countFilesToLoad					= (uint32_t)::gpk::jsonArraySize(*jsonReader.Tree[indexJSONNodeArrayPNGFileNames]);
+			const ::gpk::s2_t				indexJSONNodeArrayPNGFileNames		= ::gpk::jsonExpressionResolve(::gpk::vcs{"application.gpk_test_png.images"}, jsonReader, 0, fileNamePNG);
+			const ::gpk::u2_t				countFilesToLoad					= (::gpk::u2_t)::gpk::jsonArraySize(*jsonReader.Tree[indexJSONNodeArrayPNGFileNames]);
 			gpk_necall(app.PNGImages.resize(countFilesToLoad), "Failed to resize array for %u PNG files.", countFilesToLoad);
-			::gpk::apod<char>			expression							= {};
-			::gpk::apod<char>			fullPathPNG							= {};
-			char						subscriptExpression	[64]			= {};
-			for(uint32_t iFile = 0; iFile < countFilesToLoad; ++iFile) {
-				const uint32_t				lenExpression						= snprintf(subscriptExpression, 62, "['%u']", iFile);
+			::gpk::apod<::gpk::sc_t>			expression							= {};
+			::gpk::apod<::gpk::sc_t>			fullPathPNG							= {};
+			::gpk::sc_t						subscriptExpression	[64]			= {};
+			for(::gpk::u2_t iFile = 0; iFile < countFilesToLoad; ++iFile) {
+				const ::gpk::u2_t				lenExpression						= snprintf(subscriptExpression, 62, "['%u']", iFile);
 				::gpk::jsonExpressionResolve({subscriptExpression, lenExpression}, jsonReader, indexJSONNodeArrayPNGFileNames, fileNamePNG);
 				fullPathPNG.clear();
 				::gpk::pathNameCompose(pathPNGSuite, fileNamePNG, fullPathPNG);
@@ -63,14 +63,14 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 			::gpk::au2_t					sizesUncompressed;
 			::gpk::au0_t					rleBuffer;
 			::gpk::au2_t					sizesRLE;
-			uint32_t					sizeTotalUncompressed				= 0;
-			uint32_t					sizeTotalRLE						= 0;
-			for(uint32_t iFile = 0, countFilesToLoad = app.PNGImages.size(); iFile < countFilesToLoad; ++iFile) {
+			::gpk::u2_t					sizeTotalUncompressed				= 0;
+			::gpk::u2_t					sizeTotalRLE						= 0;
+			for(::gpk::u2_t iFile = 0, countFilesToLoad = app.PNGImages.size(); iFile < countFilesToLoad; ++iFile) {
 				::gpk::view<::gpk::bgra>	viewToRLE{app.PNGImages[iFile].View.begin(), app.PNGImages[iFile].View.metrics().x * app.PNGImages[iFile].View.metrics().y};
 				sizesUncompressed.push_back(viewToRLE.size());
 				::gpk::rleEncode(viewToRLE, rleBuffer);
 				sizesRLE.push_back(rleBuffer.size());
-				const uint32_t				sizePNGInBytes					= viewToRLE.size() * sizeof(::gpk::bgra);
+				const ::gpk::u2_t				sizePNGInBytes					= viewToRLE.size() * sizeof(::gpk::bgra);
 				//info_printf("--- RLE compression stats:"
 				//	"\nsizePNGRLE          : %u"
 				//	"\nsizePNGUncompressed : %u"
@@ -96,7 +96,7 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 	return 0;
 }
 
-::gpk::error_t			update		(::gme::SApplication & app, bool exitSignal)	{
+::gpk::error_t			update		(::gme::SApplication & app, ::gpk::b8_t exitSignal)	{
 	//::gpk::STimer															timer;
 	rvis_if(::gpk::APPLICATION_STATE_EXIT, exitSignal);
 	{
@@ -121,14 +121,14 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::gme::SApplication, "PNG Test");
 	::gpk::pobj<::gpk::rtbgra8d32>	target;
 	target.create();
 	target->resize(app.Framework.RootWindow.Size, {}, 0xFFFFFFFFU);
-	for(uint32_t y = 0; y < target->Color.View.metrics().y; ++y)
-	for(uint32_t x = 0; x < target->Color.View.metrics().x; ++x) {
+	for(::gpk::u2_t y = 0; y < target->Color.View.metrics().y; ++y)
+	for(::gpk::u2_t x = 0; x < target->Color.View.metrics().x; ++x) {
 		target->Color.View[y][x]											= rand();
 		target->Color.View[y][x].a											= 255;
 	}
 
-	for(uint32_t iFile = 0; iFile < app.PNGImages.size(); ++iFile) {
-		const uint32_t		offsetX			= (iFile * 64);
+	for(::gpk::u2_t iFile = 0; iFile < app.PNGImages.size(); ++iFile) {
+		const ::gpk::u2_t		offsetX			= (iFile * 64);
 		::gpk::n2u2_t		position		= {offsetX % (target->Color.View.metrics().x - 64), offsetX / (target->Color.View.metrics().x - 64) * 64};
 		::gpk::grid_copy_blend(target->Color.View, app.PNGImages[iFile].View, position);
 		//::gpk::grid_scale_alpha(target->Color.View, app.PNGImages[iFile].View, position.Cast<int32_t>(), app.PNGImages[iFile].View.metrics().Cast<int32_t>() * (1 + (.01 * iFile)));

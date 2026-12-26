@@ -22,8 +22,8 @@ namespace ghg
 {
 	GPK_USING_TYPEINT();
 	
-	stacxpr uint16_t	MAX_PLAYERS				= 4;
-	stacxpr uint32_t	MAX_ORBITER_COUNT		= 6;
+	stacxpr ::gpk::u1_t	MAX_PLAYERS				= 4;
+	stacxpr ::gpk::u2_t	MAX_ORBITER_COUNT		= 6;
 
 #pragma pack(push, 1)
 	stacxpr ::gpk::astatic<::gpk::bgra, 16>	PLAYER_COLORS	= 
@@ -36,7 +36,7 @@ namespace ghg
 		, 0xFFFF0000U	// RED
 		};
 
-	GDEFINE_ENUM_TYPE(PLAY_TYPE, uint8_t);
+	GDEFINE_ENUM_TYPE(PLAY_TYPE, ::gpk::u0_t);
 	GDEFINE_ENUM_VALUE(PLAY_TYPE, FreeRoam		, 0);
 	GDEFINE_ENUM_VALUE(PLAY_TYPE, Campaign		, 1);
 	GDEFINE_ENUM_VALUE(PLAY_TYPE, Deathmatch	, 2);
@@ -78,8 +78,8 @@ namespace ghg
 		::gpk::SGameSetup		PlaySetup				= {2};
 		PLAY_MODE				PlayMode				= (PLAY_MODE)PLAY_MODE_VR;
 
-		double					TimeStage				= 0;
-		double					TimeRealStage			= 0;
+		::gpk::f3_t					TimeStage				= 0;
+		::gpk::f3_t					TimeRealStage			= 0;
 
 		::gpk::SGameState		GlobalState;
 
@@ -87,16 +87,16 @@ namespace ghg
 		::gpk::SRelativeSpeed	BackgroundSpeed;
 		::gpk::SRelativeTime	SimulatedTime;
 
-		stacxpr	float			Slowing					= -.35f;
-		stacxpr	float			Fasting					= .45f;
+		stacxpr	::gpk::f2_t			Slowing					= -.35f;
+		stacxpr	::gpk::f2_t			Fasting					= .45f;
 	};
 	 
 	struct SShipController {
-		uint8_t				Forward					: 1;
-		uint8_t				Back					: 1;
-		uint8_t				Left					: 1;
-		uint8_t				Right					: 1;
-		uint8_t				Turbo					: 1;
+		::gpk::u0_t				Forward					: 1;
+		::gpk::u0_t				Back					: 1;
+		::gpk::u0_t				Left					: 1;
+		::gpk::u0_t				Right					: 1;
+		::gpk::u0_t				Turbo					: 1;
 	};
 #pragma pack(pop)
 
@@ -128,7 +128,7 @@ namespace ghg
 
 		::gpk::error_t						Save					(::gpk::au0_t & output)		const	{
 			gpk_necs(::gpk::savePOD(output, PlayState));
-			for(uint32_t iPlayer = 0; iPlayer < PlayState.Constants.Players; ++iPlayer) {
+			for(::gpk::u2_t iPlayer = 0; iPlayer < PlayState.Constants.Players; ++iPlayer) {
 				gpk_necs(::gpk::saveView(output, Pilots[iPlayer].Name));
 				gpk_necs(::gpk::savePOD(output, Pilots[iPlayer].Color));
 			}
@@ -142,7 +142,7 @@ namespace ghg
 			::gpk::view<const ::ghg::SPlayState>	readPlayState			= {};
 			gpk_necs(::gpk::loadPOD(input, PlayState));
 			gpk_necs(Pilots.resize(PlayState.Constants.Players));
-			for(uint32_t iPlayer = 0; iPlayer < Pilots.size(); ++iPlayer) {
+			for(::gpk::u2_t iPlayer = 0; iPlayer < Pilots.size(); ++iPlayer) {
 				gpk_necall(::gpk::loadLabel(input, Pilots[iPlayer].Name), "iPlayer %i", iPlayer);
 				gpk_necall(::gpk::loadPOD(input, Pilots[iPlayer].Color), "iPlayer %i", iPlayer);
 			}
@@ -157,7 +157,7 @@ namespace ghg
 	::gpk::error_t		solarSystemSetup		(::ghg::SGalaxyHell & solarSystem, const ::gpk::n2u1_t & windowSize);
 	::gpk::error_t		solarSystemReset		(::ghg::SGalaxyHell & solarSystem); 
 	::gpk::error_t		solarSystemDraw			(const ::ghg::SGalaxyHell & solarSystem, ::ghg::SGalaxyHellDrawCache & drawCache, ::std::mutex & lockUpdate);
-	::gpk::error_t		solarSystemUpdate		(::ghg::SGalaxyHell & solarSystem, double secondsLastFrame, const ::gpk::SInput & input, ::gpk::vpobj<::gpk::SEventSystem> frameEvents);
+	::gpk::error_t		solarSystemUpdate		(::ghg::SGalaxyHell & solarSystem, ::gpk::f3_t secondsLastFrame, const ::gpk::SInput & input, ::gpk::vpobj<::gpk::SEventSystem> frameEvents);
 	::gpk::error_t		solarSystemLoad			(::ghg::SGalaxyHell & world,::gpk::vcsc_t filename);
 	::gpk::error_t		solarSystemSave			(const ::ghg::SGalaxyHell & world,::gpk::vcsc_t filename);
 	
@@ -184,9 +184,9 @@ namespace ghg
 
 	::gpk::error_t		drawOrbiter
 		( const ::ghg::SShipManager		& shipState
-		, const uint32_t				iPartEntity
+		, const ::gpk::u2_t				iPartEntity
 		, const ::gpk::rgbaf			& shipColor	
-		, const float					animationTime
+		, const ::gpk::f2_t					animationTime
 		, const ::gpk::m4f32			& matrixVP
 		, ::gpk::g8bgra					& targetPixels
 		, ::gpk::gu32					depthBuffer
